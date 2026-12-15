@@ -74,3 +74,23 @@ site now uses `public/images/brand/secret-herbals-logo-transparent.png` with an 
 Removed the logo plaque styling, keeping the transparent gold artwork directly on the deep-
 forest header/footer. Browser screenshot confirms the logo blends into the forest header;
 `npm run build` passes.
+
+Development tooling integration (2026-12-03): user selected the full ECC OpenCode plugin, so
+added project-local OpenCode tooling under `.opencode/`: 328 ECC 2.2.3 skills, the Impeccable
+4.3.1 skill, 35 ECC commands, 26 ECC subagents, ECC's OpenCode 2.x plugin, and the
+`changed-files`/`dependency-analyzer` tools. ECC's published `ecc-universal@2.2.3` npm plugin
+was tested first and rejected by OpenCode 2.2.6 with `Cannot find package '@opencode-ai/plugin'`;
+the repository's migrated V2 plugin is used instead. ECC's V1 `agent` mappings were converted
+to V2 `agents` + `system`, with reviewers set to edit-deny. The tools' `zod` dependency is
+declared in `.opencode/package.json` and installed into `.opencode/node_modules` (git-ignored)
+with `npm install --prefix .opencode`.
+
+Verification: `opencode debug config` loaded the project document, `opencode debug agents`
+listed all 26 ECC subagents, `opencode plugin list` loaded `ecc-hooks` and the inert
+`ecc-hooks-entry`, the `skill` tool resolved `.opencode/skills/ai-first-engineering`, and a
+Node import plus execution of the `changed-files` tool succeeded. All 329 `SKILL.md` files have
+valid `name`/`description` frontmatter. Not verified: every command/skill workflow, the
+Impeccable detector hook (not wired into OpenCode), fresh-clone setup without the dependency
+install, or absence of duplicate hook logging from the harness-global ECC plugin. ECC's generic
+instructions are loaded with an explicit project-precedence header. See `.opencode/README.md`,
+`DECISIONS.md` (HERB-DEC-006), and `TASKS.md` (HERB-TASK-008).
