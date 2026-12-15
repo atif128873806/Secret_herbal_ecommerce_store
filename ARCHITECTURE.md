@@ -4,7 +4,7 @@
 
 The file contract is the control plane. An existing coding AI reads project rules,
 sources, and selected skills, then operates its available tools. A small Python CLI
-scaffolds project copies, validates manifests/pointers/source integrity, and can copy four
+scaffolds project copies, validates manifests/pointers/source integrity, and can copy two
 reviewed native skill entries to an explicitly chosen directory. Markdown holds context and
 provenance; YAML holds compact metadata; JSON Schema documents machine contracts.
 

@@ -1,6 +1,6 @@
 # Quick start
 
-V1.3 adds four reviewed official-source skill entries. Start with the normal file workflow
+V1.3 includes two reviewed official-source skill entries. Start with the normal file workflow
 below; read UPSTREAM_SKILLS.md for optional native installation and Laravel Boost setup.
 
 ## One shared workspace

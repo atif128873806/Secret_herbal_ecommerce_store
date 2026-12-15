@@ -42,6 +42,8 @@ docs:
   design: DESIGN.md
   decisions: DECISIONS.md
   tasks: TASKS.md
+  roadmap: ROADMAP.md
+  memory: MEMORY.md
   context_index: context/CONTEXT_INDEX.md
   client_brief: context/CLIENT_BRIEF.md
   sources: context/sources.yaml

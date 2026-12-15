@@ -65,12 +65,12 @@ class WorkspaceTests(unittest.TestCase):
         self.assertTrue(any('escapes its root' in e for e in cli.validate(self.root)))
 
     def test_invalid_source_state_is_rejected(self):
-        self.edit_yaml('projects/ai-workspace/context/sources.yaml',
+        self.edit_yaml('projects/herbal-store/context/sources.yaml',
                        lambda data: data['sources'][0].update({'processing_status': 'approved'}))
         self.assertTrue(any('processing_status' in e for e in cli.validate(self.root)))
 
     def test_duplicate_source_id_is_rejected(self):
-        self.edit_yaml('projects/ai-workspace/context/sources.yaml',
+        self.edit_yaml('projects/herbal-store/context/sources.yaml',
                        lambda data: data['sources'].append(dict(data['sources'][0])))
         self.assertTrue(any('duplicate source ID' in e for e in cli.validate(self.root)))
 
@@ -80,7 +80,7 @@ class WorkspaceTests(unittest.TestCase):
         self.assertTrue(any('unknown tool' in e for e in cli.validate(self.root)))
 
     def test_tampered_upstream_rule_is_rejected(self):
-        path = self.root / 'skills/vercel-react-best-practices/references/upstream/rules/async-parallel.md'
+        path = self.root / 'skills/web-design-guidelines/references/interface-guidelines/command.md'
         path.write_text(path.read_text() + '\nUnreviewed change.\n')
         self.assertTrue(any('checksum mismatch' in e for e in cli.validate(self.root)))
 
@@ -97,7 +97,7 @@ class WorkspaceTests(unittest.TestCase):
     def test_native_install_copies_complete_reviewed_entries(self):
         destination = Path(self.temp.name) / 'native'
         installed = cli.install_skills(self.root, destination)
-        self.assertEqual(len(installed), 4)
+        self.assertEqual(len(installed), 2)
         for path in installed:
             self.assertTrue((path / 'SKILL.md').is_file())
             self.assertTrue((path / 'provenance.json').is_file())
@@ -111,7 +111,7 @@ class WorkspaceTests(unittest.TestCase):
         (existing / 'keep.txt').write_text('existing user content')
         with self.assertRaises(ValueError):
             cli.install_skills(self.root, destination)
-        self.assertFalse((destination / 'vercel-react-best-practices').exists())
+        self.assertFalse((destination / 'laravel-best-practices').exists())
         self.assertEqual((existing / 'keep.txt').read_text(), 'existing user content')
 
     def test_install_subset_and_unknown_selection(self):

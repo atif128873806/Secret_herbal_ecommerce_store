@@ -94,3 +94,14 @@ Impeccable detector hook (not wired into OpenCode), fresh-clone setup without th
 install, or absence of duplicate hook logging from the harness-global ECC plugin. ECC's generic
 instructions are loaded with an explicit project-precedence header. See `.opencode/README.md`,
 `DECISIONS.md` (HERB-DEC-006), and `TASKS.md` (HERB-TASK-008).
+
+Workspace cleanup (2026-12-16, new machine): `.opencode/` from HERB-TASK-008 was never
+committed and is absent; ARCHITECTURE/DECISIONS/TASKS/notices now say so. Removed 109 image
+files no template or seeder references (raw Figma exports, old placeholders, the opaque logo
+copy; the original logo stays in `context/brand/`), `resources/views/welcome.blade.php`, and
+the tracked `.impeccable/hook.cache.json`. At workspace level, removed `projects/ai-workspace`
+and the nextjs/vercel React skills, updated their registry/lock/routing/tests, and added
+`ROADMAP.md`, `MEMORY.md`, `memory/PROJECT_MEMORY.md` so `tools/workspace.py validate` passes.
+Replaced the Laravel Boost bootstrap `CLAUDE.md` with a pointer to the project rules. Not run:
+`php artisan test` and `npm run build` (no PHP/Node in the editor sandbox), so run both
+before the next change. Next: HERB-TASK-004 once approved product data arrives.

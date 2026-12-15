@@ -3,7 +3,7 @@
 Resolve project first, then intent, affected entities/files, stack, scope, and risk. Read
 the skill registry and compact manifests. Choose the smallest set that covers the task.
 Keyword matches are hints, not sufficient selection criteria. Project defaults are candidates,
-not mandatory loads. Do not activate Laravel/Next.js merely because they are listed as defaults.
+not mandatory loads. Do not activate Laravel merely because they are listed as defaults.
 
 | Task | Typical relevant skills |
 | --- | --- |
@@ -11,7 +11,6 @@ not mandatory loads. Do not activate Laravel/Next.js merely because they are lis
 | Shape Laravel booking domain | laravel-architecture, database-design; security-review as needed |
 | Implement booking admin behavior | laravel-backend, admin-panel, business-admin, frontend-ui-ux, qa-review; security-review for access/state boundaries |
 | Manage ecommerce stock/orders | ecommerce-admin, admin-panel, database-design; implementation/QA/security as relevant |
-| Improve an existing Next.js screen | nextjs, frontend-ui-ux, qa-review |
 | Small copy correction | Applicable frontend procedure; lightweight verification |
 | Review a repository | github, qa-review; security-review for relevant findings |
 | Prepare deployment | deployment; relevant backend, QA, and security procedures |
@@ -26,9 +25,5 @@ Log selected skills and why in a brief task update/handoff when useful.
 
 - Laravel feature/review: laravel-backend coordinates domain work; laravel-best-practices
   supplies official rule detail. Prefer actual project-generated Boost guidance when present.
-- React performance: vercel-react-best-practices. Composition-patterns only for meaningful
-  component API complexity and a compatible React version.
 - Original design: frontend-ui-ux. Implemented UI review: web-design-guidelines. Review
   guidance alone does not choose branding or authorize copying a reference website.
-- Next.js integration uses installed-version framework docs; no obsolete standalone
-  next-best-practices snapshot is bundled. See integrations/NEXTJS_GUIDANCE.md.

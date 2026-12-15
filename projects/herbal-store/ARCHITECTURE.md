@@ -13,11 +13,6 @@
 
 ## Development tooling
 
-- `.opencode/` is project-local OpenCode configuration, not application code. It contains ECC
-  skills, commands, subagents, instructions, and the ECC V2 plugin plus the Impeccable skill.
-- OpenCode discovers `.opencode/skills`, `.opencode/commands`, and `.opencode/plugins`
-  automatically; `.opencode/opencode.jsonc` registers only instructions and agent mappings.
-- The ECC tools require `zod`, declared in `.opencode/package.json` and installed into
-  `.opencode/node_modules` (git-ignored) with `npm install --prefix .opencode`.
-- This tooling does not affect Laravel runtime behavior or the deployed application. Keep
-  project and workspace rules authoritative over ECC's generic engineering guidance.
+- No project-local agent tooling is committed. The `.opencode/` ECC/Impeccable setup from
+  HERB-TASK-008 existed only on the previous machine and was never added to Git; it is not
+  part of this repository. `.impeccable/config.json` keeps the Montserrat lint exception.
