@@ -20,8 +20,8 @@ No command or integration is authorized merely because it is shown in a referenc
 
 Read `references/upstream/SOURCE_SKILL.md`, then its linked rules for the affected concerns.
 Its six Blade-derived Markdown files were rendered for standard local `php artisan` and
-`composer` command examples. Original `.blade.php` sources remain beside them; no template
-code was executed. Use the project's actual Sail/container/tool commands instead when needed.
+`composer` command examples. The original `.blade.php` templates were removed to save tokens
+(recoverable from the pinned laravel/boost revision); no template code was executed. Use the project's actual Sail/container/tool commands instead when needed.
 Prefer project-generated Laravel Boost guidance when available because it reflects detected
 packages. If `search-docs` is absent, inspect installed framework code or official docs for
 the actual version. Do not claim that Boost/MCP is installed by reading this static skill.

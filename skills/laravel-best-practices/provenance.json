@@ -56,14 +56,6 @@
       "kind": "original"
     },
     {
-      "path": "references/upstream/rules/config.blade.php",
-      "sha256": "5c7af611fef14b138b4e67752c69813bfae9836e2662c7cad8717d381b858fb4",
-      "repository": "https://github.com/laravel/boost",
-      "revision": "97b8da0cb8c2c1da75531a36e34adaa313a64afc",
-      "source_path": ".ai/laravel/skill/laravel-best-practices/rules/config.blade.php",
-      "kind": "original"
-    },
-    {
       "path": "references/upstream/rules/db-performance.md",
       "sha256": "2e05ae18996de4514212d9b7e77cf65c0b8c4de13ebe5c213701f5ce26afd2fc",
       "repository": "https://github.com/laravel/boost",
@@ -88,35 +80,11 @@
       "kind": "original"
     },
     {
-      "path": "references/upstream/rules/events-notifications.blade.php",
-      "sha256": "9c4d9747a7e79d0455d36bd6aaf881ad4e51d49154d5704a861f049f1b88312b",
-      "repository": "https://github.com/laravel/boost",
-      "revision": "97b8da0cb8c2c1da75531a36e34adaa313a64afc",
-      "source_path": ".ai/laravel/skill/laravel-best-practices/rules/events-notifications.blade.php",
-      "kind": "original"
-    },
-    {
       "path": "references/upstream/rules/http-client.md",
       "sha256": "4b99d3b1c4f9dac702658b2c26e6886a9b0f6ca6857dd8eaab1ea40dc16d160a",
       "repository": "https://github.com/laravel/boost",
       "revision": "97b8da0cb8c2c1da75531a36e34adaa313a64afc",
       "source_path": ".ai/laravel/skill/laravel-best-practices/rules/http-client.md",
-      "kind": "original"
-    },
-    {
-      "path": "references/upstream/rules/mail.blade.php",
-      "sha256": "ad389818c5ea9f719a36562973b26cd5a8f2f963752c000b3b125c903afc2f09",
-      "repository": "https://github.com/laravel/boost",
-      "revision": "97b8da0cb8c2c1da75531a36e34adaa313a64afc",
-      "source_path": ".ai/laravel/skill/laravel-best-practices/rules/mail.blade.php",
-      "kind": "original"
-    },
-    {
-      "path": "references/upstream/rules/migrations.blade.php",
-      "sha256": "27638b0e642911c0839fd4cd6eababc9e2e658cc6cbee2bddf6b34f36805dd28",
-      "repository": "https://github.com/laravel/boost",
-      "revision": "97b8da0cb8c2c1da75531a36e34adaa313a64afc",
-      "source_path": ".ai/laravel/skill/laravel-best-practices/rules/migrations.blade.php",
       "kind": "original"
     },
     {
@@ -133,22 +101,6 @@
       "repository": "https://github.com/laravel/boost",
       "revision": "97b8da0cb8c2c1da75531a36e34adaa313a64afc",
       "source_path": ".ai/laravel/skill/laravel-best-practices/rules/routing.md",
-      "kind": "original"
-    },
-    {
-      "path": "references/upstream/rules/scheduling.blade.php",
-      "sha256": "7e774026f8fa546d682a99116f49f3eba4ca146ec91a0ee5110d15448a83c09f",
-      "repository": "https://github.com/laravel/boost",
-      "revision": "97b8da0cb8c2c1da75531a36e34adaa313a64afc",
-      "source_path": ".ai/laravel/skill/laravel-best-practices/rules/scheduling.blade.php",
-      "kind": "original"
-    },
-    {
-      "path": "references/upstream/rules/security.blade.php",
-      "sha256": "3b11c1f60eae46c6d95b9cee5a77ee6dd306d8079a12a0ad61dcd616a231dedc",
-      "repository": "https://github.com/laravel/boost",
-      "revision": "97b8da0cb8c2c1da75531a36e34adaa313a64afc",
-      "source_path": ".ai/laravel/skill/laravel-best-practices/rules/security.blade.php",
       "kind": "original"
     },
     {

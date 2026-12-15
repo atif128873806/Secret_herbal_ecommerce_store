@@ -74,6 +74,11 @@ class WorkspaceTests(unittest.TestCase):
                        lambda data: data['sources'].append(dict(data['sources'][0])))
         self.assertTrue(any('duplicate source ID' in e for e in cli.validate(self.root)))
 
+    def test_oversized_handoff_is_rejected(self):
+        path = self.root / 'projects/example-project/memory/HANDOFF.md'
+        path.write_text('line\n' * 61)
+        self.assertTrue(any('handoff limit' in e for e in cli.validate(self.root)))
+
     def test_unknown_tool_is_rejected(self):
         self.edit_yaml('skills/context-intake/skill.yaml',
                        lambda data: data['tools'].append('unconnected-magic-tool'))

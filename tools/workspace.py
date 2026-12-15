@@ -40,6 +40,9 @@ def contained_file(base: Path, relative: str) -> Path:
     return target
 
 
+HANDOFF_MAX_LINES = 60
+
+
 def validate(root: Path) -> list[str]:
     errors: list[str] = []
 
@@ -179,6 +182,12 @@ def validate(root: Path) -> list[str]:
                 errors.append(f'{path}: unknown tool {tool}')
         for pointer in data['docs'].values():
             check(lambda pointer=pointer: contained_file(path.parent, pointer))
+        handoff = path.parent / data['docs']['handoff']
+        if handoff.is_file():
+            lines = len(handoff.read_text(encoding='utf-8').splitlines())
+            if lines > HANDOFF_MAX_LINES:
+                errors.append(f'{handoff}: {lines} lines exceeds the {HANDOFF_MAX_LINES}-line handoff limit; '
+                              'rewrite it as current state (see workspace/MEMORY_MODEL.md)')
         registry = check(lambda: contract(path.parent / data['docs']['sources'], 'sources'))
         if registry is None:
             continue

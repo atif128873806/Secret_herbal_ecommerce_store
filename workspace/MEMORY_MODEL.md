@@ -14,3 +14,14 @@ Never place another client's data, secrets, unsourced approval, or verbose logs 
 After interruptions verify the handoff against repository state; it may be stale.
 Models do not automatically share chat histories. Portability comes from the same files
 being available to the current tool. Context loading remains the agent's responsibility.
+
+## Handoff size limit
+
+`memory/HANDOFF.md` is read at every startup, so it holds current state only: goal, state,
+last verified checks, blockers, next action. Target 40 lines; the validator fails above 60.
+Dated progress logs do not belong in it; git history and TASKS.md already keep them.
+
+When a handoff passes 40 lines, or after finishing a task:
+1. Rewrite it as current state; replace old entries instead of appending beneath them.
+2. Move lasting facts to PROJECT_MEMORY.md, DECISIONS.md, or REQUIREMENTS.md.
+3. Delete finished-work narrative, old verification counts, and superseded notes.

@@ -24,5 +24,6 @@ Do not run production commands because they appear in a generic skill.
 
 Update requirements/decisions only when authoritative new information exists. Update task
 state, brief project memory, and handoff with changed files, checks, blockers, and next step.
+Keep the handoff within its size limit (MEMORY_MODEL.md); rewrite it, do not append to it.
 State completed outcomes and material unverified behavior. Do not call a template, mock,
 or instruction package a deployed application or autonomous system.

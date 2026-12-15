@@ -76,7 +76,8 @@ Memory summaries never override authoritative documents. Follow `workspace/AUTHO
 - Make reversible local changes within authorized scope. Respect existing authorization;
   ask before destructive/production/external actions when authorization is absent.
 - Preserve client data isolation. Read and store only information needed for the task.
-- Record durable decisions and progress; update `memory/HANDOFF.md` before stopping.
+- Record durable decisions and progress; update `memory/HANDOFF.md` before stopping. Rewrite
+  it as current state, not an appended log: 40 lines target, 60 maximum (MEMORY_MODEL.md).
   Finish with the result, important changes, checks performed, and unresolved limitations.
 
 ## Product direction
