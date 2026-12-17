@@ -76,3 +76,25 @@ if (videoDialog) {
 document.querySelectorAll('.mobile-menu nav a').forEach((link) => {
     link.addEventListener('click', () => { link.closest('details')?.removeAttribute('open'); });
 });
+
+document.querySelectorAll('[data-newsletter-form]').forEach((form) => {
+    form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const status = form.parentElement.querySelector('[data-newsletter-status]');
+        if (status) status.textContent = 'Demo preview — newsletter signup is not connected yet.';
+        form.reset();
+    });
+});
+
+document.querySelectorAll('.header-search-panel').forEach((panel) => {
+    const closeOnOutside = (event) => {
+        if (panel.open && !panel.contains(event.target)) panel.open = false;
+    };
+    document.addEventListener('click', closeOnOutside);
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && panel.open) {
+            panel.open = false;
+            panel.querySelector('summary')?.focus();
+        }
+    });
+});

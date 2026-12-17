@@ -6,7 +6,7 @@
 @section('content')
     <section class="catalog-campaign page-shell" aria-label="Sample collection campaign">
         <a class="catalog-campaign-link" href="{{ route('products.index', ['category' => 'Bundles']) }}#collection" aria-label="Browse sample bundle products">
-            <img src="{{ asset('images/catalog/shop-all-banner.png') }}" alt="Sample bundle campaign artwork from the Figma design preview" width="1340" height="300">
+            <img src="{{ asset('images/catalog/collection-banner.svg') }}" alt="The Secret Herbals Collection · sample campaign banner" width="1340" height="300">
         </a>
     </section>
 
@@ -45,7 +45,7 @@
 
         <div class="catalog-meta">
             <p>{{ $products->total() }} sample {{ Str::plural('product', $products->total()) }}</p>
-            <span>Figma preview · products and offer artwork are examples; no promotion is active</span>
+            <span>Demo preview · products and offer artwork are examples; no promotion is active</span>
         </div>
 
         @if ($products->isNotEmpty())
@@ -53,11 +53,11 @@
                 @foreach ($products as $product)
                     @include('partials.product-card', ['product' => $product])
                     @if ($loop->iteration === 3 && $products->currentPage() === 1 && empty($validated['q']) && empty($validated['category']) && empty($validated['concern']))
-                        <a class="catalog-promo" href="{{ route('products.index') }}#collection" aria-label="Sample giveaway campaign artwork. The offer is not active. Browse sample products.">
-                            <img src="{{ asset('images/catalog/giveaway-promo.png') }}" alt="" width="330" height="623" loading="lazy">
+                        <a class="catalog-promo" href="{{ route('products.index') }}#collection" aria-label="Sample Daily Ritual Set bundle artwork. The offer is not active. Browse sample products.">
+                            <img src="{{ asset('images/catalog/ritual-set-promo.svg') }}" alt="" width="330" height="623" loading="lazy">
                         </a>
-                        <a class="catalog-promo" href="{{ route('products.index') }}#collection" aria-label="Sample free gift campaign artwork. The offer is not active. Browse sample products.">
-                            <img src="{{ asset('images/catalog/free-gift-promo.png') }}" alt="" width="330" height="623" loading="lazy">
+                        <a class="catalog-promo" href="{{ route('products.index') }}#collection" aria-label="Sample gift preview artwork. The offer is not active. Browse sample products.">
+                            <img src="{{ asset('images/catalog/gift-preview-promo.svg') }}" alt="" width="330" height="623" loading="lazy">
                         </a>
                     @endif
                 @endforeach

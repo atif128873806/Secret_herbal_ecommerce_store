@@ -1,13 +1,23 @@
-<section class="press-strip" aria-label="Sample press logos from the supplied Figma design">
-    <p>Press logos shown as design samples</p>
+<section class="press-strip" aria-label="Sample press logos">
+    <p>Sample press names shown for layout preview</p>
     <div class="press-marquee" data-marquee>
+        @php($pressLogos = [
+            'botanical-journal.svg' => 'Botanical Journal',
+            'glow-notes.svg' => 'Glow Notes',
+            'ritual-weekly.svg' => 'Ritual Weekly',
+            'herbal-living.svg' => 'Herbal Living',
+            'sage-co.svg' => 'Sage & Co.',
+            'modern-apothecary.svg' => 'Modern Apothecary',
+            'wellness-daily.svg' => 'Wellness Daily',
+            'green-edit.svg' => 'The Green Edit',
+        ])
         <div class="press-track">
-            @foreach (['arydigital.png', 'divamagazine.png', 'hellopakistan.png', 'dawn.png', 'galaxylollywood.png', 'mashion.png', 'paperazzi.png', 'startuppakistan.png', 'sundaytimes.png'] as $logo)
-                <img src="{{ asset('images/home/press/'.$logo) }}" alt="{{ pathinfo($logo, PATHINFO_FILENAME) }} · sample logo" loading="lazy">
+            @foreach ($pressLogos as $logo => $label)
+                <img src="{{ asset('images/home/press/'.$logo) }}" alt="{{ $label }} · sample logo" loading="lazy">
             @endforeach
         </div>
         <div class="press-track" aria-hidden="true">
-            @foreach (['arydigital.png', 'divamagazine.png', 'hellopakistan.png', 'dawn.png', 'galaxylollywood.png', 'mashion.png', 'paperazzi.png', 'startuppakistan.png', 'sundaytimes.png'] as $logo)
+            @foreach ($pressLogos as $logo => $label)
                 <img src="{{ asset('images/home/press/'.$logo) }}" alt="" loading="lazy">
             @endforeach
         </div>

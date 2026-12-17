@@ -54,3 +54,48 @@ sources:
     summary: User supplied the Secret Herbals logo and accepted the proposed forest/gold/sage/charcoal/warm-ivory palette; requested applying both to the storefront.
     received_at: '2026-10-20'
     extracted_items: [HERB-008, HERB-DEC-005]
+  - id: SRC-USER-006
+    type: user-instruction
+    path: references/theme-reference-2026-12-16.png
+    roles: [explicit-requirement, visual]
+    authority: user-approved
+    processing_status: processed
+    summary: User requested a new storefront color theme based on the attached clean-beauty reference screenshot and allowed an original logo related to the current emblem. Reference is inspiration only; no other brand's logo, text, layout, or assets are copied.
+    received_at: '2026-12-16'
+    extracted_items: [HERB-009, HERB-DEC-007]
+  - id: SRC-USER-007
+    type: user-instruction
+    path: CLIENT_BRIEF.md
+    roles: [explicit-requirement, visual]
+    authority: user-approved
+    processing_status: processed
+    summary: User requested replacing all banner and other storefront pictures with new artwork related to the warm botanical website theme.
+    received_at: '2026-12-16'
+    extracted_items: [HERB-010, HERB-DEC-009]
+  - id: SRC-USER-008
+    type: user-instruction
+    path: CLIENT_BRIEF.md
+    roles: [explicit-requirement, visual, structure]
+    authority: user-approved
+    processing_status: processed
+    summary: User asked to copy the header and footer of the reference screenshot and use the reference's orange color in other suitable storefront sections. Structure/style learned from the reference; branding, copy, and assets remain Secret Herbals originals.
+    received_at: '2026-12-16'
+    extracted_items: [HERB-011, HERB-DEC-010]
+  - id: SRC-USER-009
+    type: user-instruction
+    path: CLIENT_BRIEF.md
+    roles: [explicit-requirement]
+    authority: user-approved
+    processing_status: processed
+    summary: User requested a complete backend and admin panel (sales analysis and management, today's sales, today's deliveries and delivery status, order management, product upload/edit with images and descriptions, category management, diagnosis/analysis, and customer order history) and asked for a study file before any coding. Study created; user then approved ADMIN_PANEL_STUDY.md and answered section 9 (COD only; guest + customer login; dynamic delivery fee; admin-set delivery dates; active/inactive only; primary + gallery images; single admin; Asia/Karachi; cancelled excluded from sales; cosmetic skin/hair quiz; cancel/internal notes; no public tracking page). Implemented with tests and browser verification.
+    received_at: '2026-12-16'
+    extracted_items: [HERB-012, HERB-DEC-011]
+  - id: SRC-USER-010
+    type: user-instruction
+    path: CLIENT_BRIEF.md
+    roles: [explicit-requirement]
+    authority: user-approved
+    processing_status: processed
+    summary: User noted the admin dashboard currently shows only text/number cards and asked to add graphs using an external chart library so admins can visualize sales, deliveries, and other dashboard stats from real data.
+    received_at: '2026-12-17'
+    extracted_items: [HERB-013, HERB-DEC-012]

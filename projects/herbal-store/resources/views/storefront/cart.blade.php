@@ -17,10 +17,10 @@
                     @foreach ($items as $item)
                         @php($product = $item['product'])
                         <article class="cart-item">
-                            <a href="{{ route('products.show', $product) }}"><img src="{{ asset('images/'.$product->image_path) }}" alt="{{ $product->name }}" width="440" height="446"></a>
+                            <a href="{{ route('products.show', $product) }}"><img src="{{ $product->imageUrl() }}" alt="{{ $product->name }}" width="440" height="446"></a>
                             <div class="cart-item-copy">
                                 <a class="product-name" href="{{ route('products.show', $product) }}">{{ $product->name }}</a>
-                                <span>{{ $product->category }}</span>
+                                <span>{{ $product->category?->name }}</span>
                                 <strong>Rs. {{ number_format($product->price) }}</strong>
                             </div>
                             <form class="quantity-form" action="{{ route('cart.update', $product) }}" method="post">
@@ -39,8 +39,8 @@
                 <aside class="cart-summary" aria-labelledby="summary-heading">
                     <h2 id="summary-heading">Order summary</h2>
                     <div><span>Subtotal</span><strong>Rs. {{ number_format($subtotal) }}</strong></div>
-                    <p>Shipping and payment are not calculated in this preview.</p>
-                    <button class="button button-primary" type="button" disabled>Checkout unavailable</button>
+                    <p>Cash on Delivery is available. Delivery fee is shown at checkout.</p>
+                    <a class="button button-primary" href="{{ route('checkout.index') }}">Proceed to checkout</a>
                     <a class="continue-link" href="{{ route('products.index') }}">Continue shopping</a>
                 </aside>
             </div>

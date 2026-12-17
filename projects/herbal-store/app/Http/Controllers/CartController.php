@@ -3,28 +3,21 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Services\CartService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class CartController extends Controller
 {
-    public function index(): View
+    public function index(CartService $cartService): View
     {
-        $cart = collect(session('cart', []))
-            ->filter(fn ($quantity): bool => is_numeric($quantity) && (int) $quantity > 0)
-            ->map(fn ($quantity): int => min(99, (int) $quantity));
-        $products = Product::query()->active()->whereKey($cart->keys())->get()->keyBy('id');
-        $items = $cart->map(function (int $quantity, string|int $productId) use ($products): ?array {
-            $product = $products->get($productId);
-
-            return $product ? ['product' => $product, 'quantity' => $quantity] : null;
-        })->filter()->values();
+        $cart = $cartService->resolve(session('cart', []));
 
         return view('storefront.cart', [
-            'items' => $items,
-            'cartCount' => $cart->sum(),
-            'subtotal' => $items->sum(fn (array $item): int => $item['product']->price * $item['quantity']),
+            'items' => $cart['items'],
+            'cartCount' => $cart['count'],
+            'subtotal' => $cart['subtotal'],
         ]);
     }
 

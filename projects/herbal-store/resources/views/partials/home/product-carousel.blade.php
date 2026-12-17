@@ -13,10 +13,8 @@
             <div class="product-grid carousel-track" data-carousel-track tabindex="0" aria-label="{{ $title }}">
                 @foreach ($products as $product)
                     @php
-                        $filterText = strtolower($product->category.' '.$product->concern.' '.$product->name);
-                        $imagePath = ($imageDirectory ?? 'products') === 'innovations'
-                            ? 'home/innovations/'.$product->slug.'.png'
-                            : $product->image_path;
+                        $filterText = strtolower(($product->category?->name ?? '').' '.$product->concern.' '.$product->name);
+                        $imagePath = $product->image_path;
                     @endphp
                     <div class="carousel-slide" data-slide data-filter-text="{{ $filterText }}">
                         @include('partials.product-card', [

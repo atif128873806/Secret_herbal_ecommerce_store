@@ -1,13 +1,14 @@
 @php
     $cardImage = $imagePath ?? $product->image_path;
     $cardFlag = $flagLabel ?? ($product->is_featured ? 'Best seller' : 'New arrival');
+    $cardCategoryName = $product->category?->name ?? '';
 @endphp
-<article class="product-card" data-category="{{ strtolower($product->category) }}" data-concern="{{ strtolower($product->concern) }}">
+<article class="product-card" data-category="{{ strtolower($cardCategoryName) }}" data-concern="{{ strtolower($product->concern) }}">
     <a class="product-image-link" href="{{ route('products.show', $product) }}" aria-label="View {{ $product->name }}">
-        <img class="product-image" src="{{ asset('images/'.$cardImage) }}" alt="{{ $product->name }}" loading="lazy" width="440" height="446">
+        <img class="product-image" src="{{ \App\Models\Product::imageUrlFor($cardImage) }}" alt="{{ $product->name }}" loading="lazy" width="440" height="446">
         <span class="product-concern">{{ $product->concern }}</span>
         @if ($product->compare_at_price && $product->compare_at_price > $product->price)
-            <span class="sale-sticker" aria-label="Demo offer"><img src="{{ asset('images/home/products/sale-sticker.png') }}" alt=""><span>SALE</span></span>
+            <span class="sale-sticker" aria-label="Demo offer"><img src="{{ asset('images/home/products/sale-sticker.svg') }}" alt=""><span>SALE</span></span>
         @endif
         @if ($product->is_featured)
             <span class="product-flag">{{ $cardFlag }}</span>

@@ -1,16 +1,16 @@
 <section class="review-section page-shell" id="reviews" aria-labelledby="reviews-heading">
-    @php($reviewSamples = require resource_path('data/figma-review-samples.php'))
+    @php($reviewSamples = require resource_path('data/review-samples.php'))
     <header class="section-heading review-heading">
-        <h2 id="reviews-heading">Verified Customer Reviews 🌼</h2>
-        <p class="sample-content-label">Review photos and text are Figma samples for layout preview; they are not verified Herbal reviews.</p>
+        <h2 id="reviews-heading">Customer Review Samples</h2>
+        <p class="sample-content-label">Review photos and text are sample content for layout preview; they are not verified Herbal reviews.</p>
     </header>
     <div class="carousel-viewport review-viewport" id="review-carousel">
-        <div class="review-track carousel-track" data-carousel-track tabindex="0" aria-label="Figma sample review cards">
+        <div class="review-track carousel-track" data-carousel-track tabindex="0" aria-label="Sample review cards">
             @foreach ($reviewSamples as $index => $review)
-                @php($photo = sprintf('reviews-%02d.jpeg', $index))
+                @php($photo = sprintf('review-%02d.svg', (($index - 1) % 8) + 1))
                 <article class="review-photo-card carousel-slide">
                     <div class="review-photo">
-                        <img src="{{ asset('images/home/reviews/'.$photo) }}" alt="Sample review photo {{ $index }} from the Figma reference" loading="lazy" width="348" height="348">
+                        <img src="{{ asset('images/home/reviews/'.$photo) }}" alt="Sample review photo {{ $index }}" loading="lazy" width="348" height="348">
                         <span class="review-stars" aria-label="Sample five out of five stars">★★★★★</span>
                     </div>
                     <div class="review-copy">

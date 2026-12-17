@@ -20,17 +20,17 @@ class ExampleTest extends TestCase
     {
         $this->get('/')->assertOk()->assertSee('Herbal')->assertSee('Eternyx Advanced Retinol Serum');
         $this->get('/products')->assertOk()
-            ->assertSee('Figma preview')
+            ->assertSee('Demo preview')
             ->assertSee('Skin concerns')
             ->assertSee('Product type')
             ->assertSee('Clarevo Anti Acne Soap')
             ->assertSee('Skin Rescue Mist')
-            ->assertSee('images/catalog/shop-all-banner.png')
-            ->assertSee('images/catalog/giveaway-promo.png')
-            ->assertSee('images/catalog/free-gift-promo.png');
+            ->assertSee('images/catalog/collection-banner.svg')
+            ->assertSee('images/catalog/ritual-set-promo.svg')
+            ->assertSee('images/catalog/gift-preview-promo.svg');
     }
 
-    public function test_catalog_shows_all_figma_demo_items_and_paginates_larger_catalogs(): void
+    public function test_catalog_shows_all_demo_items_and_paginates_larger_catalogs(): void
     {
         $this->get('/products')->assertOk()->assertSee('Skin Rescue Mist')->assertDontSee('Next &raquo;');
 
