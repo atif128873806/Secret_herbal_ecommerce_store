@@ -5,7 +5,9 @@
     </header>
     <div class="video-grid">
         @foreach ($videoProducts as $index => $product)
-            @php($number = $index + 1)
+            @php
+                $number = $index + 1;
+            @endphp
             <article class="video-card">
                 <button class="video-preview" type="button" data-video-preview data-image="{{ asset('images/home/videos/poster-0'.$number.'.svg') }}" data-title="{{ $product->name }}" aria-label="Open static preview for {{ $product->name }}">
                     <img src="{{ asset('images/home/videos/poster-0'.$number.'.svg') }}" alt="Static video-poster sample for {{ $product->name }}" loading="lazy" width="292" height="519">

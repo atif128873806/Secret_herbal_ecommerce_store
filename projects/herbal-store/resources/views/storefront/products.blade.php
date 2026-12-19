@@ -1,6 +1,7 @@
 @extends('layouts.storefront')
 
 @section('title', 'All products')
+@section('meta_description', 'Browse the Secret Herbals collection of botanical skincare, hair care, and bundles. Filter by concern or category and order with Cash on Delivery.')
 @section('body-class', 'catalog-page')
 
 @section('content')

@@ -1,6 +1,7 @@
 @extends('layouts.storefront')
 
 @section('title', 'My orders')
+@section('robots', 'noindex, nofollow')
 
 @section('content')
     <section class="account-page page-shell">

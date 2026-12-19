@@ -74,6 +74,16 @@ class OrdersController extends Controller
         ]);
     }
 
+    public function print(Order $order): View
+    {
+        $order->load(['items']);
+
+        return view('admin.orders.print', [
+            'order' => $order,
+            'contact' => \App\Models\Setting::contact(),
+        ]);
+    }
+
     public function update(Request $request, Order $order, OrderService $orderService): RedirectResponse
     {
         $validated = $request->validate([

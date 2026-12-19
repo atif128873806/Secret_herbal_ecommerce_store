@@ -3,14 +3,39 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @php
+        $seoTitle = trim($__env->yieldContent('title', 'Botanical skincare'));
+        $seoDescription = trim($__env->yieldContent('meta_description', 'Shop botanical skincare and hair care from Secret Herbals by Shazia Saeed. Cash on Delivery available.'));
+        $seoCanonical = trim($__env->yieldContent('canonical')) ?: url()->current();
+        $seoImage = trim($__env->yieldContent('og_image')) ?: asset('images/brand/secret-herbals-og.png');
+        $seoImage = str_starts_with($seoImage, 'http') ? $seoImage : url($seoImage);
+        $seoType = trim($__env->yieldContent('og_type')) ?: 'website';
+        $seoRobots = trim($__env->yieldContent('robots')) ?: 'index, follow';
+        $fullTitle = $seoTitle.' — Secret Herbals by Shazia Saeed';
+    @endphp
     <meta name="theme-color" content="#2D442D">
-    <meta name="description" content="Discover botanical skincare from Secret Herbals by Shazia Saeed.">
-    <title>@yield('title', 'Shop') — Secret Herbals</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <meta name="description" content="{{ $seoDescription }}">
+    <meta name="robots" content="{{ $seoRobots }}">
+    <link rel="canonical" href="{{ $seoCanonical }}">
+    <meta property="og:type" content="{{ $seoType }}">
+    <meta property="og:site_name" content="Secret Herbals">
+    <meta property="og:locale" content="en_PK">
+    <meta property="og:title" content="{{ $fullTitle }}">
+    <meta property="og:description" content="{{ $seoDescription }}">
+    <meta property="og:url" content="{{ $seoCanonical }}">
+    <meta property="og:image" content="{{ $seoImage }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $fullTitle }}">
+    <meta name="twitter:description" content="{{ $seoDescription }}">
+    <meta name="twitter:image" content="{{ $seoImage }}">
+    <title>{{ $fullTitle }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('head')
 </head>
+@php
+    $layoutContact = \App\Models\Setting::contact();
+    $layoutWhatsappUrl = \App\Models\Setting::whatsappUrl();
+@endphp
 <body class="@yield('body-class')">
     <a class="skip-link" href="#main-content">Skip to content</a>
     <header class="site-header">
@@ -58,6 +83,8 @@
                         <a href="{{ route('home') }}#deals">Offers preview</a>
                         <a href="{{ route('home') }}#reviews">Reviews preview</a>
                         <a href="{{ route('quiz.show') }}">Skin analysis</a>
+                        <a href="{{ route('pages.faq') }}">FAQ</a>
+                        <a href="{{ route('pages.contact') }}">Contact us</a>
                         <a href="{{ auth()->check() ? route('account.orders') : route('login') }}">{{ auth()->check() ? 'My account & orders' : 'Sign in / Register' }}</a>
                         <a href="{{ route('cart.index') }}">Cart</a>
                     </nav>
@@ -101,35 +128,43 @@
             </div>
             <div class="footer-column">
                 <h2>Help</h2>
-                <a href="{{ route('products.index') }}">Search products</a>
+                <a href="{{ route('pages.faq') }}">FAQ</a>
+                <a href="{{ route('pages.contact') }}">Contact us</a>
+                <a href="{{ route('pages.shipping') }}">Shipping &amp; delivery</a>
                 <a href="{{ route('cart.index') }}">Shopping cart</a>
                 <a href="{{ auth()->check() ? route('account.orders') : route('login') }}">{{ auth()->check() ? 'My orders' : 'Sign in' }}</a>
                 <span>Cash on Delivery available</span>
-                <span>Demo catalog preview</span>
             </div>
             <div class="footer-newsletter">
-                <h2>Stay in the loop</h2>
-                <p>Botanical care notes, simple rituals and seasonal offers, straight to your inbox.</p>
-                <form class="footer-newsletter-form" data-newsletter-form>
-                    <label class="sr-only" for="footer-email">Email address</label>
-                    <input id="footer-email" type="email" name="email" placeholder="Your email address" autocomplete="email" required>
-                    <button type="submit" aria-label="Subscribe to newsletter">
-                        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
-                    </button>
-                </form>
-                <p class="footer-newsletter-status" data-newsletter-status role="status" aria-live="polite"></p>
-                <ul class="footer-social" aria-label="Social channels (links not configured in this demo)">
-                    <li><span class="footer-social-icon" title="Instagram — link not configured"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4Zm0 2a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H7Zm5 3.5A4.5 4.5 0 1 1 7.5 13 4.5 4.5 0 0 1 12 8.5Zm0 2A2.5 2.5 0 1 0 14.5 13 2.5 2.5 0 0 0 12 10.5ZM17.2 6.3a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2Z"/></svg><span class="sr-only">Instagram — link not configured</span></span></li>
-                    <li><span class="footer-social-icon" title="Facebook — link not configured"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 8h3V4h-3c-2.8 0-5 2.2-5 5v3H6v4h3v8h4v-8h3l1-4h-4V9c0-.6.4-1 1-1Z"/></svg><span class="sr-only">Facebook — link not configured</span></span></li>
-                    <li><span class="footer-social-icon" title="Pinterest — link not configured"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.6 19.3c-.1-.9-.2-2.2 0-3.2l1.3-5.4s-.3-.7-.3-1.7c0-1.6.9-2.8 2.1-2.8 1 0 1.5.7 1.5 1.6 0 1-.6 2.5-1 3.9-.3 1.2.6 2.1 1.8 2.1 2.1 0 3.7-2.2 3.7-5.4 0-2.8-2-4.8-4.9-4.8-3.3 0-5.3 2.5-5.3 5.1 0 1 .4 2.1.9 2.7.1.1.1.2.1.3v1.1c-.1.3-.4.4-.7.2-1.3-.7-2.1-2.7-2.1-4.4 0-3.6 2.6-7 7.5-7 3.9 0 7 2.8 7 6.6 0 3.9-2.4 7-6 7-1.2 0-2.3-.6-2.7-1.4l-.7 2.8c-.3 1-.9 2.1-1.3 2.9A10 10 0 1 0 12 2Z"/></svg><span class="sr-only">Pinterest — link not configured</span></span></li>
-                    <li><span class="footer-social-icon" title="TikTok — link not configured"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 3c.4 2.3 1.8 3.8 4 4v3c-1.5 0-2.9-.5-4-1.3V15a6 6 0 1 1-6-6c.3 0 .7 0 1 .1v3.2a2.9 2.9 0 1 0 2 2.8V3h3Z"/></svg><span class="sr-only">TikTok — link not configured</span></span></li>
-                </ul>
+                <h2>Need a hand?</h2>
+                <p>Questions about a product or your order? We're happy to help before you buy.</p>
+                @if ($layoutWhatsappUrl)
+                    <a class="button button-secondary footer-whatsapp" href="{{ $layoutWhatsappUrl }}" target="_blank" rel="noopener">Chat on WhatsApp</a>
+                @endif
+                @if ($layoutContact['email'])
+                    <p class="footer-contact-line"><a href="mailto:{{ $layoutContact['email'] }}">{{ $layoutContact['email'] }}</a></p>
+                @endif
+                @if ($layoutContact['phone'])
+                    <p class="footer-contact-line"><a href="tel:{{ preg_replace('/[^0-9+]/', '', $layoutContact['phone']) }}">{{ $layoutContact['phone'] }}</a></p>
+                @endif
+                <a class="footer-contact-link" href="{{ route('pages.contact') }}">All contact options</a>
             </div>
         </div>
         <div class="footer-legal page-shell">
             <span>Demo preview · Product information, prices, reviews and imagery are for preview only</span>
-            <a href="{{ route('cart.index') }}">View cart</a>
+            <nav class="footer-legal-links" aria-label="Returns, privacy, and terms">
+                <a href="{{ route('pages.returns') }}">Returns &amp; refunds</a>
+                <a href="{{ route('pages.privacy') }}">Privacy</a>
+                <a href="{{ route('pages.terms') }}">Terms</a>
+                <a href="{{ route('pages.contact') }}">Contact</a>
+            </nav>
         </div>
     </footer>
+    @if ($layoutWhatsappUrl)
+        <a class="whatsapp-fab" href="{{ $layoutWhatsappUrl }}" target="_blank" rel="noopener" aria-label="Chat with Secret Herbals on WhatsApp">
+            <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 20.5l1.7-5.4A8.4 8.4 0 1 1 21 11.5Z"/><path d="M8.8 8.4c.3-.6 1.1-.5 1.4.1l.5 1.2c.1.3 0 .6-.2.8l-.5.5c.6 1.2 1.5 2.1 2.7 2.7l.5-.5c.2-.2.5-.3.8-.2l1.2.5c.6.3.7 1.1.1 1.4-1 .6-2.3.5-3.4-.1-1.6-.9-3-2.3-3.9-3.9-.6-1.1-.7-2.4-.2-3.5Z"/></svg>
+            <span>WhatsApp us</span>
+        </a>
+    @endif
 </body>
 </html>

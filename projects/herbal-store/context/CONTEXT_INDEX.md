@@ -19,4 +19,13 @@
 - `SRC-USER-009`: user requested backend/admin panel scope (sales analysis/management,
   today's sales/deliveries, order management, product/category CRUD with image uploads,
   diagnosis/analysis, customer order history) and asked for a study document before coding
-  (2026-12-16); recorded in `ADMIN_PANEL_STUDY.md`, no admin code yet.
+  (2026-12-16); recorded in `ADMIN_PANEL_STUDY.md`, then approved and implemented as
+  HERB-012/HERB-DEC-011.
+- `SRC-USER-010`: user requested dashboard charts using an external chart library backed by
+  real database data (2026-12-17); implemented with Chart.js as HERB-013/HERB-DEC-012.
+- `SRC-USER-011`: user approved the Launch Readiness pass verbatim ("sure i like your
+  reccomendation go ahead", 2026-12-20): COD-aligned contact/FAQ/policy pages, dynamic SEO/
+  robots/sitemap, admin contact/free-delivery/order-alert settings, synchronous order emails
+  with failure logging, branded password reset, route throttles, self-hosted fonts,
+  dependency cleanup, and printable packing slip (HERB-014, HERB-DEC-013). Launch inputs
+  (approved catalog/photos, confirmed policy/contact details, SMTP, hosting) remain pending.

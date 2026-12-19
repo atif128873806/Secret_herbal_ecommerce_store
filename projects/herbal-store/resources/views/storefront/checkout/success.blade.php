@@ -1,6 +1,7 @@
 @extends('layouts.storefront')
 
 @section('title', 'Order confirmed')
+@section('robots', 'noindex, nofollow')
 
 @section('content')
     <section class="checkout-page page-shell">

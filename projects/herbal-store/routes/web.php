@@ -4,7 +4,9 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\PageController;
 use App\Http\Controllers\QuizController;
+use App\Http\Controllers\SeoController;
 use App\Http\Controllers\StorefrontController;
 use Illuminate\Support\Facades\Route;
 
@@ -12,13 +14,23 @@ Route::get('/', [StorefrontController::class, 'home'])->name('home');
 Route::get('/products', [StorefrontController::class, 'index'])->name('products.index');
 Route::get('/products/{product:slug}', [StorefrontController::class, 'show'])->name('products.show');
 
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
+
+Route::get('/contact', [PageController::class, 'contact'])->name('pages.contact');
+Route::get('/faq', [PageController::class, 'faq'])->name('pages.faq');
+Route::get('/shipping-delivery', [PageController::class, 'shipping'])->name('pages.shipping');
+Route::get('/returns-refunds', [PageController::class, 'returns'])->name('pages.returns');
+Route::get('/privacy-policy', [PageController::class, 'privacy'])->name('pages.privacy');
+Route::get('/terms-of-service', [PageController::class, 'terms'])->name('pages.terms');
+
 Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
-Route::post('/cart/{product}', [CartController::class, 'store'])->name('cart.store');
-Route::patch('/cart/{product}', [CartController::class, 'update'])->name('cart.update');
-Route::delete('/cart/{product}', [CartController::class, 'destroy'])->name('cart.destroy');
+Route::post('/cart/{product}', [CartController::class, 'store'])->middleware('throttle:60,1')->name('cart.store');
+Route::patch('/cart/{product}', [CartController::class, 'update'])->middleware('throttle:60,1')->name('cart.update');
+Route::delete('/cart/{product}', [CartController::class, 'destroy'])->middleware('throttle:60,1')->name('cart.destroy');
 
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
-Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:15,1')->name('checkout.store');
 Route::get('/checkout/success/{order}', [CheckoutController::class, 'success'])->name('checkout.success');
 
 Route::middleware('guest')->group(function (): void {
@@ -26,12 +38,17 @@ Route::middleware('guest')->group(function (): void {
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1')->name('login.submit');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:6,1')->name('register.submit');
+
+    Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('password.request');
+    Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->middleware('throttle:6,1')->name('password.email');
+    Route::get('/reset-password/{token}', [AuthController::class, 'showResetPassword'])->name('password.reset');
+    Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:6,1')->name('password.store');
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 Route::get('/account/orders', [AccountController::class, 'orders'])->middleware('auth')->name('account.orders');
 
 Route::get('/skin-analysis', [QuizController::class, 'show'])->name('quiz.show');
-Route::post('/skin-analysis', [QuizController::class, 'submit'])->name('quiz.submit');
+Route::post('/skin-analysis', [QuizController::class, 'submit'])->middleware('throttle:15,1')->name('quiz.submit');
 Route::get('/skin-analysis/result', [QuizController::class, 'result'])->name('quiz.result');
 
 Route::prefix('admin')->name('admin.')->group(function (): void {
@@ -44,6 +61,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
 
         Route::get('/orders', [\App\Http\Controllers\Admin\OrdersController::class, 'index'])->name('orders.index');
         Route::get('/orders/{order}', [\App\Http\Controllers\Admin\OrdersController::class, 'show'])->name('orders.show');
+        Route::get('/orders/{order}/print', [\App\Http\Controllers\Admin\OrdersController::class, 'print'])->name('orders.print');
         Route::patch('/orders/{order}', [\App\Http\Controllers\Admin\OrdersController::class, 'update'])->name('orders.update');
         Route::post('/orders/{order}/action', [\App\Http\Controllers\Admin\OrdersController::class, 'action'])->name('orders.action');
 

@@ -19,6 +19,15 @@ tests/browser verification. Sections 1–8 remain the pre-coding snapshot; see
 `ARCHITECTURE.md`, `DESIGN.md`, `TASKS.md` (HERB-TASK-018), and `memory/HANDOFF.md` for the
 implemented state.
 
+**Launch Readiness update (2026-12-20):** Transactional order emails (admin alert,
+customer confirmation, customer status updates), branded customer/admin password reset,
+store contact/WhatsApp/delivery-area/free-delivery settings, policy/contact pages,
+SEO/robots/sitemap, and a printable packing slip were later approved in
+`HERB-DEC-013`/`HERB-014` (`SRC-USER-011`). The out-of-scope list in section 10 remains
+historical pre-approval context; automated SMS/WhatsApp, courier/payment integrations,
+courier tracking, accounting/refund workflows, newsletter/social integrations, stock
+tracking, and production deployment remain out of scope unless separately approved.
+
 ---
 
 ## 1. Current state (verified in code)

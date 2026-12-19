@@ -1,16 +1,18 @@
 <section class="press-strip" aria-label="Sample press logos">
     <p>Sample press names shown for layout preview</p>
     <div class="press-marquee" data-marquee>
-        @php($pressLogos = [
-            'botanical-journal.svg' => 'Botanical Journal',
-            'glow-notes.svg' => 'Glow Notes',
-            'ritual-weekly.svg' => 'Ritual Weekly',
-            'herbal-living.svg' => 'Herbal Living',
-            'sage-co.svg' => 'Sage & Co.',
-            'modern-apothecary.svg' => 'Modern Apothecary',
-            'wellness-daily.svg' => 'Wellness Daily',
-            'green-edit.svg' => 'The Green Edit',
-        ])
+        @php
+            $pressLogos = [
+                'botanical-journal.svg' => 'Botanical Journal',
+                'glow-notes.svg' => 'Glow Notes',
+                'ritual-weekly.svg' => 'Ritual Weekly',
+                'herbal-living.svg' => 'Herbal Living',
+                'sage-co.svg' => 'Sage & Co.',
+                'modern-apothecary.svg' => 'Modern Apothecary',
+                'wellness-daily.svg' => 'Wellness Daily',
+                'green-edit.svg' => 'The Green Edit',
+            ];
+        @endphp
         <div class="press-track">
             @foreach ($pressLogos as $logo => $label)
                 <img src="{{ asset('images/home/press/'.$logo) }}" alt="{{ $label }} · sample logo" loading="lazy">

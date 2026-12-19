@@ -55,3 +55,26 @@ management, a diagnosis/analysis module (wording appears to mean skin/hair type 
 and customer order history ("which user ordered what"). Before any coding, the user asked for
 a study document recording planned functionality. Created `ADMIN_PANEL_STUDY.md` (scope study
 only; no admin code written yet). Open decisions are listed in section 9 of that document.
+
+# User addendum — 2026-12-17 (dashboard charts)
+
+The user noted the admin dashboard currently showed only text/number cards and asked to add
+graphs using an external charting library so sales, deliveries, and other dashboard metrics
+can be visualized from real database data. Implemented with Chart.js (HERB-013,
+HERB-DEC-012, SRC-USER-010): real-data trend, order-status and delivery-status doughnuts,
+and top-products bars with accessible names, count lists, data-table fallback, and empty
+states.
+
+# User addendum — 2026-12-20 (launch readiness)
+
+The user approved the proposed Launch Readiness recommendation verbatim: "sure i like your
+reccomendation go ahead". Scope: COD-aligned contact, FAQ, shipping & delivery, returns &
+refunds, privacy, and terms pages; dynamic SEO metadata plus `/robots.txt` and
+`/sitemap.xml`; admin-managed contact/WhatsApp details, delivery areas, free-delivery
+threshold, and order-alert email; order notification emails (admin alert, customer
+confirmation, customer status updates) with failure logging that never blocks checkout;
+branded customer/admin password reset; public-form rate limits; self-hosted Montserrat
+fonts; dependency security updates; and a printable admin packing slip. Nonfunctional demo
+newsletter/social placeholders were removed (HERB-014, HERB-DEC-013, SRC-USER-011). Owner
+must still confirm policy/contact details and supply approved catalog data/photos, live
+SMTP credentials, and production hosting before launch.

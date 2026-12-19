@@ -115,4 +115,16 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Admin Order Notification Address
+    |--------------------------------------------------------------------------
+    |
+    | New-order alerts are sent here when no admin notification email is set in
+    | the admin Store settings screen. Falls back to the global from address.
+    |
+    */
+
+    'admin_address' => env('MAIL_ADMIN_ADDRESS', env('MAIL_FROM_ADDRESS', 'hello@example.com')),
+
 ];

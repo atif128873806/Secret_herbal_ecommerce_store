@@ -15,10 +15,20 @@ left, uppercase navigation centered, and search + cart icons with an orange coun
 the right, collapsing to a logo, search, cart, and menu on smaller screens. The stacked
 crest `public/images/brand/secret-herbals-logo.svg` remains available for brand use. Above
 the forest footer sits a cream four-item trust strip; the footer itself contains the lockup
-and copyright, link columns, a newsletter field with a demo status message, social icons,
-and a slim demo-preview legal row. The reference's warm orange/terracotta is applied to the
-quiz banner, cart badge, newsletter arrow, eyebrows, stars, and other accent details. Keep
-surfaces soft and readable with subtle shadows, rounded corners, and Montserrat typography.
+and copyright, Shop/Explore/Help link columns, a "Need a hand?" help column with
+admin-managed WhatsApp/email/phone links and an "All contact options" link, and a slim legal
+row (demo-preview note + Returns & refunds, Privacy, Terms, Contact). When a WhatsApp number
+is configured in admin settings, a fixed WhatsApp help button appears site-wide and the
+footer reserves 72px bottom clearance so it never covers the legal links. The reference's
+warm orange/terracotta is applied to the quiz banner, cart badge, eyebrows, stars, and other
+accent details. Keep surfaces soft and readable with subtle shadows, rounded corners, and
+Montserrat typography.
+
+Typography is self-hosted Montserrat latin 400/500/600/700 loaded through
+`@fontsource/montserrat` imports in both `resources/css/app.css` and
+`resources/css/admin.css` (Vite emits local woff2/woff assets); no Google Fonts or external
+font requests are used, and Montserrat remains the display/body face with the existing
+system fallback stack.
 
 All storefront imagery is an original SVG illustration system generated locally by
 `scripts/generate-artwork.py` (HERB-DEC-009), replacing the retired Figma artwork: a split
@@ -53,6 +63,16 @@ the dynamic delivery fee, COD-only notice, and total; quiz result cards show rec
 with the "not a medical diagnosis" disclaimer; the account page lists the signed-in
 customer's own orders.
 
+Policy, contact, and FAQ pages (`resources/views/pages/`, `.legal-page`, `.legal-card`,
+`.legal-prose`, `.contact-layout`, `.faq-list`) reuse the cream paper storefront shell with a
+page-heading eyebrow/title, readable prose cards, a contact-channel list (email/phone/
+WhatsApp/address/hours; hidden when blank with a "being finalised" fallback), a forest
+WhatsApp CTA whose link-button text stays white for contrast, and native `<details>` FAQ
+items. The cart and checkout show the delivery fee alongside a free-delivery progress bar
+(accessible `role="progressbar"`/`aria-valuetext`) and "add Rs. X more" / free-delivery
+unlocked states when a threshold is configured. Login/register/forgot/reset pages link to
+each other and carry noindex metadata.
+
 Admin panel (`resources/views/admin`, `resources/css/admin.css`, `resources/js/admin.js`):
 desktop-first professional operations dashboard using the same forest sidebar and cream
 content surfaces, with a compact top bar and a slide-in mobile sidebar (Menu button,
@@ -73,4 +93,20 @@ order/delivery/payment states; forms use visible labels, hints, validation alert
 datalists/selects, and primary forest buttons. Text sizes stay readable (base 15–16px,
 tables 14px, labels 13–14px) with no decorative effects or invented analytics; every module
 maps to an approved workflow (dashboard, orders, deliveries, products, categories,
-customers, quiz questions/submissions, delivery settings).
+customers, quiz questions/submissions, store settings).
+
+Admin settings (`resources/views/admin/settings/edit.blade.php`) are grouped into cards:
+Delivery charges (delivery fee PKR + free-delivery threshold with hints that existing orders
+keep their fee and 0 disables), Order notifications (new-order alert email with
+`MAIL_ADMIN_ADDRESS`/mail-from fallback hint), Store contact & policy details (contact
+email, phone, WhatsApp with country code, support hours, address, delivery areas), and
+read-only Store rules (timezone). Field hints explain where each value appears and that
+blank fields are hidden.
+
+The packing slip (`resources/views/admin/orders/print.blade.php`) is a standalone white
+print-oriented sheet: a forest badge behind the brand lockup for contrast, slip title and
+order meta, "Deliver to" and "Fulfilment" cards, an items table matching order quantity/
+price, totals and a highlighted "Collect on delivery" badge for the COD amount, customer
+notes when present, and a contact footer. Screen-only Back/Print actions sit outside the
+sheet and are hidden in `@media print`; optional `?print=1` opens the browser print dialog
+on load.

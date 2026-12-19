@@ -13,6 +13,7 @@
             <span class="admin-badge admin-badge-{{ $order->order_status }}">{{ $order->orderStatusLabel() }}</span>
             <span class="admin-badge admin-badge-{{ $order->delivery_status }}">{{ $order->deliveryStatusLabel() }}</span>
             <span class="admin-badge admin-badge-{{ $order->payment_status }}">{{ $order->paymentStatusLabel() }}</span>
+            <a class="admin-btn admin-btn-secondary admin-btn-small" href="{{ route('admin.orders.print', $order) }}" target="_blank" rel="noopener">Print packing slip</a>
         </div>
     </div>
 

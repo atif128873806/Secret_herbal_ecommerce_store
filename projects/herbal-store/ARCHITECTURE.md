@@ -8,28 +8,82 @@
 - Storefront: `StorefrontController` (home, catalog server-side search/category/concern/sort/
   pagination, product detail with category + gallery), `CartController` → `CartService`
   (session cart of product IDs/quantities), `CheckoutController` + `OrderService` (COD order
-  creation, delivery fee snapshot from `Setting`, guest or authenticated customer), customer
-  `AuthController`/`AccountController` (session auth, own order history, order confirmation
-  ownership check), and `QuizController` (active questions/options, stores submission and
-  answers, category-based recommendations with not-medical disclaimer).
+  creation, delivery fee snapshot from `Setting::deliveryFeeFor($subtotal)`, guest or
+  authenticated customer), customer `AuthController`/`AccountController` (session auth, own
+  order history, order confirmation ownership check), `QuizController` (active questions/
+  options, stores submission and answers, category-based recommendations with not-medical
+  disclaimer), and `PageController` (`/contact`, `/faq`, `/shipping-delivery`,
+  `/returns-refunds`, `/privacy-policy`, `/terms-of-service` COD-aligned draft pages using
+  `Setting::contact()`, `Setting::whatsappUrl()`, delivery fee and free-delivery threshold;
+  shared `_contact-channels` partial). The storefront layout adds footer/mobile Help links,
+  a "Need a hand?" footer column backed by admin settings, a slim legal row, and an optional
+  fixed WhatsApp help button (`whatsapp-fab`) when a WhatsApp number is configured; the
+  footer reserves 72px bottom clearance so the button never covers legal links.
 - Commerce data model: `customers` (linked to `users` when registered; shared phone allowed
   across distinct customers/accounts), `orders` (statuses `pending/confirmed/packed/
   dispatched/delivered/cancelled`; delivery `pending/out_for_delivery/delivered/failed/
   cancelled`; payment `unpaid/paid`; order-number, delivery fee/date, courier/tracking,
   internal notes, timestamps), `order_items` (product snapshot name/slug/price so history
   survives catalog edits/deletes), `order_status_histories` (type + from/to status + note +
-  admin user), `settings` (`delivery_fee`), `quiz_questions`/`quiz_options`/
-  `quiz_submissions`/`quiz_answers`.
+  admin user), `settings`, `quiz_questions`/`quiz_options`/`quiz_submissions`/`quiz_answers`.
+- Settings (`Setting` model key/value rows): `delivery_fee`, `free_delivery_threshold`
+  (subtotal at/above which delivery is free; `0` disables), contact keys
+  (`store_contact_email`, `store_phone`, `store_whatsapp`, `store_address`, `store_hours`,
+  `delivery_areas`), and `admin_notification_email`. Helpers: `deliveryFee()`,
+  `freeDeliveryThreshold()`, `deliveryFeeFor(int $subtotal)`, `contact()`,
+  `adminNotificationEmail()` (admin setting → `mail.admin_address` → `mail.from.address`),
+  and `whatsappUrl()` (`https://wa.me/<digits>` when the number has at least 8 digits).
+  `Admin\SettingsController` validates/persists all fields; `CheckoutController`,
+  `CartController`, and `OrderService` use `deliveryFeeFor()` so the cart shows an estimated
+  delivery fee/free-delivery progress and each order stores the fee that applied when placed.
+- `OrderService` constructor injects `OrderNotifier`; after the create-order DB transaction
+  commits it sends notifications, and `applyAction()` notifies after allowed customer
+  transitions. `OrderNotifier` emails `OrderPlacedMail` to the admin alert address (when
+  set), `OrderConfirmationMail` to the customer's email (when provided), and
+  `OrderStatusUpdatedMail` for customer-facing actions (`confirm`, `pack`, `dispatch`,
+  `deliver`, `fail_delivery`, `cancel`, `mark_paid`). Sends are synchronous
+  `Mail::to()->send()` calls wrapped per-message in try/catch + `Log::warning`, so a mail
+  outage or missing SMTP config never fails COD checkout or admin actions and no queue
+  worker is required yet. Email views live in `resources/views/emails/orders/`.
+- Password recovery: `AuthController` implements forgot-password email, reset form, and
+  reset submission using Laravel's shared password broker for customers and the single admin
+  (non-enumerating status message; single-use expiring tokens; `PasswordReset` event). The
+  branded `App\Notifications\ResetPasswordNotification` is wired through
+  `User::sendPasswordResetNotification()`; successful reset redirects customers to `login`
+  and admins to `admin.login`. Routes are throttled (`throttle:6,1`).
+- Rate limits: cart mutations `throttle:60,1`; checkout submit, quiz submit
+  `throttle:15,1`; customer/admin login, registration, and forgot/reset password routes
+  `throttle:6,1`.
+- SEO: `SeoController` serves dynamic `/robots.txt` (`text/plain`; disallows admin, cart,
+  checkout, account, auth, and quiz result; includes `Sitemap:` from `APP_URL`) and
+  `/sitemap.xml` (`application/xml`; controller prepends the XML declaration, view
+  `seo/sitemap.blade.php` renders static public routes plus active products ordered by
+  `sort_order`). `layouts/storefront.blade.php` builds title, description, canonical,
+  Open Graph/Twitter tags, default OG image `public/images/brand/secret-herbals-og.png`,
+  robots default, and a `@stack('head')` slot; pages override via `@section('title' /
+  'meta_description' / 'canonical' / 'og_type' / 'og_image' / 'robots')`. Home emits
+  `WebSite` + `Organization` JSON-LD; product pages emit `Product` JSON-LD (name, image,
+  description, brand, offers in PKR, URL, SKU/slug) with no fabricated ratings; private
+  pages (cart, checkout, success, account, auth, quiz result) are `noindex, nofollow`.
+- Self-hosted typography and dependencies: Montserrat latin 400/500/600/700 is imported
+  from `@fontsource/montserrat` in `resources/css/app.css` and `resources/css/admin.css`,
+  so Vite emits local woff2/woff assets and layouts no longer call Google Fonts. Chart.js
+  remains lazy-loaded for the admin dashboard only. Composer/npm lockfiles were refreshed
+  and audit clean (Laravel 13.48).
 - `OrderService::applyAction()` validates allowed status transitions per current state
   (confirm → pack → dispatch → deliver, fail/retry delivery, mark paid/unpaid, cancel where
-  allowed) and records history rows inside DB transactions. `Setting::deliveryFee()` supplies
-  the dynamic checkout fee. Admin controllers under `app/Http/Controllers/Admin/` handle
-  dashboard/period sales analysis (cancelled orders excluded from sales; `Asia/Karachi`
-  today), orders, deliveries views, products/categories with image upload + cleanup,
-  customers, quiz questions/submissions, and delivery settings. `DashboardController`
-  also builds chart payloads (sales/order trend, order-status and delivery-status counts,
-  top products) passed as JSON to Chart.js, which `resources/js/admin.js` imports lazily
-  (`resources/js/admin-charts.js`) only when `#dashboard-chart-data` is present.
+  allowed) and records history rows inside DB transactions. `Setting::deliveryFeeFor()`
+  supplies the dynamic checkout fee and free-delivery rule. Admin controllers under
+  `app/Http/Controllers/Admin/` handle dashboard/period sales analysis (cancelled orders
+  excluded from sales; `Asia/Karachi` today), orders (including a printable packing slip at
+  `admin.orders.print` via `OrdersController::print` + `resources/views/admin/orders/
+  print.blade.php`, with standalone print CSS and optional `?print=1` auto-print), deliveries
+  views, products/categories with image upload + cleanup, customers, quiz questions/
+  submissions, and store settings (delivery fee, free-delivery threshold, contact/WhatsApp/
+  delivery areas, order-alert email). `DashboardController` also builds chart payloads
+  (sales/order trend, order-status and delivery-status counts, top products) passed as JSON
+  to Chart.js, which `resources/js/admin.js` imports lazily (`resources/js/admin-charts.js`)
+  only when `#dashboard-chart-data` is present.
 - Admin auth uses the existing `User` model with an `is_admin` flag, `EnsureAdmin`
   middleware (`admin` alias in `bootstrap/app.php`), session guard, CSRF, and a single-admin
   local creation command (`php artisan admin:create` or documented command in README).

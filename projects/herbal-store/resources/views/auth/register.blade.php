@@ -1,6 +1,7 @@
 @extends('layouts.storefront')
 
 @section('title', 'Create account')
+@section('robots', 'noindex, nofollow')
 
 @section('content')
     <section class="auth-page page-shell">

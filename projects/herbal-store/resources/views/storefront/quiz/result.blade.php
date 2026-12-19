@@ -1,6 +1,7 @@
 @extends('layouts.storefront')
 
 @section('title', 'Your product recommendations')
+@section('robots', 'noindex, nofollow')
 
 @section('content')
     <section class="quiz-page page-shell">

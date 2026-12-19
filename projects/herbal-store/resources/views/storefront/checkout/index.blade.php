@@ -1,6 +1,7 @@
 @extends('layouts.storefront')
 
 @section('title', 'Checkout')
+@section('robots', 'noindex, nofollow')
 
 @section('content')
     <section class="checkout-page page-shell">
@@ -88,6 +89,9 @@
                     <div><dt>Delivery fee</dt><dd>{{ $deliveryFee > 0 ? 'Rs. '.number_format($deliveryFee) : 'Free' }}</dd></div>
                     <div class="summary-grand-total"><dt>Total</dt><dd>Rs. {{ number_format($total) }}</dd></div>
                 </dl>
+                @if ($amountToFreeDelivery > 0)
+                    <p class="free-delivery-hint">Add Rs. {{ number_format($amountToFreeDelivery) }} more in products for free delivery.</p>
+                @endif
                 <a class="continue-link" href="{{ route('cart.index') }}">Back to cart</a>
             </aside>
         </div>

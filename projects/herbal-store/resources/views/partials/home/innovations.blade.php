@@ -6,7 +6,9 @@
             <div class="carousel-viewport" id="innovation-carousel">
                 <div class="innovation-track carousel-track" data-carousel-track tabindex="0" aria-label="New products">
                     @foreach ($innovations as $product)
-                        @php($innovationImage = 'products/'.$product->slug.'.svg')
+                        @php
+                            $innovationImage = 'products/'.$product->slug.'.svg';
+                        @endphp
                         <div class="innovation-slide carousel-slide">
                             @include('partials.product-card', ['product' => $product, 'imagePath' => $innovationImage])
                         </div>

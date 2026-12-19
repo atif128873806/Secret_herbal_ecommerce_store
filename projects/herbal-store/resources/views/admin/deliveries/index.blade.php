@@ -59,7 +59,9 @@
                     </thead>
                     <tbody>
                         @foreach ($orders as $order)
-                            @php($actions = $allowedActions[$order->id] ?? [])
+                            @php
+                                $actions = $allowedActions[$order->id] ?? [];
+                            @endphp
                             <tr>
                                 <td>
                                     <a class="admin-link" href="{{ route('admin.orders.show', $order) }}">{{ $order->order_number }}</a>

@@ -6,9 +6,6 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#2D442D">
     <title>Admin sign in — Secret Herbals</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/admin.css'])
 </head>
 <body class="admin-login-body">
@@ -45,6 +42,7 @@
                 <label class="admin-check"><input type="checkbox" name="remember" value="1"> Keep me signed in</label>
                 <button class="admin-btn admin-btn-primary" type="submit">Sign in to admin</button>
             </form>
+            <p class="admin-login-back"><a href="{{ route('password.request') }}">Forgot password?</a></p>
             <p class="admin-login-back"><a href="{{ route('home') }}">← Back to storefront</a></p>
         </div>
     </main>

@@ -99,3 +99,12 @@ sources:
     summary: User noted the admin dashboard currently shows only text/number cards and asked to add graphs using an external chart library so admins can visualize sales, deliveries, and other dashboard stats from real data.
     received_at: '2026-12-17'
     extracted_items: [HERB-013, HERB-DEC-012]
+  - id: SRC-USER-011
+    type: user-instruction
+    path: CLIENT_BRIEF.md
+    roles: [explicit-requirement]
+    authority: user-approved
+    processing_status: processed
+    summary: User approved the proposed Launch Readiness pass verbatim (COD-aligned contact/FAQ/policy pages, dynamic SEO metadata plus robots/sitemap, admin contact/WhatsApp/delivery-area/free-delivery/order-alert settings, synchronous order notification emails with failure logging, branded customer/admin password reset, public-form rate limits, self-hosted Montserrat fonts, dependency security updates, and a printable admin packing slip). Policy/contact confirmation, approved catalog data/photos, live SMTP credentials, and production hosting remain launch prerequisites.
+    received_at: '2026-12-20'
+    extracted_items: [HERB-014, HERB-DEC-013]

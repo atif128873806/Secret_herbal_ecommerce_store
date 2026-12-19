@@ -1,3 +1,8 @@
+@import '@fontsource/montserrat/latin-400.css';
+@import '@fontsource/montserrat/latin-500.css';
+@import '@fontsource/montserrat/latin-600.css';
+@import '@fontsource/montserrat/latin-700.css';
+
 :root {
     color-scheme: light;
     --forest: #2d442d;
@@ -300,3 +305,53 @@ html.admin-sidebar-collapsed .admin-sidebar-toggle [data-sidebar-icon="expand"] 
 @media (prefers-reduced-motion: reduce) {
     .admin-shell, .admin-sidebar, .admin-sidebar-toggle { transition: none; }
 }
+
+/* Settings and packing slip */
+.admin-settings-form { display: flex; flex-direction: column; gap: 22px; margin-bottom: 22px; }
+.admin-settings-form .admin-card { margin-bottom: 0; }
+.admin-field-wide { grid-column: 1 / -1; }
+
+.packing-slip-body { padding: 28px 20px 48px; background: var(--paper); }
+.packing-slip-actions { display: flex; flex-wrap: wrap; gap: 10px; max-width: 860px; margin: 0 auto 18px; }
+.packing-slip { max-width: 860px; margin: 0 auto; padding: 34px 36px; border: 1px solid var(--border); border-radius: 14px; background: var(--white); box-shadow: 0 10px 30px rgb(30 50 33 / 8%); }
+.packing-slip-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 22px; padding-bottom: 22px; border-bottom: 2px solid var(--forest); }
+.packing-slip-title { margin: 10px 0 0; color: var(--forest); font-size: 22px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; }
+.packing-slip-meta { display: grid; gap: 6px; margin: 0; font-size: 13.5px; }
+.packing-slip-meta div { display: flex; gap: 10px; justify-content: space-between; }
+.packing-slip-meta dt { color: var(--muted); }
+.packing-slip-meta dd { margin: 0; font-weight: 600; text-align: right; }
+.packing-slip-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; padding: 22px 0; }
+.packing-slip-grid h2, .packing-slip-notes h2 { margin: 0 0 8px; color: var(--forest); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+.packing-slip-grid p, .packing-slip-notes p { margin: 0; font-size: 14px; line-height: 1.6; }
+.packing-slip-table { width: 100%; margin-bottom: 18px; border-collapse: collapse; font-size: 14px; }
+.packing-slip-table th { padding: 9px 8px; border-bottom: 2px solid var(--forest); color: var(--forest-deep); font-size: 12px; letter-spacing: .05em; text-align: left; text-transform: uppercase; }
+.packing-slip-table td { padding: 10px 8px; border-bottom: 1px solid var(--border); }
+.packing-slip-table th:nth-child(n+2), .packing-slip-table td:nth-child(n+2) { text-align: right; }
+.packing-slip-summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 22px; align-items: flex-start; margin-bottom: 18px; }
+.packing-slip-totals { min-width: 220px; margin: 0; font-size: 14px; }
+.packing-slip-totals div { display: flex; justify-content: space-between; gap: 18px; padding: 4px 0; }
+.packing-slip-totals dt { color: var(--muted); }
+.packing-slip-totals dd { margin: 0; font-weight: 600; }
+.packing-slip-grand { margin-top: 4px; padding-top: 8px !important; border-top: 1px solid var(--border); color: var(--forest-deep); font-size: 16px; font-weight: 700; }
+.packing-slip-collect { padding: 14px 18px; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent-soft); }
+.packing-slip-collect span { display: block; color: var(--forest-deep); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.packing-slip-collect strong { display: block; margin-top: 2px; color: var(--forest-deep); font-size: 23px; }
+.packing-slip-notes { padding: 14px 16px; margin-bottom: 18px; border: 1px solid var(--border); border-radius: 10px; background: var(--paper); }
+.packing-slip-foot { padding-top: 14px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12.5px; }
+.packing-slip-foot p { margin: 0; }
+
+@media (max-width: 640px) {
+    .packing-slip { padding: 20px 16px; }
+    .packing-slip-grid { grid-template-columns: 1fr; }
+}
+
+@media print {
+    @page { margin: 14mm; }
+    body.packing-slip-body { padding: 0; background: #fff; }
+    .packing-slip-actions { display: none; }
+    .packing-slip { max-width: none; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+    .packing-slip, .packing-slip * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+.packing-slip-brand { display: inline-block; padding: 10px 15px; border-radius: 11px; background: var(--forest); }
+.packing-slip-brand img { display: block; width: 190px; height: 76px; }

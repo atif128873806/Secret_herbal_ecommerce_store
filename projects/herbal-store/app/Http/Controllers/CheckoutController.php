@@ -20,13 +20,20 @@ class CheckoutController extends Controller
             return redirect()->route('cart.index')->with('status', 'Your cart is empty. Add a product before checking out.');
         }
 
-        $deliveryFee = Setting::deliveryFee();
+        $deliveryFee = Setting::deliveryFeeFor($cart['subtotal']);
         $user = $request->user();
+
+        $freeDeliveryThreshold = Setting::freeDeliveryThreshold();
+        $amountToFreeDelivery = $freeDeliveryThreshold > 0 && $cart['subtotal'] < $freeDeliveryThreshold
+            ? $freeDeliveryThreshold - $cart['subtotal']
+            : 0;
 
         return view('storefront.checkout.index', [
             'items' => $cart['items'],
             'subtotal' => $cart['subtotal'],
             'deliveryFee' => $deliveryFee,
+            'freeDeliveryThreshold' => $freeDeliveryThreshold,
+            'amountToFreeDelivery' => $amountToFreeDelivery,
             'total' => $cart['subtotal'] + $deliveryFee,
             'user' => $user,
         ]);

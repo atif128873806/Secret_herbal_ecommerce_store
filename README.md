@@ -26,8 +26,11 @@ php artisan migrate --seed
 npm run build && php artisan serve
 ```
 
-Product data, prices, reviews, and campaign imagery are demo content until approved Herbal
-data is supplied. The cart stops before checkout; no payment provider is connected.
+Product data, prices, reviews, claims, and artwork are demo content until approved Herbal
+data and photography are supplied. Checkout is Cash on Delivery only (guest or customer
+account) with an admin panel, order emails, password reset, policy/contact pages, and
+dynamic robots/sitemap, but no payment provider is connected. Confirm contact/legal policy
+details, configure SMTP, and supply approved catalog data before launch.
 
 ## Validate the workspace
 

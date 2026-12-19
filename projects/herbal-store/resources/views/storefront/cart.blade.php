@@ -1,6 +1,7 @@
 @extends('layouts.storefront')
 
 @section('title', 'Your cart')
+@section('robots', 'noindex, nofollow')
 
 @section('content')
     <section class="cart-page page-shell">
@@ -15,7 +16,9 @@
             <div class="cart-layout">
                 <div class="cart-items">
                     @foreach ($items as $item)
-                        @php($product = $item['product'])
+                        @php
+                            $product = $item['product'];
+                        @endphp
                         <article class="cart-item">
                             <a href="{{ route('products.show', $product) }}"><img src="{{ $product->imageUrl() }}" alt="{{ $product->name }}" width="440" height="446"></a>
                             <div class="cart-item-copy">
@@ -39,7 +42,23 @@
                 <aside class="cart-summary" aria-labelledby="summary-heading">
                     <h2 id="summary-heading">Order summary</h2>
                     <div><span>Subtotal</span><strong>Rs. {{ number_format($subtotal) }}</strong></div>
-                    <p>Cash on Delivery is available. Delivery fee is shown at checkout.</p>
+                    <div><span>Estimated delivery</span><strong>{{ $deliveryFee > 0 ? 'Rs. '.number_format($deliveryFee) : 'Free' }}</strong></div>
+                    @if ($freeDeliveryThreshold > 0)
+                        @php
+                            $progress = min(100, (int) round(($subtotal / $freeDeliveryThreshold) * 100));
+                        @endphp
+                        <div class="free-delivery-progress">
+                            <div class="free-delivery-track" role="progressbar" aria-label="Progress toward free delivery" aria-valuemin="0" aria-valuemax="{{ $freeDeliveryThreshold }}" aria-valuenow="{{ min($subtotal, $freeDeliveryThreshold) }}" aria-valuetext="Rs. {{ number_format(min($subtotal, $freeDeliveryThreshold)) }} of Rs. {{ number_format($freeDeliveryThreshold) }} subtotal">
+                                <span style="width: {{ $progress }}%"></span>
+                            </div>
+                            @if ($amountToFreeDelivery > 0)
+                                <p>Add <strong>Rs. {{ number_format($amountToFreeDelivery) }}</strong> more in products to unlock free delivery.</p>
+                            @else
+                                <p><strong>Free delivery unlocked</strong> on this order.</p>
+                            @endif
+                        </div>
+                    @endif
+                    <p>Cash on Delivery is available. Final delivery fee is confirmed at checkout.</p>
                     <a class="button button-primary" href="{{ route('checkout.index') }}">Proceed to checkout</a>
                     <a class="continue-link" href="{{ route('products.index') }}">Continue shopping</a>
                 </aside>

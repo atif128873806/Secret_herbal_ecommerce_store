@@ -1,6 +1,7 @@
 @extends('layouts.storefront')
 
 @section('title', 'Sign in')
+@section('robots', 'noindex, nofollow')
 
 @section('content')
     <section class="auth-page page-shell">
@@ -34,6 +35,7 @@
                 <div class="form-field form-check">
                     <label><input type="checkbox" name="remember" value="1" @checked(old('remember'))> Remember me</label>
                 </div>
+                <p class="form-inline-links"><a href="{{ route('password.request') }}">Forgot password?</a></p>
                 <button class="button button-primary" type="submit">Sign in</button>
             </form>
             <p class="form-switch">New to Secret Herbals? <a href="{{ route('register') }}">Create an account</a></p>

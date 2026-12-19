@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\Setting;
 use App\Services\CartService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,11 +14,19 @@ class CartController extends Controller
     public function index(CartService $cartService): View
     {
         $cart = $cartService->resolve(session('cart', []));
+        $freeDeliveryThreshold = Setting::freeDeliveryThreshold();
+        $deliveryFee = Setting::deliveryFeeFor($cart['subtotal']);
+        $amountToFreeDelivery = $freeDeliveryThreshold > 0 && $cart['subtotal'] < $freeDeliveryThreshold
+            ? $freeDeliveryThreshold - $cart['subtotal']
+            : 0;
 
         return view('storefront.cart', [
             'items' => $cart['items'],
             'cartCount' => $cart['count'],
             'subtotal' => $cart['subtotal'],
+            'freeDeliveryThreshold' => $freeDeliveryThreshold,
+            'amountToFreeDelivery' => $amountToFreeDelivery,
+            'deliveryFee' => $deliveryFee,
         ]);
     }
 

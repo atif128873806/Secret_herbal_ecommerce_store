@@ -1,6 +1,35 @@
 @extends('layouts.storefront')
 
 @section('title', $product->name)
+@section('meta_description', Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags($product->description))), 155))
+@section('og_type', 'product')
+@section('og_image', $product->imageUrl())
+
+@push('head')
+    @php
+        $productSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'Product',
+            'name' => $product->name,
+            'description' => Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags($product->description))), 300),
+            'image' => array_values(array_unique(array_filter([
+                str_starts_with($product->imageUrl(), 'http') ? $product->imageUrl() : url($product->imageUrl()),
+                ...$product->images->map(fn ($image) => str_starts_with($image->url(), 'http') ? $image->url() : url($image->url()))->all(),
+            ]))),
+            'category' => $product->category?->name,
+            'brand' => ['@type' => 'Brand', 'name' => 'Secret Herbals'],
+            'offers' => [
+                '@type' => 'Offer',
+                'url' => route('products.show', $product),
+                'priceCurrency' => 'PKR',
+                'price' => (string) $product->price,
+                'availability' => $product->is_active ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+                'itemCondition' => 'https://schema.org/NewCondition',
+            ],
+        ];
+    @endphp
+    <script type="application/ld+json">{!! json_encode($productSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+@endpush
 
 @section('content')
     <div class="breadcrumbs page-shell"><a href="{{ route('home') }}">Home</a><span aria-hidden="true">/</span><a href="{{ route('products.index') }}">All products</a><span aria-hidden="true">/</span><span>{{ $product->name }}</span></div>

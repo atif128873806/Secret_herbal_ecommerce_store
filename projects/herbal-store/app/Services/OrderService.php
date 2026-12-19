@@ -27,6 +27,8 @@ class OrderService
         'mark_unpaid' => 'Mark payment as unpaid',
     ];
 
+    public function __construct(private OrderNotifier $notifier) {}
+
     /**
      * @param  array<int, int|string>  $cart  product_id => quantity
      */
@@ -45,7 +47,7 @@ class OrderService
             throw ValidationException::withMessages(['cart' => 'One or more products in your cart are no longer available. Please review your cart.']);
         }
 
-        return DB::transaction(function () use ($data, $quantities, $products, $user): Order {
+        $order = DB::transaction(function () use ($data, $quantities, $products, $user): Order {
             $subtotal = 0;
             $lines = [];
 
@@ -63,7 +65,7 @@ class OrderService
                 ];
             }
 
-            $deliveryFee = Setting::deliveryFee();
+            $deliveryFee = Setting::deliveryFeeFor($subtotal);
             $customer = $this->resolveCustomer($data, $user);
 
             $order = Order::query()->create([
@@ -100,6 +102,10 @@ class OrderService
 
             return $order->load('items');
         });
+
+        $this->notifier->orderPlaced($order);
+
+        return $order;
     }
 
     /**
@@ -195,7 +201,10 @@ class OrderService
             'note' => filled($note) ? trim((string) $note) : self::ACTIONS[$action],
         ]);
 
-        return $order->refresh();
+        $order->refresh();
+        $this->notifier->statusUpdated($order, $action, filled($note) ? trim((string) $note) : null);
+
+        return $order;
     }
 
     /**
