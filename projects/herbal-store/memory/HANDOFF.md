@@ -30,10 +30,17 @@ workspace/MEMORY_MODEL.md).
 - Toolchain: PHP 8.5.8, Composer 2.11.4, Node 26.15.0; Laravel 13.48.0;
   `PATH=$HOME/.local/bin:$PATH`; validator `/tmp/opencode/venv/bin/python
   tools/workspace.py validate` from workspace root.
+- Temporary client preview: `https://secretherbal.vowlyn.com` on existing VPS
+  `76.13.155.120` (shared with other untouched sites), app root `/var/www/secret-herbals`,
+  Nginx site `/etc/nginx/sites-available/secret-herbals`, Let's Encrypt cert
+  `secretherbal.vowlyn.com`, PHP 8.4-FPM `php8.4-fpm.sock`, SQLite + seeded demo catalog,
+  `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`, `MAIL_MAILER=log`,
+  `X-Robots-Tag: noindex, nofollow`; preview admin credentials shared only in chat.
+  Deployed from local tree via rsync (not pushed).
 - Launch blockers: approved Herbal catalog data/photos (`HERB-TASK-004`); owner-confirmed
   contact/delivery areas and legal/policy terms (pages are COD-aligned drafts); live SMTP/
   provider credentials (`MAIL_MAILER=log` locally); production env/hosting and public
   `APP_URL`. No live payment gateway, courier/SMS/WhatsApp automation, newsletter/social,
   stock tracking, public tracking, or analytics.
-- Next action: collect launch inputs above, or fix user-reported bugs; Launch Readiness
-  work is committed on `main` (not pushed).
+- Next action: share preview link with client, collect launch inputs above, or fix
+  user-reported bugs; Launch Readiness work is committed on `main` (not pushed).
