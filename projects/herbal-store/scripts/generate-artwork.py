@@ -518,7 +518,7 @@ def coffee():
         out += [grown(x, y, a, .95, cherry if a != 150 else unripe, 7 + i) for a in (150, 20, 62, 106)]
     bean = shaded('<ellipse rx="25" ry="17" fill="{fill}"/>', '#7b4a2b') + '<path d="M-22 3C-10 -9 8 10 22 -3" fill="none" stroke="#3c2110" stroke-width="3" stroke-linecap="round"/>'
     for i, (x, y, rot) in enumerate(((206, 484, -12), (262, 494, 16), (318, 482, -28), (238, 460, 24), (290, 463, -6))):
-        out.append(f'<ellipse cx="{x + 3}" cy="{y + 14}" rx="27" ry="6" fill="url(#sh-drop)"/>' + grown(x, y, rot, 1, bean, 10 + i))
+        out.append(grown(x + 3, y + 14, 0, 1, '<ellipse rx="27" ry="6" fill="url(#sh-drop)"/>', 10 + i) + grown(x, y, rot, 1, bean, 10 + i))
     return ''.join(out)
 
 
@@ -557,7 +557,7 @@ def almond():
     nut = (shaded('<path d="M-38 0C-34 -20 6 -28 42 0C6 28 -34 20 -38 0Z" fill="{fill}"/>', '#b87a45')
            + '<g fill="none" stroke="#7c4a22" stroke-width="1.5" stroke-linecap="round" opacity=".6"><path d="M-26 -6C-8 -14 12 -12 28 -3"/><path d="M-30 1C-8 -2 12 -1 32 1"/><path d="M-24 8C-8 13 10 12 26 5"/></g>')
     for i, (x, y, rot) in enumerate(((206, 486, -10), (296, 490, 12), (252, 462, -24))):
-        out.append(f'<ellipse cx="{x + 2}" cy="{y + 19}" rx="42" ry="7" fill="url(#sh-drop)"/>' + grown(x, y, rot, 1, nut, 10 + i))
+        out.append(grown(x + 2, y + 19, 0, 1, '<ellipse rx="42" ry="7" fill="url(#sh-drop)"/>', 10 + i) + grown(x, y, rot, 1, nut, 10 + i))
     return ''.join(out)
 
 
