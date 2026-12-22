@@ -6,9 +6,10 @@ workspace/MEMORY_MODEL.md).
 - Goal: Laravel 13 Secret Herbals storefront + COD backend/admin panel (`HERB-012`,
   `HERB-DEC-011`), dashboard charts (`HERB-013`, `HERB-DEC-012`), and approved Launch
   Readiness pass (`HERB-014`, `HERB-DEC-013`, `SRC-USER-011`).
-- Storefront redesign (`HERB-016`, `HERB-DEC-015`, `SRC-USER-013`) is finished in the working
-  tree on `main`: **not committed, not deployed**, awaiting user review. Rules are in
-  DESIGN.md, file layout in ARCHITECTURE.md. The admin panel was not redesigned.
+- Storefront redesign (`HERB-016`, `HERB-DEC-015`, `SRC-USER-013`) is approved by the user,
+  committed on branch `storefront-redesign` (`6a75fca`; not merged to `main`, not pushed) and
+  deployed to the preview 2026-12-22. Client approval pending. Rules are in DESIGN.md, file
+  layout in ARCHITECTURE.md. The admin panel was not redesigned.
 - Storefront: home, catalog, product detail/gallery, cart, COD checkout (guest + customer
   accounts, order history), cosmetic quiz, six policy/contact/FAQ pages, dynamic SEO meta +
   JSON-LD, `noindex` on private pages, self-hosted Montserrat, free-delivery progress/estimate,
@@ -41,8 +42,9 @@ workspace/MEMORY_MODEL.md).
   `secretherbal.vowlyn.com`, PHP 8.4-FPM `php8.4-fpm.sock`, SQLite + seeded demo catalog,
   `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`, `MAIL_MAILER=log`,
   `X-Robots-Tag: noindex, nofollow`; preview admin credentials shared only in chat.
-  Daily `store:backup` runs from `/etc/cron.d/secret-herbals`; pre-deploy copy and deploy
-  script with rollback in `/root/secret-herbals-backups/`.
+  Daily `store:backup` runs from `/etc/cron.d/secret-herbals`; pre-deploy copies and
+  deploy scripts with rollback in `/root/secret-herbals-backups/` (latest
+  `deploy-6a75fca.sh`, `20261222-pre-redesign/`).
 - Upload limits: `public/.user.ini` sets 5 MB per image and 15 MB per upload for this site only
   (PHP-FPM; `artisan serve` ignores it).
 - Launch blockers: approved Herbal catalog data/photos (`HERB-TASK-004`); owner-confirmed
@@ -50,5 +52,5 @@ workspace/MEMORY_MODEL.md).
   provider credentials (`MAIL_MAILER=log` locally); production env/hosting and public
   `APP_URL`. No live payment gateway, courier/SMS/WhatsApp automation, newsletter/social,
   public tracking, or analytics.
-- Next action: user reviews the redesign at `http://localhost:8000`, then commit and deploy if
-  approved; collect the launch inputs above.
+- Next action: client reviews the preview; merge and push when the user asks; next design round
+  covers sections that need no real photos; collect the launch inputs above.
