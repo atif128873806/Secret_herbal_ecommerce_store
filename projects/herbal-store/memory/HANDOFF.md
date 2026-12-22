@@ -6,12 +6,12 @@ workspace/MEMORY_MODEL.md).
 - Goal: Laravel 13 Secret Herbals storefront + COD backend/admin panel (`HERB-012`,
   `HERB-DEC-011`), dashboard charts (`HERB-013`, `HERB-DEC-012`), and approved Launch
   Readiness pass (`HERB-014`, `HERB-DEC-013`, `SRC-USER-011`).
-- Storefront redesign, skin quiz, cart/checkout, client logo, shop menu/search, and ingredients
-  (`HERB-016` to `HERB-021`) are on `main` (`20b3b42`), pushed and deployed to the preview
+- Storefront redesign, skin quiz, cart/checkout, client logo, shop menu/search, ingredients, and
+  story page (`HERB-016` to `HERB-022`) are on `main` (`367a815`), pushed and deployed to the preview
   2026-12-22. Client approval is pending, including the flat logo and the ingredient text, which
   must match real labels. Rules in DESIGN.md, code in ARCHITECTURE.md.
-- Our story page (`HERB-022`) is on branch `story-page`: not merged, pushed, or deployed; awaiting
-  user review. No migration needed. The letter is a labelled sample until the client sends the text.
+- Our story page: the letter is a labelled sample until the client sends the text; enter it in Store
+  settings.
 - Storefront: home, catalog, product detail/gallery, cart, COD checkout (guest + customer
   accounts, order history), cosmetic quiz, six policy/contact/FAQ pages, dynamic SEO meta +
   JSON-LD, `noindex` on private pages, self-hosted Montserrat, free-delivery progress/estimate,
@@ -46,7 +46,7 @@ workspace/MEMORY_MODEL.md).
   `X-Robots-Tag: noindex, nofollow`; preview admin credentials shared only in chat.
   Daily `store:backup` runs from `/etc/cron.d/secret-herbals`; pre-deploy copies and
   deploy scripts with rollback in `/root/secret-herbals-backups/` (latest
-  `deploy-20b3b42.sh`, `20261222-pre-ingredients/`). In deploy checks save a page before `grep -q`:
+  `deploy-367a815.sh`, `20261222-pre-story/`). In deploy checks save a page before `grep -q`:
   piping curl into it fails at random under `pipefail`.
 - Upload limits: `public/.user.ini` sets 5 MB per image and 15 MB per upload for this site only
   (PHP-FPM; `artisan serve` ignores it).
@@ -55,5 +55,4 @@ workspace/MEMORY_MODEL.md).
   provider credentials (`MAIL_MAILER=log` locally); production env/hosting and public
   `APP_URL`. No live payment gateway, courier/SMS/WhatsApp automation, newsletter/social,
   public tracking, or analytics.
-- Next action: user reviews the story page, then merge and deploy;
-  next design idea is the FAQ and contact pages; collect the launch inputs above.
+- Next action: next design idea is the FAQ and contact pages (not started; ask the user); collect the launch inputs above.
