@@ -177,6 +177,7 @@ html { caret-color: var(--forest); }
 .cart-item-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
 .cart-item-copy > span { color: var(--muted); font-size: 12px; }
 .cart-item-copy > strong { font-size: 14px; }
+.cart-item-unavailable > a img { opacity: .5; }
 .quantity-form { display: flex; align-items: center; gap: 6px; }
 .quantity-form label { font-size: 12px; }
 .quantity-form input { width: 58px; min-height: 38px; }

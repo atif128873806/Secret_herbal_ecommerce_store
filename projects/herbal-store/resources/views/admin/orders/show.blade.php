@@ -13,6 +13,9 @@
             <span class="admin-badge admin-badge-{{ $order->order_status }}">{{ $order->orderStatusLabel() }}</span>
             <span class="admin-badge admin-badge-{{ $order->delivery_status }}">{{ $order->deliveryStatusLabel() }}</span>
             <span class="admin-badge admin-badge-{{ $order->payment_status }}">{{ $order->paymentStatusLabel() }}</span>
+            @if ($canEdit)
+                <a class="admin-btn admin-btn-primary admin-btn-small" href="{{ route('admin.orders.edit', $order) }}">Edit order</a>
+            @endif
             <a class="admin-btn admin-btn-secondary admin-btn-small" href="{{ route('admin.orders.print', $order) }}" target="_blank" rel="noopener">Print packing slip</a>
         </div>
     </div>
@@ -25,6 +28,12 @@
                     <li>{{ $error }}</li>
                 @endforeach
             </ul>
+        </div>
+    @endif
+
+    @if ($order->order_status === 'cancelled' && $order->isPaid())
+        <div class="admin-flash admin-flash-error" role="alert">
+            <strong>Refund may be due.</strong> This order was cancelled after a payment of Rs. {{ number_format($order->total) }} was recorded. Check whether the customer needs to be refunded.
         </div>
     @endif
 
@@ -130,8 +139,9 @@
                         </select>
                     </div>
                     <div class="admin-field">
-                        <label for="history_note">Status note (optional)</label>
+                        <label for="history_note">Internal status note (optional)</label>
                         <input id="history_note" type="text" name="history_note" value="{{ old('history_note') }}" maxlength="500" placeholder="e.g. Courier picked up parcel">
+                        <label><input type="checkbox" name="notify_note" value="1" @checked(old('notify_note'))> Include this note in the customer's email</label>
                     </div>
                     <button class="admin-btn admin-btn-primary" type="submit">Save changes</button>
                 </form>

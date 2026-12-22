@@ -18,15 +18,13 @@ workspace/MEMORY_MODEL.md).
 - Admin settings: delivery fee, free-delivery threshold (`0` disables), order-alert email
   (fallback `mail.admin_address` then `mail.from.address`), contact email/phone/WhatsApp/
   hours/address/delivery areas.
-- Local state: DB has 6 existing orders; settings only `delivery_fee=400`; local mailer
-  `MAIL_MAILER=log`; timezone `Asia/Karachi`; local admin exists (credentials only in chat);
-  server runs at `http://localhost:8000` via `herbal-store-serve.service`.
-- Last verified 2026-12-20: `php artisan test` passes (45 tests, 623 assertions);
-  `npm run build` passes (local Montserrat font assets + `admin-charts` chunk); live routes
-  incl. `/robots.txt` (valid `text/plain`) and `/sitemap.xml` (valid `application/xml`)
-  return 200; headless Chrome 1440/390 checks of storefront/private pages, cart progress,
-  admin settings and packing slip show no console errors or horizontal overflow; workspace
-  validator passes.
+- Backend hardening (`HERB-015`, `HERB-DEC-014`, `SRC-USER-012`) is committed and
+  merged into local `main` (not pushed, not deployed). Details: ARCHITECTURE.md.
+- Local state: DB migrated 2026-12-22 (6 orders, 18 products intact); pre-change copy at
+  `storage/backups/pre-hardening-20261222.sqlite`; no order-alert email set; `MAIL_MAILER=log`;
+  timezone `Asia/Karachi`; server at `http://localhost:8000`.
+- Last verified 2026-12-22: 107 tests pass; `npm run build` passes; `composer audit` clean;
+  headless Chromium flows at 1440/390 clean. Not tested: MySQL, live SMTP, VPS preview.
 - Toolchain: PHP 8.5.8, Composer 2.11.4, Node 26.15.0; Laravel 13.48.0;
   `PATH=$HOME/.local/bin:$PATH`; validator `/tmp/opencode/venv/bin/python
   tools/workspace.py validate` from workspace root.
@@ -37,10 +35,12 @@ workspace/MEMORY_MODEL.md).
   `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`, `MAIL_MAILER=log`,
   `X-Robots-Tag: noindex, nofollow`; preview admin credentials shared only in chat.
   Deployed from local tree via rsync (not pushed).
+- Preview deploy of HERB-015 needs: `composer install`, `npm run build`, DB backup,
+  `php artisan migrate --force`, `schedule:run` cron, zip extension, upload limits of 5 MB+.
 - Launch blockers: approved Herbal catalog data/photos (`HERB-TASK-004`); owner-confirmed
   contact/delivery areas and legal/policy terms (pages are COD-aligned drafts); live SMTP/
   provider credentials (`MAIL_MAILER=log` locally); production env/hosting and public
   `APP_URL`. No live payment gateway, courier/SMS/WhatsApp automation, newsletter/social,
-  stock tracking, public tracking, or analytics.
-- Next action: share preview link with client, collect launch inputs above, or fix
-  user-reported bugs; Launch Readiness work is committed on `main` (not pushed).
+  public tracking, or analytics.
+- Next action: deploy HERB-015 to the preview when the user approves; collect the launch
+  inputs above.

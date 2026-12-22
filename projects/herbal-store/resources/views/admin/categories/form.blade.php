@@ -42,7 +42,7 @@
                 <div class="admin-field">
                     <label for="image">Category image</label>
                     <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp">
-                    <p class="admin-hint">Optional. JPG, PNG, or WebP, up to 5 MB.</p>
+                    <p class="admin-hint">Optional. JPG, PNG, or WebP, up to {{ \App\Support\UploadLimit::label() }}.</p>
                     @if ($category->imageUrl())
                         <div class="admin-current-image">
                             <img src="{{ $category->imageUrl() }}" alt="Current image for {{ $category->name }}" width="100" height="100">
@@ -53,6 +53,7 @@
                 <div class="admin-checkbox-stack">
                     <input type="hidden" name="is_active" value="0">
                     <label class="admin-check"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $category->is_active))> Active — available on storefront</label>
+                    <p class="admin-hint">Hiding a category also hides all of its products from the storefront.</p>
                 </div>
             </div>
         </section>

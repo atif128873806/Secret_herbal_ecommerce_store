@@ -24,3 +24,6 @@
 - Product records point to `products/<slug>.svg`; review and video poster assets are numbered.
   Regenerate all storefront artwork with `python3 scripts/generate-artwork.py` when the palette
   or product slugs change.
+- Backend hardening (HERB-015, HERB-DEC-014, 2026-12-22): optional per-product stock, order
+  editing before packing, CSV export, activity log, new-order badge, customer anonymisation,
+  opt-in admin two-factor, and daily backups. This supersedes "no stock quantities" above.

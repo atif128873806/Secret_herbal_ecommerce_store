@@ -34,7 +34,7 @@ class LaunchReadinessTest extends TestCase
 
     private function admin(): User
     {
-        return User::query()->create([
+        return User::query()->forceCreate([
             'name' => 'Store Admin',
             'email' => 'admin@example.test',
             'password' => Hash::make('old-password'),
@@ -56,6 +56,17 @@ class LaunchReadinessTest extends TestCase
             'shipping_address' => 'House 12, Street 4, Gulberg',
             'city' => 'Lahore',
             'notes' => null,
+        ];
+    }
+
+    /** Opens checkout first, as a browser would, for the one-time token and shown total. */
+    private function checkoutPayload(array $overrides = []): array
+    {
+        $page = $this->get(route('checkout.index'))->assertOk();
+
+        return $this->orderPayload($overrides) + [
+            'checkout_token' => $page->viewData('checkoutToken'),
+            'expected_total' => $page->viewData('total'),
         ];
     }
 
@@ -177,7 +188,7 @@ class LaunchReadinessTest extends TestCase
     {
         Notification::fake();
 
-        $user = User::query()->create([
+        $user = User::query()->forceCreate([
             'name' => 'Sara Ahmed',
             'email' => 'sara@example.test',
             'password' => 'old-password',
@@ -254,7 +265,7 @@ class LaunchReadinessTest extends TestCase
     public function test_placing_and_updating_an_order_sends_customer_and_admin_emails(): void
     {
         Mail::fake();
-        config(['mail.admin_address' => 'fallback@example.test', 'mail.from.address' => 'hello@example.test']);
+        config(['mail.admin_address' => 'fallback@secretherbals.pk', 'mail.from.address' => 'hello@secretherbals.pk']);
         Setting::set('admin_notification_email', 'orders@example.test');
         Setting::set('delivery_fee', 100);
         Setting::set('free_delivery_threshold', 0);
@@ -265,7 +276,7 @@ class LaunchReadinessTest extends TestCase
         Mail::assertSent(OrderPlacedMail::class, fn (OrderPlacedMail $mail) => $mail->hasTo('orders@example.test') && $mail->order->is($order));
         Mail::assertSent(OrderConfirmationMail::class, fn (OrderConfirmationMail $mail) => $mail->hasTo('ayesha@example.test') && $mail->order->is($order));
 
-        app(OrderService::class)->applyAction($order, 'confirm', 'Confirmed by phone', $admin->id);
+        app(OrderService::class)->applyAction($order, 'confirm', 'Confirmed by phone', $admin->id, notifyNote: true);
         app(OrderService::class)->applyAction($order->refresh(), 'pack', null, $admin->id);
         app(OrderService::class)->applyAction($order->refresh(), 'dispatch', null, $admin->id);
         app(OrderService::class)->applyAction($order->refresh(), 'mark_paid', null, $admin->id);
@@ -282,7 +293,7 @@ class LaunchReadinessTest extends TestCase
         // Without an admin email configured, alerts fall back to the app mail address.
         Setting::set('admin_notification_email', null);
         $fallbackOrder = $this->placeOrder(['customer_email' => null]);
-        Mail::assertSent(OrderPlacedMail::class, fn (OrderPlacedMail $mail) => $mail->hasTo('fallback@example.test') && $mail->order->is($fallbackOrder));
+        Mail::assertSent(OrderPlacedMail::class, fn (OrderPlacedMail $mail) => $mail->hasTo('fallback@secretherbals.pk') && $mail->order->is($fallbackOrder));
 
         // Disabling both settings skips admin alerts instead of throwing.
         config(['mail.admin_address' => null, 'mail.from.address' => null]);
@@ -332,7 +343,7 @@ class LaunchReadinessTest extends TestCase
             ->assertSee('Rs. 652')
             ->assertSee('free delivery', false);
 
-        $this->post(route('checkout.store'), $this->orderPayload(['customer_email' => null]))->assertRedirect();
+        $this->post(route('checkout.store'), $this->checkoutPayload(['customer_email' => null]))->assertRedirect();
         $firstOrder = Order::query()->latest('id')->firstOrFail();
         $this->assertSame(1348, $firstOrder->subtotal);
         $this->assertSame(200, $firstOrder->delivery_fee);
@@ -352,7 +363,7 @@ class LaunchReadinessTest extends TestCase
             ->assertSee('Rs. 2,696')
             ->assertDontSee('Add Rs.');
 
-        $this->post(route('checkout.store'), $this->orderPayload(['customer_email' => null]))->assertRedirect();
+        $this->post(route('checkout.store'), $this->checkoutPayload(['customer_email' => null]))->assertRedirect();
         $secondOrder = Order::query()->latest('id')->firstOrFail();
         $this->assertSame(2696, $secondOrder->subtotal);
         $this->assertSame(0, $secondOrder->delivery_fee);
@@ -442,7 +453,7 @@ class LaunchReadinessTest extends TestCase
         Setting::set('store_phone', '+92 300 1234567');
 
         $admin = $this->admin();
-        $customer = User::query()->create([
+        $customer = User::query()->forceCreate([
             'name' => 'Regular Customer',
             'email' => 'customer@example.test',
             'password' => 'customer-password',
@@ -453,6 +464,8 @@ class LaunchReadinessTest extends TestCase
         $this->get(route('admin.orders.print', $order))->assertRedirect(route('admin.login'));
         $this->actingAs($customer)->get(route('admin.orders.print', $order))->assertForbidden();
 
+        // Sessions are bound to one password hash, so a different user starts a new session.
+        $this->flushSession();
         $this->actingAs($admin)->get(route('admin.orders.print', $order))
             ->assertOk()
             ->assertSee('Packing slip')
@@ -475,15 +488,15 @@ class LaunchReadinessTest extends TestCase
     public function test_public_and_auth_mutations_have_rate_limit_middleware(): void
     {
         $expected = [
-            'cart.store' => 'throttle:60,1',
-            'cart.update' => 'throttle:60,1',
-            'cart.destroy' => 'throttle:60,1',
-            'checkout.store' => 'throttle:15,1',
-            'quiz.submit' => 'throttle:15,1',
-            'login.submit' => 'throttle:6,1',
-            'register.submit' => 'throttle:6,1',
-            'password.email' => 'throttle:6,1',
-            'password.store' => 'throttle:6,1',
+            'cart.store' => 'throttle:cart',
+            'cart.update' => 'throttle:cart',
+            'cart.destroy' => 'throttle:cart',
+            'checkout.store' => 'throttle:checkout',
+            'quiz.submit' => 'throttle:quiz',
+            'login.submit' => 'throttle:login',
+            'register.submit' => 'throttle:register',
+            'password.email' => 'throttle:password-email',
+            'password.store' => 'throttle:password-reset',
         ];
 
         foreach ($expected as $name => $middleware) {

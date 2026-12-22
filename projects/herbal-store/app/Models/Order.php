@@ -31,7 +31,7 @@ class Order extends Model
     ];
 
     protected $fillable = [
-        'order_number', 'user_id', 'customer_id', 'customer_name', 'customer_phone',
+        'order_number', 'checkout_token', 'user_id', 'customer_id', 'customer_name', 'customer_phone',
         'customer_email', 'shipping_address', 'city', 'notes', 'subtotal', 'delivery_fee',
         'total', 'payment_method', 'payment_status', 'order_status', 'delivery_status',
         'delivery_date', 'courier_name', 'tracking_number', 'dispatched_at', 'delivered_at',

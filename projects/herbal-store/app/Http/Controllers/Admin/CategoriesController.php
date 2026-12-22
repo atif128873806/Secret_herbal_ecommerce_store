@@ -3,13 +3,18 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\Category;
+use App\Support\UploadLimit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use RuntimeException;
+use Throwable;
 
 class CategoriesController extends Controller
 {
@@ -28,11 +33,7 @@ class CategoriesController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $this->validateCategory($request);
-        $data = $this->attributes($request, $validated);
-        if ($request->hasFile('image')) {
-            $data['image_path'] = $request->file('image')->store('uploads/categories', 'public');
-        }
-        Category::query()->create($data);
+        $this->save(new Category, $request, $this->attributes($request, $validated), 'category.created');
 
         return redirect()->route('admin.categories.index')->with('status', 'Category created successfully.');
     }
@@ -45,15 +46,7 @@ class CategoriesController extends Controller
     public function update(Request $request, Category $category): RedirectResponse
     {
         $validated = $this->validateCategory($request, $category);
-        $data = $this->attributes($request, $validated);
-        if ($request->hasFile('image')) {
-            $old = $category->image_path;
-            $data['image_path'] = $request->file('image')->store('uploads/categories', 'public');
-            if ($old && str_starts_with($old, 'uploads/')) {
-                Storage::disk('public')->delete($old);
-            }
-        }
-        $category->update($data);
+        $this->save($category, $request, $this->attributes($request, $validated), 'category.updated');
 
         return redirect()->route('admin.categories.index')->with('status', 'Category updated successfully.');
     }
@@ -64,12 +57,54 @@ class CategoriesController extends Controller
             return redirect()->route('admin.categories.index')->with('error', 'This category still has products. Reassign or delete those products first.');
         }
 
-        if ($category->image_path && str_starts_with($category->image_path, 'uploads/')) {
-            Storage::disk('public')->delete($category->image_path);
-        }
-        $category->delete();
+        DB::transaction(function () use ($category): void {
+            $category->delete();
+            AuditLog::record('category.deleted', $category, $category->name);
+        });
+        $this->deleteUpload($category->image_path);
 
         return redirect()->route('admin.categories.index')->with('status', 'Category deleted.');
+    }
+
+    /**
+     * Save the category; the replaced image is removed only after the commit, and a newly
+     * stored one is removed if saving fails.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function save(Category $category, Request $request, array $data, string $action): void
+    {
+        $old = $category->image_path;
+        $stored = null;
+
+        if ($request->hasFile('image')) {
+            $stored = $request->file('image')->store('uploads/categories', 'public')
+                ?: throw new RuntimeException('The category image could not be stored.');
+            $data['image_path'] = $stored;
+        }
+
+        try {
+            DB::transaction(function () use ($category, $data, $action): void {
+                $category->fill($data)->save();
+                $fields = array_values(array_diff(array_keys($category->getChanges()), ['updated_at']));
+                AuditLog::record($action, $category, $category->name, $fields ? ['fields' => $fields] : []);
+            });
+        } catch (Throwable $exception) {
+            $this->deleteUpload($stored);
+
+            throw $exception;
+        }
+
+        if ($stored) {
+            $this->deleteUpload($old);
+        }
+    }
+
+    private function deleteUpload(?string $path): void
+    {
+        if ($path && str_starts_with($path, 'uploads/')) {
+            Storage::disk('public')->delete($path);
+        }
     }
 
     /**
@@ -83,13 +118,18 @@ class CategoriesController extends Controller
             $request->merge(['slug' => Str::slug((string) $request->input('slug'))]);
         }
 
+        $tooLarge = 'The image must be '.UploadLimit::label().' or smaller.';
+
         return $request->validate([
             'name' => ['required', 'string', 'max:80'],
             'slug' => ['required', 'string', 'max:100', Rule::unique('categories', 'slug')->ignore($category?->id)],
             'description' => ['nullable', 'string', 'max:1000'],
             'is_active' => ['nullable', 'boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:65000'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.UploadLimit::kilobytes()],
+        ], [
+            'image.max' => $tooLarge,
+            'image.uploaded' => 'The image could not be uploaded. '.$tooLarge,
         ]);
     }
 

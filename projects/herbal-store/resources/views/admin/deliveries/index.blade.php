@@ -20,6 +20,10 @@
         </div>
     </div>
 
+    @if ($errors->any())
+        <div class="admin-flash admin-flash-error" role="alert">{{ $errors->first() }}</div>
+    @endif
+
     <nav class="admin-tabs" aria-label="Delivery views">
         @foreach ($viewLabels as $key => $label)
             <a href="{{ route('admin.deliveries.index', ['view' => $key, 'q' => $validated['q'] ?? null]) }}" @if ($view === $key) aria-current="page" @endif>

@@ -121,7 +121,7 @@ export function initDashboardCharts(data) {
                 datasets: [
                     {
                         type: 'bar',
-                        label: 'Net sales (Rs.)',
+                        label: 'Booked sales (Rs.)',
                         data: trend.sales,
                         backgroundColor: '#2d442d',
                         hoverBackgroundColor: '#1e3221',

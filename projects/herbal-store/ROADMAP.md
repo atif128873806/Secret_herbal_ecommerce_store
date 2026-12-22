@@ -13,8 +13,7 @@
    hosting, HTTPS, and public `APP_URL`; verify real order emails and password-reset
    delivery over SMTP.
 5. Later, only if approved: online payment gateway, courier integration, automated SMS/
-   WhatsApp notifications, newsletter/social integrations, analytics provider, and stock
-   tracking.
+   WhatsApp notifications, newsletter/social integrations, and analytics provider.
 
 These are planning stages, not approvals. Scope changes go through REQUIREMENTS.md and
 DECISIONS.md.

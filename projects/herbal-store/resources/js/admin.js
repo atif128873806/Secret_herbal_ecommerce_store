@@ -117,6 +117,81 @@ if (optionsList) {
     });
 }
 
+// New-order alerts: poll about once a minute while the tab is visible.
+const alertsLink = document.querySelector('[data-order-alerts]');
+if (alertsLink) {
+    const POLL_MS = 60000;
+    const countBadge = alertsLink.querySelector('[data-alerts-count]');
+    const status = document.querySelector('[data-alerts-status]');
+    const token = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
+    let announced = 0;
+    let lastCheck = 0;
+    let timer = null;
+    let stopped = false;
+
+    const render = (count, url) => {
+        alertsLink.hidden = count < 1;
+        countBadge.textContent = String(count);
+        if (url) alertsLink.href = url;
+        if (count > announced) {
+            status.textContent = `${count} new ${count === 1 ? 'order' : 'orders'}`;
+        }
+        announced = count;
+    };
+
+    const request = async (url, options = {}) => {
+        const response = await fetch(url, {
+            credentials: 'same-origin',
+            ...options,
+            headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', ...options.headers },
+        });
+        // Signed out or expired: stop asking.
+        if ([401, 403, 419].includes(response.status) || response.redirected) {
+            stopped = true;
+        }
+        return !stopped && response.ok ? response.json() : null;
+    };
+
+    const schedule = (delay) => {
+        window.clearTimeout(timer);
+        if (!stopped && document.visibilityState === 'visible') {
+            timer = window.setTimeout(check, delay);
+        }
+    };
+
+    async function check() {
+        lastCheck = Date.now();
+        try {
+            const data = await request(alertsLink.dataset.orderAlerts);
+            if (data) render(data.new_count, data.latest_url);
+        } catch {
+            // Offline or a server hiccup: try again next round.
+        }
+        schedule(POLL_MS);
+    }
+
+    async function start() {
+        if (alertsLink.dataset.seenId !== undefined) {
+            try {
+                await request(alertsLink.dataset.seenUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token },
+                    body: JSON.stringify({ id: Number(alertsLink.dataset.seenId) }),
+                });
+            } catch {
+                // The next visit to the orders list will mark them.
+            }
+        }
+        check();
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        schedule(Math.max(0, POLL_MS - (Date.now() - lastCheck)));
+    });
+
+    start();
+}
+
 // Dashboard charts: Chart.js is loaded only when the dashboard payload is present.
 const chartDataElement = document.getElementById('dashboard-chart-data');
 if (chartDataElement) {

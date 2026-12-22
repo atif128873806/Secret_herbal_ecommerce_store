@@ -33,9 +33,9 @@
         </div>
         <form action="{{ route('cart.store', $product) }}" method="post">
             @csrf
-            <button class="button button-primary add-to-cart" type="submit">
+            <button class="button button-primary add-to-cart" type="submit" @disabled(! $product->hasStockFor(1))>
                 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 8h14l1 12H4L5 8Z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg>
-                Add to cart
+                {{ $product->hasStockFor(1) ? 'Add to cart' : 'Out of stock' }}
             </button>
         </form>
     </div>

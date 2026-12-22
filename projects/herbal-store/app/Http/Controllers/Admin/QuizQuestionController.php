@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\Category;
 use App\Models\QuizQuestion;
 use Illuminate\Http\RedirectResponse;
@@ -41,7 +42,8 @@ class QuizQuestionController extends Controller
                 'sort_order' => (int) ($validated['sort_order'] ?? 0),
                 'is_active' => $request->boolean('is_active'),
             ]);
-            $this->storeOptions($question, $validated['options']);
+            $this->saveOptions($question, $validated['options']);
+            AuditLog::record('quiz_question.created', $question, $question->question);
         });
 
         return redirect()->route('admin.quiz-questions.index')->with('status', 'Quiz question created.');
@@ -54,6 +56,7 @@ class QuizQuestionController extends Controller
         return view('admin.quiz.questions.form', [
             'question' => $quizQuestion,
             'options' => $quizQuestion->options->map(fn ($option): array => [
+                'id' => $option->id,
                 'label' => $option->label,
                 'recommended_category_id' => $option->recommended_category_id,
             ]),
@@ -71,8 +74,8 @@ class QuizQuestionController extends Controller
                 'sort_order' => (int) ($validated['sort_order'] ?? 0),
                 'is_active' => $request->boolean('is_active'),
             ]);
-            $quizQuestion->options()->delete();
-            $this->storeOptions($quizQuestion, $validated['options']);
+            $this->saveOptions($quizQuestion, $validated['options']);
+            AuditLog::record('quiz_question.updated', $quizQuestion, $quizQuestion->question);
         });
 
         return redirect()->route('admin.quiz-questions.index')->with('status', 'Quiz question updated.');
@@ -80,7 +83,10 @@ class QuizQuestionController extends Controller
 
     public function destroy(QuizQuestion $quizQuestion): RedirectResponse
     {
-        $quizQuestion->delete();
+        DB::transaction(function () use ($quizQuestion): void {
+            $quizQuestion->delete();
+            AuditLog::record('quiz_question.deleted', $quizQuestion, $quizQuestion->question);
+        });
 
         return redirect()->route('admin.quiz-questions.index')->with('status', 'Quiz question deleted. Existing submissions are kept.');
     }
@@ -96,6 +102,7 @@ class QuizQuestionController extends Controller
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:65000'],
             'is_active' => ['nullable', 'boolean'],
             'options' => ['required', 'array', 'min:2', 'max:12'],
+            'options.*.id' => ['nullable', 'integer'],
             'options.*.label' => ['required', 'string', 'max:150'],
             'options.*.recommended_category_id' => ['nullable', 'integer', 'exists:categories,id'],
         ], [
@@ -104,20 +111,31 @@ class QuizQuestionController extends Controller
     }
 
     /**
-     * @param  array<int, array{label: string, recommended_category_id?: int|null}>  $options
+     * Update options in place so their ids survive, and a customer who already has the quiz
+     * open can still submit it. Only options the admin removed are deleted.
+     *
+     * @param  array<int, array{id?: int|string|null, label: string, recommended_category_id?: int|null}>  $options
      */
-    private function storeOptions(QuizQuestion $question, array $options): void
+    private function saveOptions(QuizQuestion $question, array $options): void
     {
+        $existing = $question->options()->get()->keyBy('id');
         $position = 0;
+
         foreach ($options as $option) {
             if (trim((string) ($option['label'] ?? '')) === '') {
                 continue;
             }
-            $question->options()->create([
+            $data = [
                 'label' => $option['label'],
                 'recommended_category_id' => $option['recommended_category_id'] ?? null,
                 'sort_order' => ++$position,
-            ]);
+            ];
+
+            // Pulling it out means a repeated or foreign id creates a new option instead.
+            $current = $existing->pull((int) ($option['id'] ?? 0));
+            $current ? $current->update($data) : $question->options()->create($data);
         }
+
+        $existing->each->delete();
     }
 }

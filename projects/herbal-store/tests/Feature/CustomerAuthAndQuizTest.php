@@ -25,7 +25,7 @@ class CustomerAuthAndQuizTest extends TestCase
 
     private function admin(): User
     {
-        return User::query()->create([
+        return User::query()->forceCreate([
             'name' => 'Store Admin',
             'email' => 'admin@example.test',
             'password' => Hash::make('secret-password'),
@@ -70,7 +70,7 @@ class CustomerAuthAndQuizTest extends TestCase
 
     public function test_registration_validation_and_unique_email(): void
     {
-        User::query()->create([
+        User::query()->forceCreate([
             'name' => 'Existing',
             'email' => 'existing@example.test',
             'password' => 'password123',
@@ -130,7 +130,7 @@ class CustomerAuthAndQuizTest extends TestCase
 
     public function test_quiz_submissions_record_logged_in_user(): void
     {
-        $user = User::query()->create([
+        $user = User::query()->forceCreate([
             'name' => 'Quiz User',
             'email' => 'quiz@example.test',
             'password' => 'password123',

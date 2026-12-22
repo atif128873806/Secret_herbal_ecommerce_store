@@ -25,6 +25,8 @@
         <div class="checkout-layout">
             <form class="form-card" action="{{ route('checkout.store') }}" method="post" novalidate>
                 @csrf
+                <input type="hidden" name="checkout_token" value="{{ $checkoutToken }}">
+                <input type="hidden" name="expected_total" value="{{ $total }}">
                 <h2>Delivery details</h2>
                 @guest
                     <p class="form-hint">Checking out as a guest. <a href="{{ route('login') }}">Sign in</a> or <a href="{{ route('register') }}">create an account</a> to keep your order history.</p>

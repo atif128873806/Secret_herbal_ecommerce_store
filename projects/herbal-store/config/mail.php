@@ -121,10 +121,11 @@ return [
     |--------------------------------------------------------------------------
     |
     | New-order alerts are sent here when no admin notification email is set in
-    | the admin Store settings screen. Falls back to the global from address.
+    | the admin Store settings screen. Falls back to MAIL_FROM_ADDRESS; with neither
+    | set (or only an example placeholder) no alert is sent and the admin is warned.
     |
     */
 
-    'admin_address' => env('MAIL_ADMIN_ADDRESS', env('MAIL_FROM_ADDRESS', 'hello@example.com')),
+    'admin_address' => env('MAIL_ADMIN_ADDRESS', env('MAIL_FROM_ADDRESS')),
 
 ];

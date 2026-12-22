@@ -6,7 +6,7 @@
     <div class="admin-page-head">
         <div>
             <h1>Categories</h1>
-            <p class="admin-muted">Categories power the storefront filters and product grouping. Inactive categories are hidden from storefront filters.</p>
+            <p class="admin-muted">Categories power the storefront filters and product grouping. Inactive categories and all of their products are hidden from the storefront.</p>
         </div>
         <a class="admin-btn admin-btn-primary" href="{{ route('admin.categories.create') }}">Add category</a>
     </div>

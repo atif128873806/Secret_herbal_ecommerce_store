@@ -5,23 +5,41 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Product;
+use App\Models\Setting;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
+    private const EARLIEST_DATE = '2000-01-01';
+
+    private const MAX_RANGE_YEARS = 5;
+
     public function index(Request $request): View
     {
-        $validated = $request->validate([
+        $today = Carbon::today();
+        $earliest = self::EARLIEST_DATE;
+        $latest = $today->copy()->addYear()->toDateString();
+        $dateRules = ['nullable', 'date_format:Y-m-d', 'after_or_equal:'.$earliest, 'before_or_equal:'.$latest];
+        $dateMessage = "Choose dates between {$earliest} and {$latest}.";
+
+        $validator = Validator::make($request->query(), [
             'period' => ['nullable', 'in:today,7,30,custom'],
-            'from' => ['nullable', 'date'],
-            'to' => ['nullable', 'date'],
-        ]);
+            'from' => $dateRules,
+            'to' => $dateRules,
+        ], ['from.*' => $dateMessage, 'to.*' => $dateMessage]);
+        // Always redirect to the plain dashboard, never back to the rejected URL.
+        if ($validator->fails()) {
+            throw (new ValidationException($validator))->redirectTo(route('admin.dashboard'));
+        }
+        $validated = $validator->validated();
 
         $period = $validated['period'] ?? 'today';
-        $today = Carbon::today();
 
         if ($period === 'today') {
             $start = $today->copy()->startOfDay();
@@ -36,22 +54,20 @@ class DashboardController extends Controller
             if ($start->gt($end)) {
                 [$start, $end] = [$end->copy()->startOfDay(), $start->copy()->endOfDay()];
             }
+            if ($start->copy()->addYears(self::MAX_RANGE_YEARS)->lte($end)) {
+                throw ValidationException::withMessages(['from' => 'Choose a range of '.self::MAX_RANGE_YEARS.' years or less.'])
+                    ->redirectTo(route('admin.dashboard'));
+            }
         }
 
-        $salesQuery = fn (): Builder => Order::query()
-            ->where('order_status', '!=', 'cancelled')
-            ->whereBetween('created_at', [$start, $end]);
+        $periodMoney = $this->moneyBetween($start, $end);
+        $periodOrders = $periodMoney['orders'];
+        $averageOrder = $periodOrders > 0 ? (int) round($periodMoney['booked'] / $periodOrders) : 0;
+        $todayMoney = $this->moneyBetween($today->copy()->startOfDay(), $today->copy()->endOfDay());
 
-        $periodOrders = $salesQuery()->count();
-        $periodSales = (int) $salesQuery()->sum('total');
-        $averageOrder = $periodOrders > 0 ? (int) round($periodSales / $periodOrders) : 0;
-
-        $todayQuery = fn (): Builder => Order::query()
-            ->where('order_status', '!=', 'cancelled')
-            ->whereBetween('created_at', [$today->copy()->startOfDay(), $today->copy()->endOfDay()]);
-
-        $todayOrders = $todayQuery()->count();
-        $todaySales = (int) $todayQuery()->sum('total');
+        $lowStockThreshold = Setting::lowStockThreshold();
+        $lowStock = Product::query()->where('is_active', true)
+            ->whereNotNull('stock_quantity')->where('stock_quantity', '<=', $lowStockThreshold);
 
         $todayDeliveriesQuery = $this->todayDeliveriesQuery($today);
 
@@ -129,10 +145,15 @@ class DashboardController extends Controller
             'from' => $start->toDateString(),
             'to' => $end->toDateString(),
             'periodOrders' => $periodOrders,
-            'periodSales' => $periodSales,
+            'periodMoney' => $periodMoney,
             'averageOrder' => $averageOrder,
-            'todayOrders' => $todayOrders,
-            'todaySales' => $todaySales,
+            'todayMoney' => $todayMoney,
+            'lowStockThreshold' => $lowStockThreshold,
+            'lowStockCount' => (clone $lowStock)->count(),
+            'lowStockProducts' => $lowStock->orderBy('stock_quantity')->orderBy('name')->limit(8)->get(),
+            'alertEmailMissing' => Setting::adminNotificationEmail() === null,
+            'earliestDate' => $earliest,
+            'latestDate' => $latest,
             'todayDeliveriesCount' => $todayDeliveriesCount,
             'deliveredToday' => $deliveredToday,
             'notDeliveredToday' => $notDeliveredToday,
@@ -151,76 +172,84 @@ class DashboardController extends Controller
     }
 
     /**
-     * Build net-sales and order-count buckets for the selected period, excluding
-     * cancelled orders. Uses daily points for <= 31 days, weekly for <= 180 days,
-     * and monthly for longer custom ranges.
+     * Money for orders placed in a window. Cancelled orders are left out entirely, and
+     * booked = collected + outstanding + failed:
+     * collected is marked paid (even if the delivery later failed), outstanding is unpaid
+     * with delivery not failed, failed is unpaid with a failed delivery.
+     *
+     * @return array{orders: int, booked: int, collected: int, outstanding: int, failed: int}
+     */
+    private function moneyBetween(Carbon $start, Carbon $end): array
+    {
+        $row = Order::query()
+            ->where('order_status', '!=', 'cancelled')
+            ->whereBetween('created_at', [$start, $end])
+            ->selectRaw("COUNT(*) as orders,
+                COALESCE(SUM(total), 0) as booked,
+                COALESCE(SUM(CASE WHEN payment_status = 'paid' THEN total ELSE 0 END), 0) as collected,
+                COALESCE(SUM(CASE WHEN payment_status <> 'paid' AND delivery_status <> 'failed' THEN total ELSE 0 END), 0) as outstanding,
+                COALESCE(SUM(CASE WHEN payment_status <> 'paid' AND delivery_status = 'failed' THEN total ELSE 0 END), 0) as failed")
+            ->toBase()
+            ->first();
+
+        return array_map('intval', (array) $row);
+    }
+
+    /**
+     * Booked-sales and order-count buckets for the selected period, excluding cancelled
+     * orders. Daily points for <= 31 days, weekly for <= 180 days, monthly beyond that.
      *
      * @return array{labels: list<string>, sales: list<int>, orders: list<int>, granularity: string}
      */
     private function salesTrendData(Carbon $start, Carbon $end): array
     {
-        $orders = Order::query()
+        // One row per day with orders; DATE() exists in both SQLite and MySQL.
+        $days = Order::query()
             ->where('order_status', '!=', 'cancelled')
             ->whereBetween('created_at', [$start, $end])
-            ->get(['created_at', 'total']);
+            ->selectRaw('DATE(created_at) as day, COUNT(*) as orders, SUM(total) as sales')
+            ->groupByRaw('DATE(created_at)')
+            ->toBase()
+            ->get();
 
         $startDay = $start->copy()->startOfDay();
         $endDay = $end->copy()->startOfDay();
         $spanDays = (int) $startDay->diffInDays($endDay) + 1;
 
+        $granularity = match (true) {
+            $spanDays <= 31 => 'day',
+            $spanDays <= 180 => 'week',
+            default => 'month',
+        };
+        $keyFor = fn (Carbon $date): string => match ($granularity) {
+            'day' => $date->toDateString(),
+            'week' => (string) intdiv((int) $startDay->diffInDays($date), 7),
+            'month' => $date->format('Y-m'),
+        };
+
         $labels = [];
         $sales = [];
         $counts = [];
+        $indexByKey = [];
+        $cursor = $granularity === 'month' ? $startDay->copy()->startOfMonth() : $startDay->copy();
 
-        if ($spanDays <= 31) {
-            $granularity = 'day';
-            $indexByKey = [];
-            for ($cursor = $startDay->copy(); $cursor->lte($endDay); $cursor->addDay()) {
-                $indexByKey[$cursor->toDateString()] = count($labels);
-                $labels[] = $cursor->format('d M');
-                $sales[] = 0;
-                $counts[] = 0;
-            }
-            foreach ($orders as $order) {
-                $index = $indexByKey[$order->created_at->toDateString()] ?? null;
-                if ($index !== null) {
-                    $sales[$index] += (int) $order->total;
-                    $counts[$index]++;
-                }
-            }
-        } elseif ($spanDays <= 180) {
-            $granularity = 'week';
-            for ($cursor = $startDay->copy(); $cursor->lte($endDay); $cursor->addDays(7)) {
-                $labels[] = $cursor->format('d M');
-                $sales[] = 0;
-                $counts[] = 0;
-            }
-            foreach ($orders as $order) {
-                $offset = (int) $startDay->diffInDays($order->created_at->copy()->startOfDay());
-                $index = intdiv(max(0, $offset), 7);
-                if (isset($labels[$index])) {
-                    $sales[$index] += (int) $order->total;
-                    $counts[$index]++;
-                }
-            }
-        } else {
-            $granularity = 'month';
-            $indexByKey = [];
-            $cursor = $startDay->copy()->startOfMonth();
-            $lastMonth = $endDay->copy()->startOfMonth();
-            while ($cursor->lte($lastMonth)) {
-                $indexByKey[$cursor->format('Y-m')] = count($labels);
-                $labels[] = $cursor->format('M Y');
-                $sales[] = 0;
-                $counts[] = 0;
-                $cursor->addMonth();
-            }
-            foreach ($orders as $order) {
-                $index = $indexByKey[$order->created_at->format('Y-m')] ?? null;
-                if ($index !== null) {
-                    $sales[$index] += (int) $order->total;
-                    $counts[$index]++;
-                }
+        while ($cursor->lte($endDay)) {
+            $indexByKey[$keyFor($cursor)] = count($labels);
+            $labels[] = $cursor->format($granularity === 'month' ? 'M Y' : 'd M');
+            $sales[] = 0;
+            $counts[] = 0;
+            match ($granularity) {
+                'day' => $cursor->addDay(),
+                'week' => $cursor->addDays(7),
+                'month' => $cursor->addMonth(),
+            };
+        }
+
+        foreach ($days as $day) {
+            $index = $indexByKey[$keyFor(Carbon::parse($day->day))] ?? null;
+            if ($index !== null) {
+                $sales[$index] += (int) $day->sales;
+                $counts[$index] += (int) $day->orders;
             }
         }
 

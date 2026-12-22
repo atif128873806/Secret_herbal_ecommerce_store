@@ -19,7 +19,7 @@
                 </div>
                 <form action="{{ route('cart.store', $product) }}" method="post" class="video-add-form">
                     @csrf
-                    <button type="submit"><span aria-hidden="true">＋</span> Add to cart <span class="video-price">Rs. {{ number_format($product->price) }}</span></button>
+                    <button type="submit" @disabled(! $product->hasStockFor(1))><span aria-hidden="true">＋</span> {{ $product->hasStockFor(1) ? 'Add to cart' : 'Out of stock' }} <span class="video-price">Rs. {{ number_format($product->price) }}</span></button>
                 </form>
             </article>
         @endforeach

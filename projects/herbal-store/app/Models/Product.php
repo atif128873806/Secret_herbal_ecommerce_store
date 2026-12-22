@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Storage;
 class Product extends Model
 {
     protected $fillable = [
-        'name', 'slug', 'category_id', 'concern', 'description', 'price', 'compare_at_price',
+        'name', 'slug', 'category_id', 'concern', 'description', 'price', 'compare_at_price', 'stock_quantity',
         'rating', 'review_count', 'image_path', 'is_featured', 'is_active', 'is_demo', 'sort_order',
     ];
 
@@ -20,6 +20,7 @@ class Product extends Model
         return [
             'price' => 'integer',
             'compare_at_price' => 'integer',
+            'stock_quantity' => 'integer',
             'rating' => 'decimal:2',
             'review_count' => 'integer',
             'is_featured' => 'boolean',
@@ -44,9 +45,32 @@ class Product extends Model
         return $this->hasMany(OrderItem::class);
     }
 
+    /**
+     * Products customers can see: active, and not in a hidden category.
+     */
     public function scopeActive(Builder $query): Builder
     {
-        return $query->where('is_active', true);
+        return $query->where('is_active', true)
+            ->where(fn (Builder $visible) => $visible->whereNull('category_id')
+                ->orWhereHas('category', fn (Builder $category) => $category->where('is_active', true)));
+    }
+
+    /**
+     * Same rule as scopeActive() for a loaded product.
+     */
+    public function isVisible(): bool
+    {
+        return $this->is_active && (! $this->category_id || (bool) $this->category?->is_active);
+    }
+
+    public function tracksStock(): bool
+    {
+        return $this->stock_quantity !== null;
+    }
+
+    public function hasStockFor(int $quantity = 1): bool
+    {
+        return ! $this->tracksStock() || $this->stock_quantity >= $quantity;
     }
 
     public function imageUrl(): string

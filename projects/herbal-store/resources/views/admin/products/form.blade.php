@@ -60,6 +60,14 @@
                     <input id="compare_at_price" name="compare_at_price" type="number" min="0" step="1" value="{{ old('compare_at_price', $product->compare_at_price) }}">
                     <p class="admin-hint">Optional. Must be higher than the selling price.</p>
                 </div>
+                <div class="admin-field">
+                    <label for="stock_quantity">Stock quantity</label>
+                    <input id="stock_quantity" name="stock_quantity" type="number" min="0" step="1" value="{{ old('stock_quantity', $product->stock_quantity) }}" aria-describedby="stock-hint" @error('stock_quantity') aria-invalid="true" @enderror>
+                    <p class="admin-hint" id="stock-hint">Leave blank to sell without tracking stock. 0 shows the product as out of stock.</p>
+                    @if ($product->exists)
+                        <input type="hidden" name="stock_loaded" value="{{ old('stock_loaded', $product->stock_quantity) }}">
+                    @endif
+                </div>
                 <div class="admin-field admin-field-full">
                     <label for="description">Description <span aria-hidden="true">*</span></label>
                     <textarea id="description" name="description" rows="6" required maxlength="5000">{{ old('description', $product->description) }}</textarea>
@@ -91,7 +99,7 @@
                 <div class="admin-field">
                     <label for="image">Primary image {{ $product->exists ? '' : '*' }}</label>
                     <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" @if (! $product->exists) required @endif>
-                    <p class="admin-hint">JPG, PNG, or WebP, up to 5 MB. {{ $product->exists ? 'Upload a new file to replace the current primary image.' : 'Required for new products.' }}</p>
+                    <p class="admin-hint">JPG, PNG, or WebP, up to {{ \App\Support\UploadLimit::label() }} per image. {{ $product->exists ? 'Upload a new file to replace the current primary image.' : 'Required for new products.' }}</p>
                     @if ($product->image_path)
                         <div class="admin-current-image">
                             <img src="{{ $product->imageUrl() }}" alt="Current primary image for {{ $product->name }}" width="120" height="120">
@@ -102,7 +110,7 @@
                 <div class="admin-field">
                     <label for="gallery_files">Gallery images</label>
                     <input id="gallery_files" name="gallery_files[]" type="file" accept="image/jpeg,image/png,image/webp" multiple>
-                    <p class="admin-hint">Optional. Select up to 8 images at a time. Each image is added to the product gallery.</p>
+                    <p class="admin-hint">Optional. Select up to 8 images at a time, {{ \App\Support\UploadLimit::label() }} per image. All files in one save must together stay under the server's {{ ini_get('post_max_size') }} limit.</p>
                 </div>
             </div>
         </section>

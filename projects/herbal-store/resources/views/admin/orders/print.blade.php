@@ -11,7 +11,7 @@
 <body class="packing-slip-body">
     <div class="packing-slip-actions">
         <a class="admin-btn admin-btn-secondary" href="{{ route('admin.orders.show', $order) }}">← Back to order</a>
-        <button class="admin-btn admin-btn-primary" type="button" onclick="window.print()">Print packing slip</button>
+        <button class="admin-btn admin-btn-primary" type="button" id="print-slip">Print packing slip</button>
     </div>
 
     <main class="packing-slip">
@@ -79,15 +79,15 @@
                 <div class="packing-slip-grand"><dt>Total</dt><dd>Rs. {{ number_format($order->total) }}</dd></div>
             </dl>
             <div class="packing-slip-collect">
-                @if ($order->payment_status === 'unpaid' && $order->order_status !== 'cancelled')
+                @if ($order->order_status === 'cancelled')
+                    <span>Order cancelled</span>
+                    <strong>Do not collect</strong>
+                @elseif ($order->payment_status === 'unpaid')
                     <span>Collect on delivery (COD)</span>
                     <strong>Rs. {{ number_format($order->total) }}</strong>
                 @elseif ($order->payment_status === 'paid')
                     <span>Payment received</span>
                     <strong>Paid</strong>
-                @else
-                    <span>Order cancelled</span>
-                    <strong>Do not collect</strong>
                 @endif
             </div>
         </div>
@@ -104,7 +104,8 @@
         </footer>
     </main>
 
-    <script>
+    <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
+        document.getElementById('print-slip').addEventListener('click', () => window.print());
         if (new URLSearchParams(window.location.search).get('print') === '1') {
             window.addEventListener('load', () => window.print());
         }

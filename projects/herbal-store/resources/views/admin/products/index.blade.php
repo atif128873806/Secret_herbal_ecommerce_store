@@ -33,6 +33,15 @@
                 <option value="inactive" @selected(($validated['status'] ?? '') === 'inactive')>Inactive</option>
             </select>
         </div>
+        <div class="admin-field">
+            <label for="stock">Stock</label>
+            <select id="stock" name="stock">
+                <option value="">All</option>
+                @foreach (['low' => 'Low stock', 'out' => 'Out of stock', 'tracked' => 'Tracked', 'untracked' => 'Not tracked'] as $value => $label)
+                    <option value="{{ $value }}" @selected(($validated['stock'] ?? '') === $value)>{{ $label }}</option>
+                @endforeach
+            </select>
+        </div>
         <div class="admin-filter-actions">
             <button class="admin-btn admin-btn-primary" type="submit">Filter</button>
             <a class="admin-btn admin-btn-secondary" href="{{ route('admin.products.index') }}">Reset</a>
@@ -50,6 +59,7 @@
                             <th scope="col">Product</th>
                             <th scope="col">Category</th>
                             <th scope="col">Price</th>
+                            <th scope="col">Stock</th>
                             <th scope="col">Status</th>
                             <th scope="col">Gallery</th>
                             <th scope="col">Sort</th>
@@ -71,6 +81,10 @@
                                 </td>
                                 <td>{{ $product->category?->name ?? '—' }}</td>
                                 <td>Rs. {{ number_format($product->price) }}</td>
+                                <td>
+                                    {{ $product->stock_quantity ?? 'Not tracked' }}
+                                    @include('admin.products._stock-badge')
+                                </td>
                                 <td>
                                     <span class="admin-badge {{ $product->is_active ? 'admin-badge-active' : 'admin-badge-inactive' }}">{{ $product->is_active ? 'Active' : 'Inactive' }}</span>
                                     @if ($product->is_featured)<br><span class="admin-badge admin-badge-featured">Featured</span>@endif

@@ -108,3 +108,12 @@ sources:
     summary: User approved the proposed Launch Readiness pass verbatim (COD-aligned contact/FAQ/policy pages, dynamic SEO metadata plus robots/sitemap, admin contact/WhatsApp/delivery-area/free-delivery/order-alert settings, synchronous order notification emails with failure logging, branded customer/admin password reset, public-form rate limits, self-hosted Montserrat fonts, dependency security updates, and a printable admin packing slip). Policy/contact confirmation, approved catalog data/photos, live SMTP credentials, and production hosting remain launch prerequisites.
     received_at: '2026-12-20'
     extracted_items: [HERB-014, HERB-DEC-013]
+  - id: SRC-USER-012
+    type: user-instruction
+    path: CLIENT_BRIEF.md
+    roles: [explicit-requirement]
+    authority: user-approved
+    processing_status: processed
+    summary: User asked for a backend/admin security review, then asked for every reported issue and every listed addition (order editing, CSV export, in-panel new-order alerts, admin activity log, customer data deletion, automatic backups, stock tracking) to be completed using subagents.
+    received_at: '2026-12-22'
+    extracted_items: [HERB-015, HERB-DEC-014]

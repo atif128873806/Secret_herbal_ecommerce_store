@@ -23,7 +23,7 @@ class AdminOrderAndDeliveryTest extends TestCase
 
     private function admin(): User
     {
-        return User::query()->create([
+        return User::query()->forceCreate([
             'name' => 'Store Admin',
             'email' => 'admin@example.test',
             'password' => Hash::make('secret-password'),

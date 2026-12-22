@@ -84,8 +84,8 @@ class StorefrontController extends Controller
 
     public function show(Product $product): View
     {
-        abort_unless($product->is_active, 404);
         $product->load('category', 'images');
+        abort_unless($product->isVisible(), 404);
 
         $relatedProducts = Product::query()->active()->with('category')
             ->when($product->category_id, fn ($query) => $query->where('category_id', $product->category_id), fn ($query) => $query->whereKeyNot($product->id))

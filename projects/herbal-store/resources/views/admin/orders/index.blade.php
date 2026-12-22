@@ -8,6 +8,7 @@
             <h1>Orders</h1>
             <p class="admin-muted">Search and manage all storefront orders. Cash on Delivery only.</p>
         </div>
+        <a class="admin-btn admin-btn-secondary" href="{{ route('admin.orders.export', array_filter($validated, fn ($value) => filled($value))) }}">Export CSV</a>
     </div>
 
     <form class="admin-filter-card" method="get" action="{{ route('admin.orders.index') }}">

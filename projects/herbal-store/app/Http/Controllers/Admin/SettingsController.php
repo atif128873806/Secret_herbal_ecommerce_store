@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\Setting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class SettingsController extends Controller
@@ -17,6 +19,8 @@ class SettingsController extends Controller
             'freeDeliveryThreshold' => Setting::freeDeliveryThreshold(),
             'contact' => Setting::contact(),
             'adminNotificationEmail' => Setting::get('admin_notification_email', ''),
+            'alertEmailMissing' => Setting::adminNotificationEmail() === null,
+            'lowStockThreshold' => Setting::lowStockThreshold(),
             'timezone' => config('app.timezone'),
         ]);
     }
@@ -24,6 +28,7 @@ class SettingsController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $validated = $request->validate([
+            'low_stock_threshold' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'delivery_fee' => ['required', 'integer', 'min:0', 'max:100000'],
             'free_delivery_threshold' => ['nullable', 'integer', 'min:0', 'max:10000000'],
             'store_contact_email' => ['nullable', 'email', 'max:150'],
@@ -37,17 +42,35 @@ class SettingsController extends Controller
             'store_whatsapp.regex' => 'Enter a WhatsApp number using digits, spaces, +, -, or parentheses.',
         ]);
 
-        Setting::set('delivery_fee', (int) $validated['delivery_fee']);
+        $values = ['delivery_fee' => (int) $validated['delivery_fee']];
 
         if (array_key_exists('free_delivery_threshold', $validated)) {
-            Setting::set('free_delivery_threshold', (int) ($validated['free_delivery_threshold'] ?? 0));
+            $values['free_delivery_threshold'] = (int) ($validated['free_delivery_threshold'] ?? 0);
         }
-
+        if (array_key_exists('low_stock_threshold', $validated)) {
+            $values['low_stock_threshold'] = (int) ($validated['low_stock_threshold'] ?? Setting::LOW_STOCK_DEFAULT);
+        }
         foreach (Setting::CONTACT_KEYS as $key) {
             if (array_key_exists($key, $validated)) {
-                Setting::set($key, filled($validated[$key]) ? trim((string) $validated[$key]) : null);
+                $values[$key] = filled($validated[$key]) ? trim((string) $validated[$key]) : null;
             }
         }
+
+        DB::transaction(function () use ($values): void {
+            $changed = [];
+            foreach ($values as $key => $value) {
+                $value = $value === null ? null : (string) $value;
+                if (Setting::get($key) !== $value) {
+                    $changed[] = $key;
+                    Setting::set($key, $value);
+                }
+            }
+
+            // Keys only: the values include contact details.
+            if ($changed !== []) {
+                AuditLog::record('settings.updated', null, 'Store settings', ['keys' => $changed]);
+            }
+        });
 
         return redirect()->route('admin.settings.edit')->with('status', 'Store settings updated.');
     }

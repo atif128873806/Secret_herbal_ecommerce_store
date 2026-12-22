@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Schema;
 
 class Setting extends Model
 {
@@ -16,13 +18,52 @@ class Setting extends Model
         'admin_notification_email',
     ];
 
+    public const LOW_STOCK_DEFAULT = 5;
+
+    /** Container key of the per-request copy of the whole settings table. */
+    private const CACHE_KEY = 'settings.all';
+
     protected $fillable = ['key', 'value'];
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => static::forgetCache());
+        static::deleted(fn () => static::forgetCache());
+    }
+
+    /**
+     * All settings, loaded with one query per request. The container is rebuilt for every
+     * request and test, so nothing stale carries over.
+     *
+     * @return array<string, ?string>
+     */
+    private static function cached(): array
+    {
+        if (! app()->bound(self::CACHE_KEY)) {
+            app()->scoped(self::CACHE_KEY, function (): array {
+                try {
+                    return static::query()->pluck('value', 'key')->all();
+                } catch (QueryException $exception) {
+                    if (Schema::hasTable((new static)->getTable())) {
+                        throw $exception;
+                    }
+
+                    return [];
+                }
+            });
+        }
+
+        return app(self::CACHE_KEY);
+    }
+
+    public static function forgetCache(): void
+    {
+        app()->forgetInstance(self::CACHE_KEY);
+    }
 
     public static function get(string $key, mixed $default = null): mixed
     {
-        $value = static::query()->where('key', $key)->value('value');
-
-        return $value ?? $default;
+        return static::cached()[$key] ?? $default;
     }
 
     public static function getInt(string $key, int $default = 0): int
@@ -65,6 +106,14 @@ class Setting extends Model
     }
 
     /**
+     * Tracked stock at or below this number is reported as low.
+     */
+    public static function lowStockThreshold(): int
+    {
+        return max(0, static::getInt('low_stock_threshold', self::LOW_STOCK_DEFAULT));
+    }
+
+    /**
      * Public store contact details. Values are null when not configured yet.
      *
      * @return array{email: ?string, phone: ?string, whatsapp: ?string, address: ?string, hours: ?string, delivery_areas: ?string}
@@ -83,6 +132,10 @@ class Setting extends Model
         ];
     }
 
+    /**
+     * Where new-order alerts go: the address saved in Settings, else a real configured
+     * mail address. Null when there is none, so nothing is sent to a placeholder.
+     */
     public static function adminNotificationEmail(): ?string
     {
         $configured = static::get('admin_notification_email');
@@ -91,9 +144,23 @@ class Setting extends Model
             return trim((string) $configured);
         }
 
-        $fallback = config('mail.admin_address') ?: config('mail.from.address');
+        foreach ([config('mail.admin_address'), config('mail.from.address')] as $fallback) {
+            $fallback = trim((string) $fallback);
 
-        return filled($fallback) ? trim((string) $fallback) : null;
+            if ($fallback !== '' && ! static::isPlaceholderEmail($fallback)) {
+                return $fallback;
+            }
+        }
+
+        return null;
+    }
+
+    private static function isPlaceholderEmail(string $email): bool
+    {
+        $domain = strtolower((string) substr(strrchr($email, '@') ?: '', 1));
+
+        return $domain === ''
+            || preg_match('/(^|\.)(example\.(com|net|org)|example|test|invalid|localhost)$/', $domain) === 1;
     }
 
     public static function whatsappUrl(): ?string

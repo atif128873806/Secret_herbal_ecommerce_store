@@ -7,6 +7,7 @@
 
 @push('head')
     @php
+        $inStock = $product->hasStockFor(1);
         $productSchema = [
             '@context' => 'https://schema.org',
             '@type' => 'Product',
@@ -23,7 +24,7 @@
                 'url' => route('products.show', $product),
                 'priceCurrency' => 'PKR',
                 'price' => (string) $product->price,
-                'availability' => $product->is_active ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+                'availability' => $inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
                 'itemCondition' => 'https://schema.org/NewCondition',
             ],
         ];
@@ -59,11 +60,14 @@
             </div>
             <p class="demo-disclaimer">This is demo catalog preview content. Confirm the product name, ingredients, claims, and price before publishing.</p>
             <p class="detail-description">{!! nl2br(e($product->description)) !!}</p>
+            @unless ($product->hasStockFor(1))
+                <p class="field-error" id="stock-status">Out of stock</p>
+            @endunless
             <form action="{{ route('cart.store', $product) }}" method="post" class="detail-add-form">
                 @csrf
                 <label for="quantity">Quantity</label>
-                <input id="quantity" type="number" name="quantity" value="1" min="1" max="99">
-                <button class="button button-primary" type="submit">Add to cart</button>
+                <input id="quantity" type="number" name="quantity" value="1" min="1" max="{{ $product->tracksStock() ? max(1, min(99, $product->stock_quantity)) : 99 }}" @disabled(! $product->hasStockFor(1))>
+                <button class="button button-primary" type="submit" @unless ($product->hasStockFor(1)) disabled aria-describedby="stock-status" @endunless>Add to cart</button>
             </form>
         </div>
     </section>

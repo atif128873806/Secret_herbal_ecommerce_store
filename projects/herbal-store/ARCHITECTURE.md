@@ -51,9 +51,23 @@
   branded `App\Notifications\ResetPasswordNotification` is wired through
   `User::sendPasswordResetNotification()`; successful reset redirects customers to `login`
   and admins to `admin.login`. Routes are throttled (`throttle:6,1`).
-- Rate limits: cart mutations `throttle:60,1`; checkout submit, quiz submit
-  `throttle:15,1`; customer/admin login, registration, and forgot/reset password routes
-  `throttle:6,1`.
+- Rate limits: named limiters in `AppServiceProvider`, one counter per form. Do not use inline
+  `throttle:6,1`: those share one counter per visitor. `App\Support\LoginLockout` adds a
+  15-minute lock after 10 failed sign-ins per email.
+- Security: global `SecurityHeaders` middleware sends the CSP; inline scripts need
+  `nonce="{{ Vite::cspNonce() }}"` and inline event handlers are blocked. `authenticateSessions()`
+  signs out other sessions on a password change. Admin two-factor lives in
+  `App\Support\TwoFactor`. Admins cannot sign in through the customer form.
+- Orders: status changes are compare-and-set updates inside a transaction (SQLite ignores
+  `lockForUpdate`) and mail goes out after commit. `orders.checkout_token` makes checkout
+  idempotent. `products.stock_quantity` null means untracked; `order_items.stock_deducted`
+  records what to return on cancel. `Product::scopeActive()`/`isVisible()` also respect hidden
+  categories.
+- Operations: `AuditLog::record()` feeds `/admin/activity` (never pass contact details or
+  secrets); `OrderAlertsController` feeds the topbar badge; `store:backup` is scheduled daily
+  at 02:30 and needs the server's `schedule:run` cron plus the PHP zip extension.
+- `defer()` must be imported as `use function Illuminate\Support\defer;` because PHP builds
+  with Swoole define a global function of that name.
 - SEO: `SeoController` serves dynamic `/robots.txt` (`text/plain`; disallows admin, cart,
   checkout, account, auth, and quiz result; includes `Sitemap:` from `APP_URL`) and
   `/sitemap.xml` (`application/xml`; controller prepends the XML declaration, view
@@ -89,8 +103,7 @@
   local creation command (`php artisan admin:create` or documented command in README).
   Customer and admin sessions share the guard but route middleware/controllers enforce
   admin/customer boundaries.
-- No payment gateway, courier API, stock quantity reservation, or public order tracking
-  exists. COD and delivery statuses are updated manually by the admin. Timezone defaults to
+- No payment gateway, courier API, or public order tracking exists. COD and delivery statuses are updated manually by the admin. Timezone defaults to
   `Asia/Karachi` via `APP_TIMEZONE` (`config/app.php`).
 - Seeded product/quiz records are demos. Replace catalog seed data with approved Herbal
   product data before production. No third-party store platform or payment service is

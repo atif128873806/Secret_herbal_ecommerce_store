@@ -11,9 +11,13 @@ use Illuminate\View\View;
 
 class CartController extends Controller
 {
-    public function index(CartService $cartService): View
+    public function index(Request $request, CartService $cartService): View
     {
-        $cart = $cartService->resolve(session('cart', []));
+        $cart = $cartService->sync($request->session());
+        if ($cart['notice']) {
+            $request->session()->now('status', trim($request->session()->get('status').' '.$cart['notice']));
+        }
+
         $freeDeliveryThreshold = Setting::freeDeliveryThreshold();
         $deliveryFee = Setting::deliveryFeeFor($cart['subtotal']);
         $amountToFreeDelivery = $freeDeliveryThreshold > 0 && $cart['subtotal'] < $freeDeliveryThreshold
@@ -32,27 +36,48 @@ class CartController extends Controller
 
     public function store(Request $request, Product $product): RedirectResponse
     {
-        abort_unless($product->is_active, 404);
+        abort_unless($product->isVisible(), 404);
         $validated = $request->validate(['quantity' => ['nullable', 'integer', 'min:1', 'max:99']]);
         $cart = $request->session()->get('cart', []);
         $current = (int) ($cart[$product->id] ?? 0);
-        $cart[$product->id] = min(99, $current + (int) ($validated['quantity'] ?? 1));
-        $request->session()->put('cart', $cart);
+        $wanted = min(99, $current + (int) ($validated['quantity'] ?? 1));
 
-        return back()->with('status', $product->name.' added to your cart.');
+        if (! $product->hasStockFor()) {
+            return back()->with('status', 'Sorry, '.$product->name.' is out of stock.');
+        }
+
+        $capped = ! $product->hasStockFor($wanted);
+        $cart[$product->id] = $capped ? $product->stock_quantity : $wanted;
+        $request->session()->put('cart', $cart);
+        $request->session()->put('cart_names.'.$product->id, $product->name);
+
+        return back()->with('status', $capped
+            ? "Only {$product->stock_quantity} of {$product->name} available; your cart holds {$product->stock_quantity}."
+            : $product->name.' added to your cart.');
     }
 
     public function update(Request $request, Product $product): RedirectResponse
     {
         $validated = $request->validate(['quantity' => ['required', 'integer', 'min:1', 'max:99']]);
         $cart = $request->session()->get('cart', []);
+        $message = 'Cart updated.';
 
         if (array_key_exists($product->id, $cart)) {
-            $cart[$product->id] = (int) $validated['quantity'];
-            $request->session()->put('cart', $cart);
+            $quantity = (int) $validated['quantity'];
+
+            if (! $product->hasStockFor()) {
+                $message = $product->name.' is out of stock. Please remove it from your cart.';
+            } else {
+                if (! $product->hasStockFor($quantity)) {
+                    $quantity = $product->stock_quantity;
+                    $message = "Only {$quantity} of {$product->name} available; quantity set to {$quantity}.";
+                }
+                $cart[$product->id] = $quantity;
+                $request->session()->put('cart', $cart);
+            }
         }
 
-        return to_route('cart.index')->with('status', 'Cart updated.');
+        return to_route('cart.index')->with('status', $message);
     }
 
     public function destroy(Request $request, Product $product): RedirectResponse

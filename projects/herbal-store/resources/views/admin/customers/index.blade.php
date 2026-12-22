@@ -6,7 +6,7 @@
     <div class="admin-page-head">
         <div>
             <h1>Customers</h1>
-            <p class="admin-muted">Customers are created from orders and linked to registered accounts where available. View who ordered what.</p>
+            <p class="admin-muted">Customers are created from orders and linked to registered accounts where available. View who ordered what. Order counts and totals leave out cancelled orders.</p>
         </div>
     </div>
 
@@ -28,7 +28,7 @@
             <div class="admin-table-wrap">
                 <table class="admin-table">
                     <thead>
-                        <tr><th scope="col">Customer</th><th scope="col">Phone</th><th scope="col">Email</th><th scope="col">Account</th><th scope="col">Orders</th><th scope="col">Total spent</th><th scope="col">Actions</th></tr>
+                        <tr><th scope="col">Customer</th><th scope="col">Phone</th><th scope="col">Email</th><th scope="col">Account</th><th scope="col">Orders</th><th scope="col">Total ordered</th><th scope="col">Actions</th></tr>
                     </thead>
                     <tbody>
                         @foreach ($customers as $customer)

@@ -16,7 +16,7 @@ class AdminAuthAndDashboardTest extends TestCase
 
     private function admin(): User
     {
-        return User::query()->create([
+        return User::query()->forceCreate([
             'name' => 'Store Admin',
             'email' => 'admin@example.test',
             'password' => Hash::make('secret-password'),
@@ -58,7 +58,7 @@ class AdminAuthAndDashboardTest extends TestCase
         $this->get(route('admin.dashboard'))->assertRedirect(route('admin.login'));
         $this->get(route('admin.orders.index'))->assertRedirect(route('admin.login'));
 
-        $customer = User::query()->create([
+        $customer = User::query()->forceCreate([
             'name' => 'Customer',
             'email' => 'customer@example.test',
             'password' => Hash::make('secret-password'),

@@ -17,6 +17,10 @@
         </div>
     @endif
 
+    @if ($alertEmailMissing)
+        <div class="admin-flash admin-flash-warning" role="status">No new-order alert email is set, so new orders are not emailed to you. Add one below.</div>
+    @endif
+
     <form class="admin-settings-form" action="{{ route('admin.settings.update') }}" method="post">
         @csrf
         @method('PUT')
@@ -43,8 +47,8 @@
                 <div class="admin-form">
                     <div class="admin-field">
                         <label for="admin_notification_email">New-order alert email</label>
-                        <input id="admin_notification_email" name="admin_notification_email" type="email" value="{{ old('admin_notification_email', $adminNotificationEmail) }}" maxlength="150" placeholder="orders@example.com">
-                        <p class="admin-hint">Receives an email for every new order. Leave blank to use the application mail-from address. Customer updates are sent only when the order has an email address.</p>
+                        <input id="admin_notification_email" name="admin_notification_email" type="email" value="{{ old('admin_notification_email', $adminNotificationEmail) }}" maxlength="150" placeholder="Your orders inbox">
+                        <p class="admin-hint">Receives an email for every new order. If blank, a real mail address configured on the server is used; without one, no alert is sent. Customer updates are sent only when the order has an email address.</p>
                     </div>
                     <dl class="admin-detail-list">
                         <div><dt>Mail driver</dt><dd>{{ config('mail.default') }} — configure SMTP in <code>.env</code> for live delivery</dd></div>
@@ -53,6 +57,17 @@
                 </div>
             </section>
         </div>
+
+        <section class="admin-card">
+            <div class="admin-card-head"><h2>Stock</h2></div>
+            <div class="admin-form">
+                <div class="admin-field">
+                    <label for="low_stock_threshold">Low stock threshold</label>
+                    <input id="low_stock_threshold" name="low_stock_threshold" type="number" min="0" step="1" value="{{ old('low_stock_threshold', $lowStockThreshold) }}">
+                    <p class="admin-hint">Products with tracked stock at or below this number are flagged as low. Default 5.</p>
+                </div>
+            </div>
+        </section>
 
         <section class="admin-card">
             <div class="admin-card-head"><h2>Store contact &amp; policy details</h2></div>
@@ -97,7 +112,7 @@
         <dl class="admin-detail-list">
             <div><dt>Payment method</dt><dd>Cash on Delivery only (no online gateway)</dd></div>
             <div><dt>Checkout</dt><dd>Guest checkout and customer accounts both supported</dd></div>
-            <div><dt>Inventory</dt><dd>Products are Active or Inactive (no stock quantity tracking)</dd></div>
+            <div><dt>Inventory</dt><dd>Optional stock quantity per product; blank means not tracked</dd></div>
             <div><dt>Reporting timezone</dt><dd>{{ $timezone }} — used for “today's” sales and deliveries</dd></div>
             <div><dt>Admin accounts</dt><dd>Single admin account</dd></div>
         </dl>

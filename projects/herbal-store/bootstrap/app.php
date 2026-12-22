@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureAdmin;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -16,6 +17,15 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin' => EnsureAdmin::class,
         ]);
+
+        // Global so that error pages and unmatched URLs carry the headers too.
+        $middleware->append(SecurityHeaders::class);
+
+        // A password change or reset signs out every other session.
+        $middleware->authenticateSessions();
+        $middleware->redirectGuestsTo(
+            fn (Request $request) => route($request->is('admin', 'admin/*') ? 'admin.login' : 'login'),
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

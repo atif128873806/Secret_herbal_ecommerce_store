@@ -25,43 +25,49 @@ Route::get('/privacy-policy', [PageController::class, 'privacy'])->name('pages.p
 Route::get('/terms-of-service', [PageController::class, 'terms'])->name('pages.terms');
 
 Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
-Route::post('/cart/{product}', [CartController::class, 'store'])->middleware('throttle:60,1')->name('cart.store');
-Route::patch('/cart/{product}', [CartController::class, 'update'])->middleware('throttle:60,1')->name('cart.update');
-Route::delete('/cart/{product}', [CartController::class, 'destroy'])->middleware('throttle:60,1')->name('cart.destroy');
+Route::post('/cart/{product}', [CartController::class, 'store'])->middleware('throttle:cart')->name('cart.store');
+Route::patch('/cart/{product}', [CartController::class, 'update'])->middleware('throttle:cart')->name('cart.update');
+Route::delete('/cart/{product}', [CartController::class, 'destroy'])->middleware('throttle:cart')->name('cart.destroy');
 
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
-Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:15,1')->name('checkout.store');
+Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:checkout')->name('checkout.store');
 Route::get('/checkout/success/{order}', [CheckoutController::class, 'success'])->name('checkout.success');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1')->name('login.submit');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login')->name('login.submit');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:6,1')->name('register.submit');
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register')->name('register.submit');
 
     Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('password.request');
-    Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->middleware('throttle:6,1')->name('password.email');
+    Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->middleware('throttle:password-email')->name('password.email');
     Route::get('/reset-password/{token}', [AuthController::class, 'showResetPassword'])->name('password.reset');
-    Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:6,1')->name('password.store');
+    Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:password-reset')->name('password.store');
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 Route::get('/account/orders', [AccountController::class, 'orders'])->middleware('auth')->name('account.orders');
 
 Route::get('/skin-analysis', [QuizController::class, 'show'])->name('quiz.show');
-Route::post('/skin-analysis', [QuizController::class, 'submit'])->middleware('throttle:15,1')->name('quiz.submit');
+Route::post('/skin-analysis', [QuizController::class, 'submit'])->middleware('throttle:quiz')->name('quiz.submit');
 Route::get('/skin-analysis/result', [QuizController::class, 'result'])->name('quiz.result');
 
 Route::prefix('admin')->name('admin.')->group(function (): void {
     Route::get('/login', [\App\Http\Controllers\Admin\AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [\App\Http\Controllers\Admin\AuthController::class, 'login'])->middleware('throttle:6,1')->name('login.submit');
+    Route::post('/login', [\App\Http\Controllers\Admin\AuthController::class, 'login'])->middleware('throttle:admin-login')->name('login.submit');
+
+    Route::get('/two-factor-challenge', [\App\Http\Controllers\Admin\TwoFactorChallengeController::class, 'show'])->name('two-factor.challenge');
+    Route::post('/two-factor-challenge', [\App\Http\Controllers\Admin\TwoFactorChallengeController::class, 'store'])->middleware('throttle:two-factor')->name('two-factor.verify');
 
     Route::middleware('admin')->group(function (): void {
         Route::post('/logout', [\App\Http\Controllers\Admin\AuthController::class, 'logout'])->name('logout');
         Route::get('/', [\App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
 
         Route::get('/orders', [\App\Http\Controllers\Admin\OrdersController::class, 'index'])->name('orders.index');
+        Route::get('/orders/export', [\App\Http\Controllers\Admin\OrdersController::class, 'export'])->name('orders.export');
         Route::get('/orders/{order}', [\App\Http\Controllers\Admin\OrdersController::class, 'show'])->name('orders.show');
         Route::get('/orders/{order}/print', [\App\Http\Controllers\Admin\OrdersController::class, 'print'])->name('orders.print');
+        Route::get('/orders/{order}/edit', [\App\Http\Controllers\Admin\OrdersController::class, 'edit'])->name('orders.edit');
+        Route::put('/orders/{order}/details', [\App\Http\Controllers\Admin\OrdersController::class, 'updateDetails'])->name('orders.details.update');
         Route::patch('/orders/{order}', [\App\Http\Controllers\Admin\OrdersController::class, 'update'])->name('orders.update');
         Route::post('/orders/{order}/action', [\App\Http\Controllers\Admin\OrdersController::class, 'action'])->name('orders.action');
 
@@ -75,6 +81,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
 
         Route::get('/customers', [\App\Http\Controllers\Admin\CustomersController::class, 'index'])->name('customers.index');
         Route::get('/customers/{customer}', [\App\Http\Controllers\Admin\CustomersController::class, 'show'])->name('customers.show');
+        Route::delete('/customers/{customer}', [\App\Http\Controllers\Admin\CustomersController::class, 'destroy'])->name('customers.destroy');
 
         Route::resource('/quiz-questions', \App\Http\Controllers\Admin\QuizQuestionController::class)->except(['show'])->parameters(['quiz-questions' => 'quizQuestion']);
         Route::get('/quiz-submissions', [\App\Http\Controllers\Admin\QuizSubmissionController::class, 'index'])->name('quiz-submissions.index');
@@ -82,5 +89,16 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
 
         Route::get('/settings', [\App\Http\Controllers\Admin\SettingsController::class, 'edit'])->name('settings.edit');
         Route::put('/settings', [\App\Http\Controllers\Admin\SettingsController::class, 'update'])->name('settings.update');
+
+        Route::get('/activity', [\App\Http\Controllers\Admin\ActivityController::class, 'index'])->name('activity.index');
+        Route::get('/notifications/orders', [\App\Http\Controllers\Admin\OrderAlertsController::class, 'index'])->name('notifications.orders');
+        Route::post('/notifications/orders/seen', [\App\Http\Controllers\Admin\OrderAlertsController::class, 'seen'])->name('notifications.orders.seen');
+
+        Route::get('/security', [\App\Http\Controllers\Admin\SecurityController::class, 'edit'])->name('security.edit');
+        Route::put('/security/password', [\App\Http\Controllers\Admin\SecurityController::class, 'updatePassword'])->middleware('throttle:two-factor')->name('security.password');
+        Route::post('/security/two-factor', [\App\Http\Controllers\Admin\SecurityController::class, 'enableTwoFactor'])->middleware('throttle:two-factor')->name('security.two-factor.enable');
+        Route::post('/security/two-factor/confirm', [\App\Http\Controllers\Admin\SecurityController::class, 'confirmTwoFactor'])->middleware('throttle:two-factor')->name('security.two-factor.confirm');
+        Route::post('/security/two-factor/recovery-codes', [\App\Http\Controllers\Admin\SecurityController::class, 'regenerateRecoveryCodes'])->middleware('throttle:two-factor')->name('security.two-factor.recovery-codes');
+        Route::delete('/security/two-factor', [\App\Http\Controllers\Admin\SecurityController::class, 'disableTwoFactor'])->middleware('throttle:two-factor')->name('security.two-factor.disable');
     });
 });

@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#2D442D">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') — Secret Herbals Admin</title>
-    <script>
+    <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
         try {
             if (window.localStorage.getItem('herbal-admin-sidebar-collapsed') === '1') {
                 document.documentElement.classList.add('admin-sidebar-collapsed');
@@ -72,6 +73,14 @@
                     <span class="admin-nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 7h10"/><path d="M18 7h2"/><circle cx="16" cy="7" r="2"/><path d="M4 17h2"/><path d="M10 17h10"/><circle cx="8" cy="17" r="2"/></svg></span>
                     <span class="admin-nav-text">Delivery settings</span>
                 </a>
+                <a href="{{ route('admin.activity.index') }}" title="Activity log" @if (request()->routeIs('admin.activity.*')) aria-current="page" @endif>
+                    <span class="admin-nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+                    <span class="admin-nav-text">Activity log</span>
+                </a>
+                <a href="{{ route('admin.security.edit') }}" title="Security" @if (request()->routeIs('admin.security.*')) aria-current="page" @endif>
+                    <span class="admin-nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+                    <span class="admin-nav-text">Security</span>
+                </a>
             </nav>
             <div class="admin-sidebar-foot">
                 <p>Signed in as<br><strong>{{ auth()->user()->email }}</strong></p>
@@ -101,6 +110,13 @@
                 </button>
                 <button type="button" class="admin-menu-toggle" data-admin-menu aria-controls="admin-sidebar" aria-expanded="false">Menu</button>
                 <span class="admin-topbar-title">@yield('title', 'Dashboard')</span>
+                <a class="admin-alerts" href="{{ route('admin.orders.index') }}" hidden
+                    data-order-alerts="{{ route('admin.notifications.orders') }}"
+                    data-seen-url="{{ route('admin.notifications.orders.seen') }}"
+                    @if (request()->routeIs('admin.orders.index')) data-seen-id="{{ (int) \App\Models\Order::query()->max('id') }}" @endif>
+                    New orders <span class="admin-alerts-count" data-alerts-count></span>
+                </a>
+                <span class="admin-sr-only" aria-live="polite" data-alerts-status></span>
                 <a class="admin-topbar-link" href="{{ route('home') }}" target="_blank" rel="noopener">View store ↗</a>
             </header>
 

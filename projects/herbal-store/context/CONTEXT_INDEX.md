@@ -29,3 +29,5 @@
   with failure logging, branded password reset, route throttles, self-hosted fonts,
   dependency cleanup, and printable packing slip (HERB-014, HERB-DEC-013). Launch inputs
   (approved catalog/photos, confirmed policy/contact details, SMTP, hosting) remain pending.
+- `SRC-USER-012`: user reviewed the backend/admin security report and asked for all reported
+  issues and additions to be completed (2026-12-22); implemented as HERB-015/HERB-DEC-014.

@@ -3,15 +3,20 @@
 namespace App\Services;
 
 use App\Models\Product;
+use Illuminate\Contracts\Session\Session;
 use Illuminate\Support\Collection;
 
 class CartService
 {
     /**
-     * @return array{items: Collection<int, array{product: Product, quantity: int}>, subtotal: int, count: int}
+     * Resolve the session cart, dropping products that are deleted or hidden so the
+     * cart, its count and checkout always agree.
+     *
+     * @return array{items: Collection<int, array{product: Product, quantity: int, problem: ?string}>, subtotal: int, count: int, notice: ?string}
      */
-    public function resolve(array $cart): array
+    public function sync(Session $session): array
     {
+        $cart = $session->get('cart', []);
         $normalized = collect($cart)
             ->filter(fn ($quantity, $productId): bool => is_numeric($productId) && is_numeric($quantity) && (int) $quantity > 0)
             ->map(fn ($quantity): int => min(99, (int) $quantity));
@@ -21,13 +26,39 @@ class CartService
         $items = $normalized->map(function (int $quantity, string|int $productId) use ($products): ?array {
             $product = $products->get($productId);
 
-            return $product ? ['product' => $product, 'quantity' => $quantity] : null;
+            return $product ? ['product' => $product, 'quantity' => $quantity, 'problem' => $this->stockProblem($product, $quantity)] : null;
         })->filter()->values();
+
+        $gone = $normalized->keys()->reject(fn ($productId): bool => $products->has($productId));
+        $notice = null;
+
+        if ($gone->isNotEmpty()) {
+            // Hidden products still exist; deleted ones are named from what was stored when added.
+            $names = Product::query()->whereKey($gone)->pluck('name', 'id');
+            $stored = $session->get('cart_names', []);
+            $labels = $gone->map(fn ($id): string => $names[$id] ?? $stored[$id] ?? 'a product that was removed from the shop');
+            $notice = 'No longer available and removed from your cart: '.$labels->implode(', ').'.';
+        }
+
+        $kept = $normalized->except($gone->all());
+        if (count($kept) !== count($cart)) {
+            $session->put('cart', $kept->all());
+        }
 
         return [
             'items' => $items,
-            'subtotal' => $items->sum(fn (array $item): int => $item['product']->price * $item['quantity']),
-            'count' => $normalized->sum(),
+            'subtotal' => $items->sum(fn (array $item): int => $item['product']->hasStockFor() ? $item['product']->price * $item['quantity'] : 0),
+            'count' => $kept->sum(),
+            'notice' => $notice,
         ];
+    }
+
+    private function stockProblem(Product $product, int $quantity): ?string
+    {
+        if (! $product->hasStockFor()) {
+            return 'Out of stock. Remove it to continue to checkout.';
+        }
+
+        return $product->hasStockFor($quantity) ? null : "Only {$product->stock_quantity} available. Lower the quantity to continue.";
     }
 }

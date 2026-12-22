@@ -17,7 +17,7 @@ php artisan migrate --seed
 php artisan storage:link
 npm install
 npm run build
-php artisan admin:create admin@example.test 'choose-a-strong-password'
+php artisan admin:create admin@example.test   # prompts for a password (12+ characters)
 php artisan serve
 ```
 
@@ -56,6 +56,18 @@ canonical, Open Graph/Twitter tags, and home/product JSON-LD (no fabricated rati
 checkout, account, auth, and quiz-result pages are `noindex, nofollow`. The default social
 image is `public/images/brand/secret-herbals-og.png`. Montserrat is self-hosted via
 `@fontsource/montserrat` and bundled by Vite; no Google Fonts request is made.
+
+## Admin maintenance commands
+
+```bash
+php artisan admin:clear-lockout admin@example.test       # after too many failed sign-ins
+php artisan admin:disable-two-factor admin@example.test  # lost authenticator device
+php artisan store:backup                                 # database + uploads to storage/backups
+```
+
+Daily backups (02:30) run only if the server has this cron entry:
+`* * * * * php /path/to/artisan schedule:run`. They stay on the same server, so copy them
+elsewhere as well. Backups contain customer data.
 
 ## Launch prerequisites
 

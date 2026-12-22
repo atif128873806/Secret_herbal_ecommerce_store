@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\QuizAnswer;
-use App\Models\QuizOption;
 use App\Models\QuizQuestion;
 use App\Models\QuizSubmission;
 use Illuminate\Http\RedirectResponse;
@@ -24,7 +24,7 @@ class QuizController extends Controller
 
     public function submit(Request $request): RedirectResponse
     {
-        $questions = QuizQuestion::query()->active()->with('options')->orderBy('sort_order')->orderBy('id')->get();
+        $questions = QuizQuestion::query()->active()->with('options.recommendedCategory')->orderBy('sort_order')->orderBy('id')->get();
 
         if ($questions->isEmpty()) {
             return redirect()->route('quiz.show')->with('status', 'The skin analysis quiz is not available right now.');
@@ -56,8 +56,8 @@ class QuizController extends Controller
             ]);
 
             foreach ($questions as $question) {
-                $option = QuizOption::query()->with('recommendedCategory')->findOrFail((int) $validated['answers'][$question->id]);
-                $categoryName = $option->recommendedCategory?->name;
+                $option = $question->options->firstWhere('id', (int) $validated['answers'][$question->id]);
+                $categoryName = $option->recommendedCategory?->is_active ? $option->recommendedCategory->name : null;
                 if ($categoryName) {
                     $categories[] = $categoryName;
                 }
@@ -90,7 +90,9 @@ class QuizController extends Controller
             return redirect()->route('quiz.show')->with('status', 'Complete the quiz to see your product recommendations.');
         }
 
-        $categoryNames = $submission->answers->pluck('recommended_category')->filter()->unique()->values();
+        // A category hidden since the quiz was taken is no longer suggested.
+        $categoryNames = $submission->answers->pluck('recommended_category')->filter()->unique()
+            ->diff(Category::query()->where('is_active', false)->pluck('name'))->values();
 
         $products = Product::query()->active()->with('category')
             ->when($categoryNames->isNotEmpty(), fn ($query) => $query->whereHas('category', fn ($categoryQuery) => $categoryQuery->whereIn('name', $categoryNames)))

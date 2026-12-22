@@ -58,6 +58,7 @@
             <div class="admin-options-list" data-options-list>
                 @foreach ($optionRows as $index => $option)
                     <div class="admin-option-row">
+                        <input type="hidden" name="options[{{ $index }}][id]" value="{{ $option['id'] ?? '' }}">
                         <div class="admin-field">
                             <label for="option-label-{{ $index }}">Option label <span aria-hidden="true">*</span></label>
                             <input id="option-label-{{ $index }}" name="options[{{ $index }}][label]" type="text" value="{{ $option['label'] ?? '' }}" maxlength="150">

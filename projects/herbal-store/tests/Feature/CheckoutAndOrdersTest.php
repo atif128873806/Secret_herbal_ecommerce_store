@@ -27,9 +27,15 @@ class CheckoutAndOrdersTest extends TestCase
         return Product::query()->where('slug', $slug)->firstOrFail();
     }
 
+    /** Opens checkout first, as a browser would, to obtain the one-time token and shown total. */
     private function checkoutPayload(array $overrides = []): array
     {
-        return $overrides + [
+        $page = $this->get(route('checkout.index'));
+
+        return $overrides + ($page->isOk() ? [
+            'checkout_token' => $page->viewData('checkoutToken'),
+            'expected_total' => $page->viewData('total'),
+        ] : []) + [
             'customer_name' => 'Ayesha Khan',
             'customer_phone' => '0300-1234567',
             'customer_email' => 'ayesha@example.test',
@@ -92,13 +98,13 @@ class CheckoutAndOrdersTest extends TestCase
     public function test_registered_customer_checkout_links_order_and_account_history(): void
     {
         Setting::set('delivery_fee', 0);
-        $user = User::query()->create([
+        $user = User::query()->forceCreate([
             'name' => 'Sara Ahmed',
             'email' => 'sara@example.test',
             'password' => 'secret-password',
             'is_admin' => false,
         ]);
-        $other = User::query()->create([
+        $other = User::query()->forceCreate([
             'name' => 'Other User',
             'email' => 'other@example.test',
             'password' => 'secret-password',
@@ -127,12 +133,15 @@ class CheckoutAndOrdersTest extends TestCase
             ->assertSee('Anagrow Rosemary Hair Oil')
             ->assertSee('Cash on Delivery');
 
+        // Sessions are bound to one password hash, so a different user starts a new session.
+        $this->flushSession();
         $this->actingAs($other)->get(route('account.orders'))
             ->assertOk()
             ->assertDontSee($order->order_number);
 
         $this->flushSession();
         $this->actingAs($user)->get(route('checkout.success', $order))->assertOk();
+        $this->flushSession();
         $this->actingAs($other)->get(route('checkout.success', $order))->assertForbidden();
     }
 
@@ -142,9 +151,10 @@ class CheckoutAndOrdersTest extends TestCase
 
         $product = $this->product('eternyx-advanced-retinol-serum');
         $this->post(route('cart.store', $product), ['quantity' => 1]);
+        $payload = $this->checkoutPayload();
         $product->update(['is_active' => false]);
 
-        $this->from(route('checkout.index'))->post(route('checkout.store'), $this->checkoutPayload())
+        $this->from(route('checkout.index'))->post(route('checkout.store'), $payload)
             ->assertRedirect(route('checkout.index'))
             ->assertSessionHasErrors('cart');
         $this->assertDatabaseCount('orders', 0);
@@ -164,13 +174,13 @@ class CheckoutAndOrdersTest extends TestCase
     public function test_logged_in_customer_using_another_customers_phone_keeps_customer_records_separate(): void
     {
         Setting::set('delivery_fee', 0);
-        $first = User::query()->create([
+        $first = User::query()->forceCreate([
             'name' => 'First User',
             'email' => 'first@example.test',
             'password' => 'secret-password',
             'is_admin' => false,
         ]);
-        $second = User::query()->create([
+        $second = User::query()->forceCreate([
             'name' => 'Second User',
             'email' => 'second@example.test',
             'password' => 'secret-password',
@@ -186,6 +196,7 @@ class CheckoutAndOrdersTest extends TestCase
         ]));
         $firstOrder = Order::query()->firstOrFail();
 
+        $this->flushSession();
         $this->actingAs($second)->post(route('cart.store', $product), ['quantity' => 1]);
         $this->actingAs($second)->post(route('checkout.store'), $this->checkoutPayload([
             'customer_name' => 'Second User',
