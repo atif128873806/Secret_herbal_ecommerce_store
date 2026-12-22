@@ -6,14 +6,13 @@ workspace/MEMORY_MODEL.md).
 - Goal: Laravel 13 Secret Herbals storefront with COD backend and admin panel (`HERB-012` to
   `HERB-015`), all on `main` and deployed to the preview.
 - Storefront redesign, skin quiz, cart/checkout, client logo, shop menu/search, ingredients,
-  story, FAQ, contact, and product pages (`HERB-016` to `HERB-024`) are on `main` (`79736e8`), pushed and deployed to the preview
+  story, FAQ, contact, and product pages, and the tighter spacing (`HERB-016` to `HERB-025`) are on
+  `main` (`fae09fb`), pushed and deployed to the preview
   2026-12-22. Client approval is pending, including the flat logo and the ingredient text, which
   must match real labels. Rules in DESIGN.md, code in ARCHITECTURE.md.
 - The Our story letter is a labelled sample until the client sends the text for Store settings.
 - Product directions are labelled samples; sizes and full ingredient lists are blank until the client
   sends label text.
-- Spacing pass (`HERB-025`) is on branch `tighter-spacing`: styles only, not merged, pushed, or
-  deployed; awaiting user review.
 - Contact details are still blank in Store settings; the contact page says so.
 - Storefront: home, catalog, product detail/gallery, cart, COD checkout (guest + customer
   accounts, order history), cosmetic quiz, six policy/contact/FAQ pages, dynamic SEO meta +
@@ -47,7 +46,7 @@ workspace/MEMORY_MODEL.md).
   `X-Robots-Tag: noindex, nofollow`; preview admin credentials shared only in chat.
   Daily `store:backup` runs from `/etc/cron.d/secret-herbals`; pre-deploy copies and
   deploy scripts with rollback in `/root/secret-herbals-backups/` (latest
-  `deploy-79736e8.sh`, `20261222-pre-product/`). In deploy checks save a page before `grep -q`:
+  `deploy-fae09fb.sh`, `20261222-pre-spacing/`). In deploy checks save a page before `grep -q`:
   piping curl into it fails at random under `pipefail`.
 - Upload limits: `public/.user.ini` sets 5 MB per image and 15 MB per upload for this site only
   (PHP-FPM; `artisan serve` ignores it).
@@ -56,5 +55,4 @@ workspace/MEMORY_MODEL.md).
   provider credentials (`MAIL_MAILER=log` locally); production env/hosting and public
   `APP_URL`. No live payment gateway, courier/SMS/WhatsApp automation, newsletter/social,
   public tracking, or analytics.
-- Next action: user reviews the tighter spacing, then merge and deploy; next design
-  idea is the account and sign-in pages; collect the launch inputs above.
+- Next action: next design idea is the account and sign-in pages (not started; ask the user); collect the launch inputs above.
