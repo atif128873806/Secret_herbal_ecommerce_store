@@ -46,3 +46,5 @@
   pages (2026-12-22); implemented as HERB-023/HERB-DEC-022.
 - `SRC-USER-020`: user approved deploying the FAQ and contact pages and asked to start on the
   product page (2026-12-22); implemented as HERB-024/HERB-DEC-023.
+- `SRC-USER-021`: user reported oversized padding, margins, and spacing and asked for an audit
+  (2026-12-22); implemented as HERB-025/HERB-DEC-024.

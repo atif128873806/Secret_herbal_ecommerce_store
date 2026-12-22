@@ -97,6 +97,11 @@ when a field is left. On phones the order summary folds to one line and the cart
 checkout bar in reach. The confirmation has the one celebration in the flow (petals fall once)
 and says what happens next.
 
+Spacing (HERB-DEC-024): use `--section` (40 to 60 px) for section padding, `--gutter` (16 to 36 px)
+for page sides, and `--page` for the widest content; do not write larger one-off values. The content
+of one home section should fit a 1366x768 screen below the 68 px header. Headings stop at about
+60 px on the home banner and 37 px for sections.
+
 Motion rules: all animation is in `resources/css/storefront/motion.css` under
 `prefers-reduced-motion: no-preference`. One large moment (the hero assembling), then quiet
 scroll reveals, the ritual vine drawing itself, the order-confirmed check, and short feedback

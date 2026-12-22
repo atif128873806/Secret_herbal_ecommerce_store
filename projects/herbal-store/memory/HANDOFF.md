@@ -12,6 +12,8 @@ workspace/MEMORY_MODEL.md).
 - The Our story letter is a labelled sample until the client sends the text for Store settings.
 - Product directions are labelled samples; sizes and full ingredient lists are blank until the client
   sends label text.
+- Spacing pass (`HERB-025`) is on branch `tighter-spacing`: styles only, not merged, pushed, or
+  deployed; awaiting user review.
 - Contact details are still blank in Store settings; the contact page says so.
 - Storefront: home, catalog, product detail/gallery, cart, COD checkout (guest + customer
   accounts, order history), cosmetic quiz, six policy/contact/FAQ pages, dynamic SEO meta +
@@ -54,4 +56,5 @@ workspace/MEMORY_MODEL.md).
   provider credentials (`MAIL_MAILER=log` locally); production env/hosting and public
   `APP_URL`. No live payment gateway, courier/SMS/WhatsApp automation, newsletter/social,
   public tracking, or analytics.
-- Next action: next design idea is the account and sign-in pages (not started; ask the user); collect the launch inputs above.
+- Next action: user reviews the tighter spacing, then merge and deploy; next design
+  idea is the account and sign-in pages; collect the launch inputs above.

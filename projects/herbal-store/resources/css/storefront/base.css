@@ -25,9 +25,10 @@
     --shadow-s: 0 1px 2px rgb(30 50 33 / 6%), 0 4px 14px rgb(30 50 33 / 6%);
     --shadow-l: 0 2px 6px rgb(30 50 33 / 6%), 0 20px 44px rgb(30 50 33 / 16%);
 
-    --section: clamp(3.75rem, 7vw, 6.5rem);
-    --gutter: clamp(16px, 4vw, 48px);
-    --header-h: 80px;
+    --section: clamp(2.5rem, 4.2vw, 3.75rem);
+    --page: 1360px;
+    --gutter: clamp(16px, 2.6vw, 36px);
+    --header-h: 68px;
 
     --ease: cubic-bezier(.2, .7, .2, 1);
     --fast: 160ms;
@@ -57,7 +58,7 @@ p { text-wrap: pretty; }
 :focus-visible { outline: 3px solid var(--forest); outline-offset: 3px; border-radius: 4px; }
 ::selection { color: var(--ink); background: #eec7a2; }
 
-.page-shell { width: min(1360px, 100% - var(--gutter) * 2); margin-inline: auto; }
+.page-shell { width: min(var(--page), 100% - var(--gutter) * 2); margin-inline: auto; }
 .sr-only, .skip-link:not(:focus) { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; border: 0; clip-path: inset(50%); white-space: nowrap; }
 .skip-link:focus { position: fixed; z-index: 100; inset: 8px auto auto 8px; padding: 10px 14px; border-radius: var(--radius-s); color: var(--ink); background: var(--surface); }
 .icon { width: 20px; height: 20px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
