@@ -6,9 +6,8 @@ workspace/MEMORY_MODEL.md).
 - Goal: Laravel 13 Secret Herbals storefront + COD backend/admin panel (`HERB-012`,
   `HERB-DEC-011`), dashboard charts (`HERB-013`, `HERB-DEC-012`), and approved Launch
   Readiness pass (`HERB-014`, `HERB-DEC-013`, `SRC-USER-011`).
-- Storefront redesign (`HERB-016`, `HERB-DEC-015`) is merged to local `main` (`1248e52`) and
-  deployed to the preview 2026-12-22; client approval pending. `main` is two commits ahead of
-  GitHub: `git push` fails in the VS Code shell because the GitHub sign-in helper is missing.
+- Storefront redesign (`HERB-016`, `HERB-DEC-015`) is on `main` (`1248e52`), pushed to
+  GitHub and deployed to the preview 2026-12-22; client approval pending.
 - Skin quiz rework (`HERB-017`, `HERB-DEC-016`) is on branch `skin-quiz`: not merged, not
   deployed, awaiting user review. Deploying it needs `php artisan migrate --force`
   (`quiz_options.illustration`). Rules in DESIGN.md, code in ARCHITECTURE.md.
@@ -54,5 +53,5 @@ workspace/MEMORY_MODEL.md).
   provider credentials (`MAIL_MAILER=log` locally); production env/hosting and public
   `APP_URL`. No live payment gateway, courier/SMS/WhatsApp automation, newsletter/social,
   public tracking, or analytics.
-- Next action: push `main`; user reviews the quiz, then merge and deploy; next design ideas are
+- Next action: user reviews the quiz, then merge and deploy; next design ideas are
   ingredients, cart/checkout, menu/search, and story/FAQ/contact pages; collect the launch inputs above.
