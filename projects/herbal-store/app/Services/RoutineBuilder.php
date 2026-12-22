@@ -27,6 +27,15 @@ class RoutineBuilder
 
     private const EXTRA_PRODUCTS = 4;
 
+    /** Category slug => where that step falls, for the shelf on a product page. */
+    private const PLACES = [
+        'cleansers' => 'as the first step.',
+        'toners' => 'after your cleanser.',
+        'serums' => 'after your cleanser.',
+        'moisturizers' => 'after your serum.',
+        'sunblocks' => 'as the last step before you go out.',
+    ];
+
     /**
      * @return array{
      *     morning: Collection<int, array{name: string, hint: string, product: Product, matched: bool}>,
@@ -89,6 +98,36 @@ class RoutineBuilder
             'extras' => $extras,
             'extrasFirst' => $recommended->isNotEmpty() && ! $isSkin($recommended->first()),
         ];
+    }
+
+    /**
+     * The whole routine with this product in its own place, or null when it has none (hair care,
+     * kits) or nothing to stand beside.
+     *
+     * @return array{when: list<string>, place: string, steps: Collection<int, array{name: string, when: list<string>, product: Product, current: bool}>}|null
+     */
+    public function shelfFor(Product $current): ?array
+    {
+        $own = $current->category?->slug;
+        if (! isset(self::STEPS[$own])) {
+            return null;
+        }
+
+        $slugs = array_keys(array_filter(self::STEPS, fn (array $step, string $slug): bool => ! $step[3] || $slug === $own, ARRAY_FILTER_USE_BOTH));
+        $others = Product::query()->active()->with('category')
+            ->whereHas('category', fn ($query) => $query->whereIn('slug', array_diff($slugs, [$own])))
+            ->orderByDesc('is_featured')->orderBy('sort_order')->get()
+            ->filter(fn (Product $product): bool => $product->hasStockFor())
+            ->groupBy('category.slug');
+
+        $steps = collect($slugs)->map(fn (string $slug): array => [
+            'name' => self::STEPS[$slug][0],
+            'when' => self::STEPS[$slug][2],
+            'product' => $slug === $own ? $current : $others->get($slug)?->first(),
+            'current' => $slug === $own,
+        ])->filter(fn (array $step): bool => $step['product'] !== null)->values();
+
+        return $steps->count() < 2 ? null : ['when' => self::STEPS[$own][2], 'place' => self::PLACES[$own], 'steps' => $steps];
     }
 
     /** How many words of the answers appear in the product's concern, so "dryness" meets "dry skin". */

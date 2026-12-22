@@ -10,6 +10,8 @@ workspace/MEMORY_MODEL.md).
   2026-12-22. Client approval is pending, including the flat logo and the ingredient text, which
   must match real labels. Rules in DESIGN.md, code in ARCHITECTURE.md.
 - The Our story letter is a labelled sample until the client sends the text for Store settings.
+- Product page work (`HERB-024`) is on branch `product-page`: not merged, pushed, or deployed; awaiting
+  user review. Deploying needs the new migration and `ProductDirectionsSeeder` (see ARCHITECTURE.md).
 - Contact details are still blank in Store settings; the contact page says so.
 - Storefront: home, catalog, product detail/gallery, cart, COD checkout (guest + customer
   accounts, order history), cosmetic quiz, six policy/contact/FAQ pages, dynamic SEO meta +
@@ -24,9 +26,9 @@ workspace/MEMORY_MODEL.md).
   (fallback `mail.admin_address` then `mail.from.address`), contact email/phone/WhatsApp/
   hours/address/delivery areas, story letter.
 - Local state: DB migrated 2026-12-22 (6 orders, 18 products intact); pre-change copies
-  in `storage/backups/` (latest `pre-ingredients-20261222.sqlite`); no order-alert email set; `MAIL_MAILER=log`;
+  in `storage/backups/` (latest `pre-product-details-20261222.sqlite`); no order-alert email set; `MAIL_MAILER=log`;
   timezone `Asia/Karachi`; server at `http://localhost:8000`.
-- Last verified 2026-12-22: 159 tests pass; `npm run build` passes; headless Chromium pages and
+- Last verified 2026-12-22: 166 tests pass; `npm run build` passes; headless Chromium pages and
   flows clean at 360-1920 (use one database copy per browser process; SQLite locks). Not
   tested: Safari, Firefox, real phones, preview admin sign-in, MySQL, live SMTP.
 - Pint reports style issues in 10 older files the redesign did not touch.
@@ -52,4 +54,5 @@ workspace/MEMORY_MODEL.md).
   provider credentials (`MAIL_MAILER=log` locally); production env/hosting and public
   `APP_URL`. No live payment gateway, courier/SMS/WhatsApp automation, newsletter/social,
   public tracking, or analytics.
-- Next action: product page redesign (in progress, asked for 2026-12-22); then the account pages; collect the launch inputs above.
+- Next action: user reviews the product page, then merge and deploy; next design idea is
+  the account and sign-in pages; collect the launch inputs above.

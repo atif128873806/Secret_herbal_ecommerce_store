@@ -8,6 +8,7 @@
 @import './storefront/chrome.css';
 @import './storefront/home.css';
 @import './storefront/shop.css';
+@import './storefront/product.css';
 @import './storefront/checkout.css';
 @import './storefront/account.css';
 @import './storefront/quiz.css';

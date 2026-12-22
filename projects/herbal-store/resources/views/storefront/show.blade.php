@@ -51,7 +51,10 @@
     <section class="product-detail page-shell" data-gallery>
         <div class="detail-media">
             <div class="detail-image-wrap">
-                <img class="detail-image" src="{{ $product->imageUrl() }}" alt="{{ $product->name }}" width="800" height="880" fetchpriority="high" data-gallery-main>
+                <a class="detail-zoom" href="{{ $product->imageUrl() }}" data-zoom>
+                    <img class="detail-image" src="{{ $product->imageUrl() }}" alt="{{ $product->name }}" width="800" height="880" fetchpriority="high" data-gallery-main>
+                    <span class="detail-zoom-icon"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 8v5M8 10.5h5"/></svg><span class="sr-only">View larger picture</span></span>
+                </a>
                 <span class="demo-label">{{ $product->is_demo ? 'Demo catalog item' : 'Product image' }}</span>
             </div>
             @if ($product->images->isNotEmpty())
@@ -63,6 +66,10 @@
                 </ul>
             @endif
         </div>
+        <dialog class="zoom-dialog" aria-label="{{ $product->name }}, larger picture" data-zoom-dialog>
+            <form method="dialog"><button class="zoom-close" aria-label="Close larger picture"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form>
+            <img src="{{ $product->imageUrl() }}" alt="{{ $product->name }}" width="800" height="880" loading="lazy">
+        </dialog>
         <div class="detail-copy">
             @if ($product->concern)
                 <p class="product-concern">{{ $product->concern }}</p>
@@ -76,6 +83,9 @@
                     <span class="discount-pill">{{ (int) round((1 - $product->price / $product->compare_at_price) * 100) }}% off</span>
                 @endif
             </div>
+            @if ($product->size)
+                <p class="detail-size"><span>Size</span> {{ $product->size }}</p>
+            @endif
             <p class="detail-description">{!! nl2br(e($product->description)) !!}</p>
             @unless ($detailInStock)
                 <p class="field-error" id="stock-status">Out of stock</p>
@@ -114,28 +124,8 @@
         </div>
     @endif
 
-    @if ($product->ingredients->isNotEmpty())
-        <section class="product-ingredients page-shell" aria-labelledby="product-ingredients-heading">
-            <h2 id="product-ingredients-heading">{{ $product->ingredients->count() === 1 ? 'About '.Str::lcfirst($product->ingredients->first()->name) : 'What is inside' }}</h2>
-            @foreach ($product->ingredients as $ingredient)
-                <div class="product-ingredient" data-reveal>
-                    <img src="{{ $ingredient->illustrationUrl() }}" alt="" width="420" height="540" loading="lazy">
-                    <div>
-                        @if ($product->ingredients->count() > 1)
-                            <h3>{{ $ingredient->name }}</h3>
-                        @endif
-                        <p>{{ $ingredient->description }}</p>
-                        @if ($ingredient->tip)
-                            <p class="ingredient-tip"><strong>Good to know.</strong> {{ $ingredient->tip }}</p>
-                        @endif
-                    </div>
-                </div>
-            @endforeach
-            @if ($product->is_demo)
-                <p class="ingredient-note">Demo preview: taken from the sample product name. This is not the full ingredient list.</p>
-            @endif
-        </section>
-    @endif
+    @include('partials.product.guide')
+    @includeWhen($shelf, 'partials.product.shelf')
 
     @if ($relatedProducts->isNotEmpty())
         <section class="related-section page-shell" aria-labelledby="related-heading">

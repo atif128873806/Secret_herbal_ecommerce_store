@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\QuizQuestion;
 use App\Models\Setting;
 use App\Services\ProductSearch;
+use App\Services\RoutineBuilder;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -68,7 +69,7 @@ class StorefrontController extends Controller
         return view('storefront.products', compact('products', 'categories', 'concerns', 'cartCount', 'validated'));
     }
 
-    public function show(Product $product): View
+    public function show(Product $product, RoutineBuilder $routines): View
     {
         $product->load(['category', 'images', 'ingredients' => fn ($query) => $query->where('ingredients.is_active', true)]);
         abort_unless($product->isVisible(), 404);
@@ -89,6 +90,7 @@ class StorefrontController extends Controller
         return view('storefront.show', [
             'product' => $product,
             'relatedProducts' => $relatedProducts,
+            'shelf' => $routines->shelfFor($product),
             'deliveryFee' => Setting::deliveryFee(),
             'freeDeliveryThreshold' => Setting::freeDeliveryThreshold(),
             'cartCount' => collect(session('cart', []))->sum(),

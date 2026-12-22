@@ -44,3 +44,5 @@
   (2026-12-22); implemented as HERB-022/HERB-DEC-021.
 - `SRC-USER-019`: user approved deploying the story page and asked to start on the FAQ and contact
   pages (2026-12-22); implemented as HERB-023/HERB-DEC-022.
+- `SRC-USER-020`: user approved deploying the FAQ and contact pages and asked to start on the
+  product page (2026-12-22); implemented as HERB-024/HERB-DEC-023.

@@ -180,3 +180,12 @@ sources:
     summary: User approved merging, pushing, and deploying the story page and asked to start on the FAQ and contact pages.
     received_at: '2026-12-22'
     extracted_items: [HERB-023, HERB-DEC-022]
+  - id: SRC-USER-020
+    type: user-instruction
+    path: CLIENT_BRIEF.md
+    roles: [explicit-requirement]
+    authority: user-approved
+    processing_status: processed
+    summary: User approved merging, pushing, and deploying the FAQ and contact pages and asked to start on the product page.
+    received_at: '2026-12-22'
+    extracted_items: [HERB-024, HERB-DEC-023]

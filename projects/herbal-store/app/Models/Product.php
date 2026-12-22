@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Storage;
 class Product extends Model
 {
     protected $fillable = [
-        'name', 'slug', 'category_id', 'concern', 'description', 'price', 'compare_at_price', 'stock_quantity',
+        'name', 'slug', 'category_id', 'concern', 'description', 'size', 'how_to_use', 'full_ingredients', 'price', 'compare_at_price', 'stock_quantity',
         'rating', 'review_count', 'image_path', 'is_featured', 'is_active', 'is_demo', 'sort_order',
     ];
 
@@ -78,6 +78,16 @@ class Product extends Model
     public function hasStockFor(int $quantity = 1): bool
     {
         return ! $this->tracksStock() || $this->stock_quantity >= $quantity;
+    }
+
+    /**
+     * Directions are written one step per line in admin.
+     *
+     * @return list<string>
+     */
+    public function useSteps(): array
+    {
+        return array_values(array_filter(array_map(trim(...), preg_split('/\R/', (string) $this->how_to_use) ?: []), filled(...)));
     }
 
     public function imageUrl(): string

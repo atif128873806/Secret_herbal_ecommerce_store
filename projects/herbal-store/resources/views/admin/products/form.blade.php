@@ -68,9 +68,23 @@
                         <input type="hidden" name="stock_loaded" value="{{ old('stock_loaded', $product->stock_quantity) }}">
                     @endif
                 </div>
+                <div class="admin-field">
+                    <label for="size">Size</label>
+                    <input id="size" name="size" type="text" value="{{ old('size', $product->size) }}" maxlength="60" placeholder="e.g. 30 ml, 100 g, Pack of 2">
+                </div>
                 <div class="admin-field admin-field-full">
                     <label for="description">Description <span aria-hidden="true">*</span></label>
                     <textarea id="description" name="description" rows="6" required maxlength="5000">{{ old('description', $product->description) }}</textarea>
+                </div>
+                <div class="admin-field admin-field-full">
+                    <label for="how_to_use">How to use</label>
+                    <textarea id="how_to_use" name="how_to_use" rows="4" maxlength="2000" aria-describedby="how-to-use-hint">{{ old('how_to_use', $product->how_to_use) }}</textarea>
+                    <p class="admin-hint" id="how-to-use-hint">Write one step per line, as printed on the label. The steps are numbered for you. Leave blank to hide this section.</p>
+                </div>
+                <div class="admin-field admin-field-full">
+                    <label for="full_ingredients">Full ingredient list</label>
+                    <textarea id="full_ingredients" name="full_ingredients" rows="4" maxlength="5000" aria-describedby="full-ingredients-hint">{{ old('full_ingredients', $product->full_ingredients) }}</textarea>
+                    <p class="admin-hint" id="full-ingredients-hint">Copy it exactly from the label. Leave blank to hide it.</p>
                 </div>
             </div>
         </section>

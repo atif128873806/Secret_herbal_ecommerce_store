@@ -85,6 +85,10 @@ The FAQ (HERB-DEC-022) is a wooden chest: each drawer shows an object and leads 
 questions. The contact page is a desk whose phone, letter, and speech bubble answer the matching
 contact row. The same four drawings mark the same four topics on both pages.
 
+On product pages (HERB-DEC-023) the routine shelf puts the current product in warm light and dims
+its neighbours until they are pointed at. On phones each step gets its own short shelf. Directions
+are numbered because order matters there.
+
 Cart, checkout and confirmation share a three-step header. The cart changes in place, with Undo
 after a removal; the free-delivery vine flowers when the order qualifies and appears only when a
 threshold is set. The empty cart shows a basket illustration and best sellers. Checkout is one

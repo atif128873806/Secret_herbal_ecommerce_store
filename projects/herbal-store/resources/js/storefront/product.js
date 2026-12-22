@@ -8,10 +8,28 @@ if (gallery) {
         event.preventDefault();
         main.src = thumb.href;
         main.alt = thumb.querySelector('img').alt;
+        if (main.parentElement.matches('[data-zoom]')) main.parentElement.href = thumb.href;
         thumbs.forEach((other) => other.removeAttribute('aria-current'));
         thumb.setAttribute('aria-current', 'true');
         play(main, 'is-swapping');
     }));
+}
+
+// The picture links to its own file; with JavaScript it opens over the page instead.
+const zoom = document.querySelector('[data-zoom]');
+const zoomDialog = document.querySelector('[data-zoom-dialog]');
+if (zoom && zoomDialog?.showModal) {
+    const large = zoomDialog.querySelector('img');
+    zoom.addEventListener('click', (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+        event.preventDefault();
+        const shown = zoom.querySelector('img');
+        large.src = shown.src;
+        large.alt = shown.alt;
+        zoomDialog.showModal();
+    });
+    // Anywhere outside the picture closes it.
+    zoomDialog.addEventListener('click', (event) => { if (event.target !== large) zoomDialog.close(); });
 }
 
 // Small screens: keep the main button in reach while it is off screen.

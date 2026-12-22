@@ -84,6 +84,10 @@
 - FAQ and contact: `pages/faq.blade.php` holds the questions (`data-also` adds unseen search words;
   each `id` is a link that opens the question), `js/storefront/faq.js`, `css/storefront/help.css`.
   Keep answers in step with the shipping and returns pages. Drawings come from `make_help()`.
+- Product page: `partials/product/{guide,shelf}.blade.php`, `css/storefront/product.css`.
+  `RoutineBuilder::shelfFor()` picks the neighbours. `how_to_use` is one step per line. A fresh
+  deploy needs `migrate` and `db:seed --class=ProductDirectionsSeeder`, which fills only blank demo
+  products.
 - Pictures: the preview server lets browsers keep images for 30 days, so link shipped pictures
   with `PublicImage::url()` (adds a version from the file's content), never `asset()`. Pictures
   named in CSS carry a manual `?v=`; raise it when the file changes.
