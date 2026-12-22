@@ -19,7 +19,7 @@ class PageController extends Controller
 
         return view('pages.story', [
             'paragraphs' => preg_split('/\R{2,}/', $note, -1, PREG_SPLIT_NO_EMPTY),
-            'showSampleNote' => $note === '' && Product::query()->active()->where('is_demo', true)->exists(),
+            'showSampleNote' => $note === '' && $this->hasSampleProducts(),
             'hasIngredients' => Ingredient::forStorefront()->isNotEmpty(),
         ]);
     }
@@ -31,7 +31,9 @@ class PageController extends Controller
 
     public function faq(): View
     {
-        return view('pages.faq', $this->sharedData());
+        return view('pages.faq', $this->sharedData() + [
+            'hasSamples' => $this->hasSampleProducts(),
+        ]);
     }
 
     public function shipping(): View
@@ -52,6 +54,11 @@ class PageController extends Controller
     public function terms(): View
     {
         return view('pages.terms', $this->sharedData());
+    }
+
+    private function hasSampleProducts(): bool
+    {
+        return Product::query()->active()->where('is_demo', true)->exists();
     }
 
     /**

@@ -81,6 +81,10 @@ with the reader and never shrinks back, past four chapters marked seed, sprout, 
 On phones the stem runs down the left edge. The letter sits on forest green and is signed with the
 SH seal. Do not add founding dates, numbers, or origin claims without the client's own words.
 
+The FAQ (HERB-DEC-022) is a wooden chest: each drawer shows an object and leads to its group of
+questions. The contact page is a desk whose phone, letter, and speech bubble answer the matching
+contact row. The same four drawings mark the same four topics on both pages.
+
 Cart, checkout and confirmation share a three-step header. The cart changes in place, with Undo
 after a removal; the free-delivery vine flowers when the order qualifies and appears only when a
 threshold is set. The empty cart shows a basket illustration and best sellers. Checkout is one

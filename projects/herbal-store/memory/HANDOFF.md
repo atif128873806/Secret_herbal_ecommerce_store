@@ -3,15 +3,15 @@
 Current state only. History lives in git log and TASKS.md. Limit: 40 lines (see
 workspace/MEMORY_MODEL.md).
 
-- Goal: Laravel 13 Secret Herbals storefront + COD backend/admin panel (`HERB-012`,
-  `HERB-DEC-011`), dashboard charts (`HERB-013`, `HERB-DEC-012`), and approved Launch
-  Readiness pass (`HERB-014`, `HERB-DEC-013`, `SRC-USER-011`).
+- Goal: Laravel 13 Secret Herbals storefront with COD backend and admin panel (`HERB-012` to
+  `HERB-015`), all on `main` and deployed to the preview.
 - Storefront redesign, skin quiz, cart/checkout, client logo, shop menu/search, ingredients, and
   story page (`HERB-016` to `HERB-022`) are on `main` (`367a815`), pushed and deployed to the preview
   2026-12-22. Client approval is pending, including the flat logo and the ingredient text, which
   must match real labels. Rules in DESIGN.md, code in ARCHITECTURE.md.
-- Our story page: the letter is a labelled sample until the client sends the text; enter it in Store
-  settings.
+- The Our story letter is a labelled sample until the client sends the text for Store settings.
+- FAQ and contact redesign (`HERB-023`) is on branch `faq-contact`: not merged, pushed, or deployed;
+  awaiting user review. No migration needed. Contact details are still blank in Store settings.
 - Storefront: home, catalog, product detail/gallery, cart, COD checkout (guest + customer
   accounts, order history), cosmetic quiz, six policy/contact/FAQ pages, dynamic SEO meta +
   JSON-LD, `noindex` on private pages, self-hosted Montserrat, free-delivery progress/estimate,
@@ -24,12 +24,10 @@ workspace/MEMORY_MODEL.md).
 - Admin settings: delivery fee, free-delivery threshold (`0` disables), order-alert email
   (fallback `mail.admin_address` then `mail.from.address`), contact email/phone/WhatsApp/
   hours/address/delivery areas, story letter.
-- Backend hardening (`HERB-015`, `HERB-DEC-014`, `SRC-USER-012`) is on `main`
-  (`0bb3c83`), pushed to GitHub and deployed to the preview 2026-12-22. Details: ARCHITECTURE.md.
 - Local state: DB migrated 2026-12-22 (6 orders, 18 products intact); pre-change copies
   in `storage/backups/` (latest `pre-ingredients-20261222.sqlite`); no order-alert email set; `MAIL_MAILER=log`;
   timezone `Asia/Karachi`; server at `http://localhost:8000`.
-- Last verified 2026-12-22: 153 tests pass; `npm run build` passes; headless Chromium pages and
+- Last verified 2026-12-22: 159 tests pass; `npm run build` passes; headless Chromium pages and
   flows clean at 360-1920 (use one database copy per browser process; SQLite locks). Not
   tested: Safari, Firefox, real phones, preview admin sign-in, MySQL, live SMTP.
 - Pint reports style issues in 10 older files the redesign did not touch.
@@ -55,4 +53,5 @@ workspace/MEMORY_MODEL.md).
   provider credentials (`MAIL_MAILER=log` locally); production env/hosting and public
   `APP_URL`. No live payment gateway, courier/SMS/WhatsApp automation, newsletter/social,
   public tracking, or analytics.
-- Next action: next design idea is the FAQ and contact pages (not started; ask the user); collect the launch inputs above.
+- Next action: user reviews the FAQ and contact pages, then merge and deploy; next design
+  ideas are the product page and the account pages; collect the launch inputs above.

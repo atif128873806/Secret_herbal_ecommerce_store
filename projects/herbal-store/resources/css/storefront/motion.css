@@ -56,6 +56,19 @@
     .story-art { transition: clip-path 1.1s var(--ease); clip-path: inset(0 round 50% 50% 22px 22px / 38.9% 38.9% 22px 22px); }
     .is-waiting .story-art { clip-path: inset(100% 0 0 round 50% 50% 22px 22px / 38.9% 38.9% 22px 22px); }
 
+    /* Help pages: drawers show what they hold; the desk phone rings once, and again for the phone link */
+    .faq-drawer img { transition: transform var(--medium) var(--ease); animation: drawer-peek 900ms var(--ease) calc(200ms + var(--i) * 130ms) backwards; }
+    .faq-drawer-front { transition: transform var(--medium) var(--ease); }
+    .faq-drawer:hover img, .faq-drawer:focus-visible img { transform: translateY(-9%); }
+    .faq-drawer:hover .faq-drawer-front, .faq-drawer:focus-visible .faq-drawer-front { transform: translateY(7px); }
+    .desk-handset { transform-box: fill-box; transform-origin: 50% 90%; animation: phone-ring 900ms ease-in-out 700ms; }
+    .desk-letter { animation: letter-rise 1.1s var(--ease) 250ms backwards; }
+    .desk-bubble { transform-box: fill-box; transform-origin: 22% 100%; animation: bubble-pop 620ms cubic-bezier(.3, 1.5, .5, 1) 1.5s backwards; }
+    .contact-top:has([data-channel=phone]:hover) .desk-handset { animation: phone-ring-again 900ms ease-in-out; }
+    .contact-top:has([data-channel=whatsapp]:hover) .desk-bubble { animation: bubble-pop-again 620ms cubic-bezier(.3, 1.5, .5, 1); }
+    .desk-letter { transition: transform var(--medium) var(--ease); }
+    .contact-top:has([data-channel=email]:hover) .desk-letter { transform: translateY(-20px); }
+
     /* Feedback */
     .cart-count.is-bumped { animation: bump 460ms var(--ease); }
     .toast { animation: rise 380ms var(--ease) both; }
@@ -123,6 +136,12 @@
 @keyframes turn { to { transform: rotate(360deg); } }
 @keyframes drop { from { opacity: 0; transform: translateY(-12px); } }
 @keyframes search-sweep { from { background-position: -70% 0; } to { background-position: 170% 0; } }
+@keyframes drawer-peek { from { transform: translateY(70%); } }
+@keyframes phone-ring { 0%, 100% { transform: none; } 12%, 36%, 60%, 84% { transform: translateY(-7px) rotate(-3deg); } 24%, 48%, 72% { transform: translateY(-7px) rotate(3deg); } }
+@keyframes phone-ring-again { 0%, 100% { transform: none; } 12%, 36%, 60%, 84% { transform: translateY(-7px) rotate(-3deg); } 24%, 48%, 72% { transform: translateY(-7px) rotate(3deg); } }
+@keyframes letter-rise { from { transform: translateY(104px); } }
+@keyframes bubble-pop { from { transform: scale(0); } }
+@keyframes bubble-pop-again { from { transform: scale(.7); } }
 @keyframes herb-settle { 0% { transform: rotate(5deg); } 18% { transform: rotate(-4deg); } 38% { transform: rotate(2.8deg); } 58% { transform: rotate(-1.6deg); } 78% { transform: rotate(.7deg); } 100% { transform: none; } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes fill { from { transform: scaleX(0); } }

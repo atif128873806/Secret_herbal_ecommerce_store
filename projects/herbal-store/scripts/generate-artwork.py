@@ -756,6 +756,64 @@ def make_story():
         write(ROOT / f'story/{name}.svg', svg_open(420, 540) + ingredient_scene(tone, draw, ledge) + '</svg>')
 
 
+# --- help pages -----------------------------------------------------------
+
+def bundle_of_notes():
+    note = lambda x, y, r, c: (f'<g transform="translate({x} {y}) rotate({r})"><rect x="-62" y="-34" width="124" height="68" rx="5" fill="{c}"/>'
+                               f'<rect x="-54" y="-26" width="108" height="52" rx="3" fill="none" stroke="{SURFACE}" stroke-width="2" opacity=".7"/><circle r="15" fill="{SURFACE}" opacity=".8"/>'
+                               f'<path d="M0 9C-9 3 -9 -5 0 -11C9 -5 9 3 0 9Z" fill="{c}"/></g>')
+    coin = lambda x, y: f'<ellipse cx="{x}" cy="{y + 5}" rx="23" ry="9" fill="#b07a34"/><ellipse cx="{x}" cy="{y}" rx="23" ry="9" fill="#e3ab4f"/><ellipse cx="{x}" cy="{y}" rx="15" ry="5.4" fill="none" stroke="#b07a34" stroke-width="1.6"/>'
+    return (note(82, 78, -16, '#93a87f') + note(112, 84, 7, '#7d946b')
+            + ''.join(coin(172, y) for y in (140, 129, 118, 107)) + ''.join(coin(42, y) for y in (142, 131)))
+
+
+def opened_box():
+    """A parcel opened again, with an arrow that turns back."""
+    return (shaded('<path d="M52 70H168V168H52Z" fill="{fill}"/>', WOOD) + '<path d="M52 70H168L156 88H64Z" fill="#7a5238"/>'
+            '<path d="M52 70L22 44L64 34L84 62Z" fill="#d3a97b"/><path d="M168 70L198 44L156 34L136 62Z" fill="#dcb68c"/>'
+            + plant(110, 84, -10, .46, '#7f9a6b', 1, 'leaf') + plant(116, 84, 14, .4, SAGE, 1, 'eucalyptus')
+            + f'<path d="M92 126A20 20 0 1 0 104 104" fill="none" stroke="{SURFACE}" stroke-width="6" stroke-linecap="round"/><path d="M110 92L94 105L112 116Z" fill="{SURFACE}"/>')
+
+
+def telephone():
+    """A desk telephone around x=0 standing on y=0. The handset is its own group so it can ring."""
+    holes = ''.join(f'<circle cx="0" cy="-27" r="6" fill="{FOREST}" transform="rotate({a})"/>' for a in range(-150, 151, 30))
+    handset = ('<path d="M-112 -146C-112 -188 -60 -196 0 -196S112 -188 112 -146C112 -132 104 -128 92 -128H74C62 -128 58 -136 58 -148C58 -160 40 -162 0 -162S-58 -160 -58 -148C-58 -136 -62 -128 -74 -128H-92C-104 -128 -112 -132 -112 -146Z" fill="{fill}"/>')
+    return (ground_shadow(0, 0, 122)
+            + shaded(rect(-46, -150, 18, 30, 5), DEEP) + shaded(rect(28, -150, 18, 30, 5), DEEP)
+            + shaded('<path d="M-52 -128H52C74 -128 80 -104 88 -70L104 -16C106 -6 100 0 90 0H-90C-100 0 -106 -6 -104 -16L-88 -70C-80 -104 -74 -128 -52 -128Z" fill="{fill}"/>', FOREST)
+            + f'<g transform="translate(0 -62)"><circle r="45" fill="{DEEP}"/><circle r="41" fill="{CREAM}"/>{holes}<circle r="14" fill="{GOLD}"/><circle r="14" fill="none" stroke="#b07a34" stroke-width="1.6"/></g>'
+            + f'<g class="desk-handset">{shaded(handset, FOREST)}</g>')
+
+
+def desk_scene():
+    """A writing desk: telephone, a letter in its envelope, a potted plant."""
+    letter = (f'<g class="desk-letter"><rect x="-72" y="-168" width="144" height="150" rx="4" fill="{SURFACE}"/>'
+              + ''.join(f'<rect x="-52" y="{y}" width="{w}" height="7" rx="3.5" fill="{FOREST}" opacity=".24"/>' for y, w in ((-146, 60), (-126, 104), (-110, 92), (-94, 100))) + '</g>')
+    envelope = (ground_shadow(0, 0, 104) + '<path d="M-94 -112L0 -176L94 -112V0H-94Z" fill="#c99b6b"/>' + letter
+                + '<path d="M-94 -112L0 -44L94 -112V-6Q94 0 88 0H-88Q-94 0 -94 -6Z" fill="#e6c49a"/><path d="M-92 -3L-14 -56M92 -3L14 -56" stroke="#c99b6b" stroke-width="2.4"/>'
+                + f'<circle cy="-44" r="17" fill="{ACCENT}"/><path d="M0 -33C-9 -39 -9 -49 0 -56C9 -49 9 -39 0 -33Z" fill="{ACCENT_SOFT}"/>')
+    pot = shaded('<path d="M-46 -78H46L34 0H-34Z" fill="{fill}"/>', ACCENT) + shaded(rect(-52, -92, 104, 20, 6), '#c67f54')
+    bubble = (f'<g transform="translate(214 318)"><g class="desk-bubble"><path d="M-62 -84H62Q86 -84 86 -60V-34Q86 -10 62 -10H-20L-46 16V-10H-62Q-86 -10 -86 -34V-60Q-86 -84 -62 -84Z" fill="{SURFACE}"/>'
+              + ''.join(f'<circle cx="{x}" cy="-47" r="8" fill="{ACCENT}"/>' for x in (-28, 0, 28)) + '</g></g>')
+    window = f'<path d="{arch_path(420, 470, 118, 96)}" fill="#f3e6cf"/><circle cx="452" cy="230" r="50" fill="#f2c28c" opacity=".8"/><path d="M420 96V470M302 300H538" stroke="{SURFACE}" stroke-width="9"/><path d="{arch_path(420, 470, 118, 96)}" fill="none" stroke="{SURFACE}" stroke-width="13"/>'
+    return ('<rect width="600" height="680" fill="#d5b894"/><rect width="600" height="680" fill="url(#sh-niche)" opacity=".5"/>' + window
+            + plant(526, 474, 6, 1.75, '#5f7351', 1, 'leaf') + plant(512, 474, -16, 1.35, SAGE, 1, 'eucalyptus') + moved(520, 552, 1, pot)
+            + '<rect y="548" width="600" height="26" fill="#a9744c"/><rect y="548" width="600" height="5" fill="#fff" opacity=".3"/><rect y="574" width="600" height="106" fill="#8a5b36"/>'
+            + f'<rect x="196" y="600" width="208" height="54" rx="5" fill="#a9744c"/><rect x="196" y="600" width="208" height="54" rx="5" fill="none" stroke="{SHADE}" stroke-width="2" opacity=".25"/><circle cx="300" cy="627" r="8" fill="{GOLD}"/>'
+            + f'<g transform="translate(182 562) scale(1.08)">{telephone()}</g>' + moved(398, 566, .82, envelope) + bubble)
+
+
+def make_help():
+    """Small things that stand in the FAQ drawers, and the contact desk (inline so the phone can ring)."""
+    items = {'ordering': bundle_of_notes(), 'delivery': parcel(110, 170, 128, 104), 'returns': opened_box(),
+             'choosing': plant(64, 176, -9, .9, '#7f9a6b', 1, 'leaf') + plant(164, 176, 9, .82, SAGE, 1, 'eucalyptus') + stand('dropper', 112, 204, .74, body=AMBER, lines=('Radiance', 'Serum'))}
+    for name, art in items.items():
+        write(ROOT / f'help/{name}.svg', svg_open(220, 170) + art + '</svg>')
+    note = '{{-- Generated by scripts/generate-artwork.py. Edit the generator, not this file. --}}\n'
+    write(VIEWS / 'contact-desk.blade.php', note + '<svg class="contact-desk" viewBox="0 0 600 680" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' + defs() + desk_scene() + '</svg>')
+
+
 def make_catalog():
     bg, inner, ledge, green = TONES['deep']
     out = [svg_open(1340, 420), f'<rect width="1340" height="420" fill="{bg}"/>', niche(1010, 356, 150, 52, inner),
@@ -863,6 +921,7 @@ if __name__ == '__main__':
     make_ingredients()
     make_cart()
     make_story()
+    make_help()
     make_catalog()
     make_backgrounds()
     make_trust_icons()

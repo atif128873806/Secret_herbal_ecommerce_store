@@ -8,4 +8,5 @@ import './storefront/checkout';
 import './storefront/quiz';
 import './storefront/ingredients';
 import './storefront/story';
+import './storefront/faq';
 import './storefront/motion';

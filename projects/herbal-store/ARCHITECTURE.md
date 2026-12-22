@@ -81,6 +81,9 @@
 - Our story: `PageController::story`, `pages/story.blade.php`, `css/storefront/story.css`,
   `js/storefront/story.js` (sets `--grown` on scroll). The letter is the `story_note` setting; no
   migration is needed. Drawings come from `make_story()` in `scripts/generate-artwork.py`.
+- FAQ and contact: `pages/faq.blade.php` holds the questions (`data-also` adds unseen search words;
+  each `id` is a link that opens the question), `js/storefront/faq.js`, `css/storefront/help.css`.
+  Keep answers in step with the shipping and returns pages. Drawings come from `make_help()`.
 - Pictures: the preview server lets browsers keep images for 30 days, so link shipped pictures
   with `PublicImage::url()` (adds a version from the file's content), never `asset()`. Pictures
   named in CSS carry a manual `?v=`; raise it when the file changes.

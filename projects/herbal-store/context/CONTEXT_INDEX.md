@@ -42,3 +42,5 @@
 - `SRC-USER-017`: user asked to start on the ingredients section
 - `SRC-USER-018`: user approved deploying the ingredients section and asked to start on the story page
   (2026-12-22); implemented as HERB-022/HERB-DEC-021.
+- `SRC-USER-019`: user approved deploying the story page and asked to start on the FAQ and contact
+  pages (2026-12-22); implemented as HERB-023/HERB-DEC-022.
