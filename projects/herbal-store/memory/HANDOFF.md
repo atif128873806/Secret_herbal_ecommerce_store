@@ -18,13 +18,14 @@ workspace/MEMORY_MODEL.md).
 - Admin settings: delivery fee, free-delivery threshold (`0` disables), order-alert email
   (fallback `mail.admin_address` then `mail.from.address`), contact email/phone/WhatsApp/
   hours/address/delivery areas.
-- Backend hardening (`HERB-015`, `HERB-DEC-014`, `SRC-USER-012`) is committed and
-  merged into local `main` (not pushed, not deployed). Details: ARCHITECTURE.md.
+- Backend hardening (`HERB-015`, `HERB-DEC-014`, `SRC-USER-012`) is on `main`
+  (`0bb3c83`), pushed to GitHub and deployed to the preview 2026-12-22. Details: ARCHITECTURE.md.
 - Local state: DB migrated 2026-12-22 (6 orders, 18 products intact); pre-change copy at
   `storage/backups/pre-hardening-20261222.sqlite`; no order-alert email set; `MAIL_MAILER=log`;
   timezone `Asia/Karachi`; server at `http://localhost:8000`.
 - Last verified 2026-12-22: 107 tests pass; `npm run build` passes; `composer audit` clean;
-  headless Chromium flows at 1440/390 clean. Not tested: MySQL, live SMTP, VPS preview.
+  headless Chromium flows at 1440/390 clean. Preview pages, cart, and checkout form
+  checked live; preview admin sign-in, MySQL, and live SMTP not tested.
 - Toolchain: PHP 8.5.8, Composer 2.11.4, Node 26.15.0; Laravel 13.48.0;
   `PATH=$HOME/.local/bin:$PATH`; validator `/tmp/opencode/venv/bin/python
   tools/workspace.py validate` from workspace root.
@@ -34,13 +35,13 @@ workspace/MEMORY_MODEL.md).
   `secretherbal.vowlyn.com`, PHP 8.4-FPM `php8.4-fpm.sock`, SQLite + seeded demo catalog,
   `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`, `MAIL_MAILER=log`,
   `X-Robots-Tag: noindex, nofollow`; preview admin credentials shared only in chat.
-  Deployed from local tree via rsync (not pushed).
-- Preview deploy of HERB-015 needs: `composer install`, `npm run build`, DB backup,
-  `php artisan migrate --force`, `schedule:run` cron, zip extension, upload limits of 5 MB+.
+  Daily `store:backup` runs from `/etc/cron.d/secret-herbals`; pre-deploy copy and deploy
+  script with rollback in `/root/secret-herbals-backups/`.
+- Upload limits: `public/.user.ini` sets 5 MB per image and 15 MB per upload for this site only
+  (PHP-FPM; `artisan serve` ignores it).
 - Launch blockers: approved Herbal catalog data/photos (`HERB-TASK-004`); owner-confirmed
   contact/delivery areas and legal/policy terms (pages are COD-aligned drafts); live SMTP/
   provider credentials (`MAIL_MAILER=log` locally); production env/hosting and public
   `APP_URL`. No live payment gateway, courier/SMS/WhatsApp automation, newsletter/social,
   public tracking, or analytics.
-- Next action: deploy HERB-015 to the preview when the user approves; collect the launch
-  inputs above.
+- Next action: user reviews the preview; collect the launch inputs above.
