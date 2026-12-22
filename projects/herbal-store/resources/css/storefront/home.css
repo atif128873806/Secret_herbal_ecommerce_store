@@ -43,6 +43,37 @@
 .quiz-starter a:hover .icon { transform: translateX(4px); }
 .quiz-banner .button:focus-visible { outline-color: #fff; }
 
+/* Ingredients: every open item places its own drawing in the arch on the left */
+.ingredients-section { overflow: hidden; background: var(--sage-tint); }
+.ingredients-inner { --art: clamp(300px, 36vw, 500px); position: relative; min-height: calc(var(--art) * 540 / 420 + var(--section) * 2); padding-block: var(--section); padding-left: calc(var(--art) + clamp(32px, 6vw, 96px)); }
+.ingredient-art { position: absolute; top: var(--section); left: 0; overflow: hidden; width: var(--art); border-radius: 50% 50% var(--radius-l) var(--radius-l) / 38.9% 38.9% var(--radius-l) var(--radius-l); aspect-ratio: 420 / 540; }
+.ingredient-art svg { width: 100%; height: 100%; }
+.art-defs { position: absolute; }
+.ingredients-copy h2 { max-width: 15ch; margin: 0; font-size: clamp(1.9rem, 3.6vw, 3rem); }
+.ingredients-lead { max-width: 50ch; margin: 16px 0 26px; }
+.ingredient { border-top: 1px solid rgb(45 68 45 / 22%); }
+.ingredient:last-child { border-bottom: 1px solid rgb(45 68 45 / 22%); }
+.ingredient summary { position: relative; display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 16px; padding: 15px 44px 15px 0; list-style: none; }
+.ingredient summary::-webkit-details-marker { display: none; }
+.ingredient summary::before, .ingredient summary::after { position: absolute; top: 50%; right: 8px; width: 18px; height: 2px; border-radius: 2px; background: var(--accent-deep); content: ''; transition: transform var(--medium) var(--ease); }
+.ingredient summary::after { transform: rotate(90deg); }
+.ingredient[open] summary::after { transform: none; }
+.ingredient-name { color: var(--forest); font-size: clamp(1.35rem, 2.1vw, 1.75rem); font-weight: 600; line-height: 1.25; letter-spacing: -.02em; transition: color var(--fast) ease; }
+.ingredient summary:hover .ingredient-name { color: var(--accent-deep); }
+.ingredient[open] .ingredient-name { font-weight: 700; }
+.ingredient-origin { color: #565c49; font-size: 15px; }
+.ingredient-text { padding: 2px 0 24px; }
+.ingredient-text p { max-width: 58ch; margin: 0; }
+.ingredient-text .ingredient-tip, .product-ingredient .ingredient-tip { margin-top: 10px; font-size: 15px; }
+.ingredient-tip strong { color: var(--forest-deep); }
+.ingredient-products { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 0; padding: 0; list-style: none; }
+.ingredient-products a { display: flex; align-items: center; gap: 12px; padding: 7px 18px 7px 7px; border-radius: 16px; background: var(--surface); line-height: 1.35; transition: box-shadow var(--medium) var(--ease); }
+.ingredient-products a:hover { box-shadow: var(--shadow-l); }
+.ingredient-products img { width: 48px; height: 54px; border-radius: 24px 24px 9px 9px; object-fit: cover; }
+.ingredient-products b { display: block; color: var(--forest-deep); font-size: 15px; font-weight: 600; }
+.ingredient-products small { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.ingredient-note { margin: 18px 0 0; color: #565c49; font-size: 13.5px; }
+
 .deals-section { padding-block: var(--section); }
 .deal-grid { display: grid; grid-template-columns: 1.15fr 1fr; grid-template-rows: repeat(2, minmax(260px, 1fr)); gap: 20px; }
 .deal-card { position: relative; overflow: hidden; border-radius: var(--radius-l); color: var(--forest-deep); }
@@ -127,6 +158,11 @@
     .deal-card-tall { min-height: 440px; }
     .ritual-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 14px; }
     .ritual-vine { display: none; }
+}
+@media (max-width: 800px) {
+    .ingredients-inner { min-height: 0; padding-left: 0; }
+    .ingredient-art { position: static; width: min(100%, 310px); margin: 4px auto 22px; }
+    .ingredient-art-resting { display: none; }
 }
 @media (max-width: 640px) {
     .results-grid { grid-template-columns: 1fr; gap: 28px; }

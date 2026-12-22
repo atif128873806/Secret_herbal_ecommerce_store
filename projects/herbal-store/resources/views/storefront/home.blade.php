@@ -36,6 +36,7 @@
         'filters' => ['Best Sellers', 'Anti Acne', 'Skin Brightening', 'Hair Fall', 'Dry Skin'],
     ])
     @include('partials.home.quiz')
+    @includeWhen($ingredients->isNotEmpty(), 'partials.home.ingredients')
     @include('partials.home.deals')
     @includeWhen($newArrivals->isNotEmpty(), 'partials.home.new-arrivals')
     @include('partials.home.results')

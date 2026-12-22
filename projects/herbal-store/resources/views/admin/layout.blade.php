@@ -52,6 +52,10 @@
                     <span class="admin-nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 3h8l10 10-8 8L3 11V3Z"/><circle cx="8" cy="8" r="1.4"/></svg></span>
                     <span class="admin-nav-text">Categories</span>
                 </a>
+                <a href="{{ route('admin.ingredients.index') }}" title="Ingredients" @if (request()->routeIs('admin.ingredients.*')) aria-current="page" @endif>
+                    <span class="admin-nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M5 19C4 10 9 4 20 4c0 11-6 16-15 15Z"/><path d="M4 21c2-5 5-8 10-11"/></svg></span>
+                    <span class="admin-nav-text">Ingredients</span>
+                </a>
 
                 <p class="admin-nav-label">Customers</p>
                 <a href="{{ route('admin.customers.index') }}" title="Customers" @if (request()->routeIs('admin.customers.*')) aria-current="page" @endif>

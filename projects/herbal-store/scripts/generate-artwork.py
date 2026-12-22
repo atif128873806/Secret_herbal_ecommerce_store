@@ -6,6 +6,7 @@ ceramic packaging that stands on that ledge, and plants whose leaves follow the 
 Run from anywhere: `python3 scripts/generate-artwork.py`.
 """
 from html import escape
+from math import atan2, degrees
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parent.parent
@@ -457,6 +458,174 @@ def make_quiz():
         write(ROOT / f'quiz/{name}.svg', content)
 
 
+# --- ingredients ----------------------------------------------------------
+
+def curve_at(pts, t):
+    """Point and direction (degrees) on a cubic curve."""
+    x, y = bezier(t, pts)
+    x2, y2 = bezier(min(1, t + .01), pts)
+    x1, y1 = bezier(max(0, t - .01), pts)
+    return x, y, degrees(atan2(y2 - y1, x2 - x1))
+
+
+def stem(pts, color, width=4):
+    (x0, y0), (x1, y1), (x2, y2), (x3, y3) = pts
+    return (f'<path d="M{x0} {y0}C{x1} {y1} {x2} {y2} {x3} {y3}" fill="none" stroke="{color}" stroke-width="{width}" '
+            f'stroke-linecap="round" pathLength="1"{anim("art-stem")}/>')
+
+
+def grown(x, y, rot, scale, shape, index):
+    """A leaf, flower or fruit that opens from the point where it is attached."""
+    return f'<g transform="translate({x:.0f} {y:.0f}) rotate({rot:.0f}) scale({scale:.2f})"><g{anim("art-leaf", index)}>{shape}</g></g>'
+
+
+def blade(length, width, color, vein=SURFACE):
+    w = width / 2
+    return (f'<path d="M0 0C{length * .25:.0f} {-w * 1.3:.0f} {length * .7:.0f} {-w * 1.1:.0f} {length} 0C{length * .7:.0f} {w * 1.1:.0f} {length * .25:.0f} {w * 1.3:.0f} 0 0Z" fill="{color}"/>'
+            f'<path d="M{length * .06:.0f} 0H{length * .86:.0f}" stroke="{vein}" stroke-width="1.4" stroke-linecap="round" opacity=".4"/>')
+
+
+def rosemary():
+    needle = {c: f'<path d="M0 0C10 -5 34 -6 46 -1C34 4 10 4 0 0Z" fill="{c}"/>' for c in ('#4d6a49', '#5f7d57', '#35523a')}
+    flower = '<g fill="#cfc6dc"><ellipse cx="9" cy="-5" rx="8" ry="4.6" transform="rotate(-28)"/><ellipse cx="9" cy="5" rx="8" ry="4.6" transform="rotate(28)"/></g><circle cx="5" r="2.6" fill="#8d7fa6"/>'
+    out = []
+    for pts, color, size, start in ((((120, 470), (96, 380), (92, 290), (128, 196)), '#35523a', .86, 4),
+                                    (((302, 470), (330, 390), (326, 300), (286, 214)), '#4d6a49', .9, 3),
+                                    (((210, 474), (190, 350), (232, 230), (208, 96)), '#5f7d57', 1.12, 0)):
+        out.append(stem(pts, '#6b5a43', 5 * size))
+        for i in range(17):
+            t = .14 + .86 * i / 16
+            x, y, along = curve_at(pts, t)
+            for side in (-1, 1):
+                out.append(grown(x, y, along + side * (52 - 26 * t), size * (1.12 - .5 * t), needle[color], start + i // 2))
+            if i in (8, 10, 13):
+                out.append(grown(x, y, along + (70 if i % 2 else -70), size * 1.15, flower, start + 9))
+    return ''.join(out)
+
+
+def coffee():
+    cherry = shaded('<circle cx="17" cy="0" r="16" fill="{fill}"/>', '#a8432a') + '<circle cx="31" cy="0" r="3" fill="#6d2616"/><circle cx="11" cy="-6" r="3.4" fill="#fff" opacity=".45"/>'
+    unripe = shaded('<circle cx="15" cy="0" r="14" fill="{fill}"/>', '#c98a3c') + '<circle cx="27" cy="0" r="2.6" fill="#7a4d1c"/>'
+    pts = ((96, 470), (112, 330), (176, 196), (330, 118))
+    out = [stem(pts, '#6b4a30', 7)]
+    for i, t in enumerate((.2, .4, .6, .8)):
+        x, y, along = curve_at(pts, t)
+        out += [grown(x, y, along - 62, 1.1 - t * .25, blade(132, 56, '#3d5f3c'), i * 2), grown(x, y, along + 58, 1.1 - t * .25, blade(132, 56, '#527550'), i * 2 + 1)]
+    x, y, along = curve_at(pts, 1)
+    out.append(grown(x, y, along, .8, blade(116, 48, '#527550'), 8))
+    for i, t in enumerate((.4, .6, .8)):
+        x, y, _ = curve_at(pts, t)
+        out += [grown(x, y, a, .95, cherry if a != 150 else unripe, 7 + i) for a in (150, 20, 62, 106)]
+    bean = shaded('<ellipse rx="25" ry="17" fill="{fill}"/>', '#7b4a2b') + '<path d="M-22 3C-10 -9 8 10 22 -3" fill="none" stroke="#3c2110" stroke-width="3" stroke-linecap="round"/>'
+    for i, (x, y, rot) in enumerate(((206, 484, -12), (262, 494, 16), (318, 482, -28), (238, 460, 24), (290, 463, -6))):
+        out.append(f'<ellipse cx="{x + 3}" cy="{y + 14}" rx="27" ry="6" fill="url(#sh-drop)"/>' + grown(x, y, rot, 1, bean, 10 + i))
+    return ''.join(out)
+
+
+def willow():
+    out = []
+    catkin = ''.join(f'<ellipse cx="{8 + i * 6}" cy="{(-1) ** i * 3}" rx="6.4" ry="{7.4 - abs(i - 3) * .8:.1f}" fill="{"#e9cf8f" if i % 2 else "#d9b765"}"/>' for i in range(8))
+    bough = ((440, 66), (330, 30), (170, 34), (54, 104))
+    out.append(stem(bough, '#7a5b3d', 9))
+    for n, (t, drop, sway) in enumerate(((.16, 330, 14), (.36, 400, -16), (.56, 352, 12), (.76, 384, -12), (.97, 270, 8))):
+        x, y, _ = curve_at(bough, t)
+        pts = ((round(x), round(y)), (round(x - sway), round(y + drop * .34)), (round(x + sway), round(y + drop * .68)), (round(x - sway * .6), round(y + drop)))
+        out.append(stem(pts, '#8a9a5b', 3))
+        steps = round(drop / 34)
+        for i in range(steps):
+            px, py, along = curve_at(pts, .1 + .9 * i / (steps - 1))
+            side = -1 if (i + n) % 2 else 1
+            shape = catkin if i % 5 == 2 else blade(78, 15, ('#6f8a55', '#8aa06a', '#587548')[(i + n) % 3])
+            out.append(grown(px, py, along + side * 32, 1 - .2 * i / steps, shape, i + n))
+    return ''.join(out)
+
+
+def almond():
+    petal = '<path d="M0 0C-17 -12 -17 -33 -5 -36C-2 -33 2 -33 5 -36C17 -33 17 -12 0 0Z" fill="#fbeae0" stroke="#e8bfa9" stroke-width="1"/>'
+    blossom = ''.join(f'<g transform="rotate({a})">{petal}</g>' for a in range(0, 360, 72)) + '<circle r="7" fill="#b9565a"/>' + ''.join(
+        f'<path d="M0 0V-15" stroke="#b9565a" stroke-width="1.3" transform="rotate({a})"/><circle cy="-16" r="2.2" fill="#dfa03c" transform="rotate({a})"/>' for a in range(18, 378, 45))
+    bough = ((40, 452), (130, 390), (150, 220), (316, 92))
+    twig = ((144, 300), (210, 290), (270, 262), (346, 262))
+    out = [stem(bough, '#5b4232', 9), stem(twig, '#5b4232', 6)]
+    for i, t in enumerate((.3, .5, .68, .84, 1)):
+        x, y, along = curve_at(bough, t)
+        out += [grown(x, y, along + s, .8, blade(98, 27, c), i + 2) for s, c in (((-48, '#6f8a55'), (44, '#587548')) if i % 2 else ((-38, '#587548'),))]
+    x, y, along = curve_at(twig, .92)
+    out += [grown(x, y, along + s, .8, blade(98, 27, '#6f8a55'), 7) for s in (-34, 30)]
+    for i, (x, y, size) in enumerate(((92, 384, .92), (150, 296, 1.12), (196, 200, 1), (262, 134, 1.16), (326, 92, .84), (238, 280, .9), (330, 262, 1.1))):
+        out.append(grown(x, y, i * 26, size, blossom, 4 + i))
+    nut = (shaded('<path d="M-38 0C-34 -20 6 -28 42 0C6 28 -34 20 -38 0Z" fill="{fill}"/>', '#b87a45')
+           + '<g fill="none" stroke="#7c4a22" stroke-width="1.5" stroke-linecap="round" opacity=".6"><path d="M-26 -6C-8 -14 12 -12 28 -3"/><path d="M-30 1C-8 -2 12 -1 32 1"/><path d="M-24 8C-8 13 10 12 26 5"/></g>')
+    for i, (x, y, rot) in enumerate(((206, 486, -10), (296, 490, 12), (252, 462, -24))):
+        out.append(f'<ellipse cx="{x + 2}" cy="{y + 19}" rx="42" ry="7" fill="url(#sh-drop)"/>' + grown(x, y, rot, 1, nut, 10 + i))
+    return ''.join(out)
+
+
+def carrot():
+    """Roots below the soil line at y=300, leaves above it."""
+    out = ['<path d="M0 300C90 286 160 308 240 298S370 292 420 302V540H0Z" fill="#7a5238"/><path d="M0 300C90 286 160 308 240 298S370 292 420 302" fill="none" stroke="#5e3d28" stroke-width="7"/>',
+           ''.join(f'<ellipse cx="{x}" cy="{y}" rx="{r}" ry="{r * .7:.0f}" fill="{c}"/>' for x, y, r, c in (
+               (40, 372, 9, '#96694a'), (148, 420, 6, '#96694a'), (72, 478, 12, '#684530'), (276, 456, 8, '#96694a'), (384, 398, 11, '#684530'), (340, 500, 7, '#96694a'), (150, 516, 9, '#684530'), (20, 440, 5, '#96694a')))]
+    for n, (x, top, size, lean) in enumerate(((106, 304, .8, -5), (322, 302, .86, 6), (212, 298, 1.12, 0))):
+        for k, (bend, rise) in enumerate(((-74, 170), (66, 186), (-6, 226))):
+            pts = ((x, top), (x + bend * .1, round(top - rise * size * .4)), (x + bend * .5, round(top - rise * size * .72)), (round(x + bend * size), round(top - rise * size)))
+            out.append(stem(pts, '#6f8a55', 3.6 * size))
+            for i in range(9):
+                t = .3 + .7 * i / 8
+                px, py, along = curve_at(pts, t)
+                ribs = ''.join(f'M{17 + j * 7} {11 - j * 2}L{8 + j * 7} 0L{17 + j * 7} {j * 2 - 11}' for j in range(4))
+                frond = f'<path d="M0 0H36{ribs}" fill="none" stroke="{("#587548", "#6f8a55", "#486440")[(i + k) % 3]}" stroke-width="3.8" stroke-linecap="round"/>'
+                for s in ((-1, 1) if i < 8 else (0,)):
+                    out.append(grown(px, py, along + s * 46, size * (1.05 - .45 * t), frond, i + n))
+        root = shaded('<path d="M-36 6C-34 -12 34 -12 36 6C38 60 14 128 2 186C0 192 -3 192 -4 186C-14 128 -38 60 -36 6Z" fill="{fill}"/>', '#dc7f35')
+        rings = '<g fill="none" stroke="#a9551c" stroke-width="2.4" stroke-linecap="round" opacity=".65"><path d="M-33 34Q-22 39 -12 37"/><path d="M31 52Q20 58 8 55"/><path d="M-25 78Q-14 83 -6 81"/><path d="M19 98Q11 103 3 101"/><path d="M-13 124Q-6 128 0 126"/></g>'
+        out.append(grown(x, top, lean, size, root + rings, n * 2))
+    return ''.join(out)
+
+
+def mortar():
+    bowl = shaded('<path d="M92 318H328C326 398 290 442 252 454L262 486H158L168 454C130 442 94 398 92 318Z" fill="{fill}"/>', '#d9cbb3')
+    return (ground_shadow(210, 490, 104)
+            + '<g transform="translate(236 330) rotate(28)">' + shaded('<path d="M-13 -210C-15 -226 15 -226 13 -210L20 20H-20Z" fill="{fill}"/>', WOOD) + '</g>'
+            + plant(150, 336, -24, 1.1, '#5f7351', 1, 'leaf') + plant(190, 336, -4, .95, SAGE, 1, 'eucalyptus')
+            + bowl + '<ellipse cx="210" cy="318" rx="118" ry="19" fill="#c5b498"/><ellipse cx="210" cy="321" rx="102" ry="13" fill="#5f7351"/>'
+            + '<path d="M92 318A118 19 0 0 0 328 318" fill="none" stroke="#efe5d3" stroke-width="7"/>')
+
+
+# File name => tone, drawing, stands on a ledge. Names match Ingredient::ILLUSTRATIONS.
+INGREDIENTS = {
+    'rosemary': ('cream', rosemary, True),
+    'coffee': ('clay', coffee, True),
+    'willow': ('forest', willow, False),
+    'almond': ('sage', almond, True),
+    'carrot': ('cream', carrot, False),
+    'mortar': ('sage', mortar, True),
+}
+
+
+def ingredient_scene(tone, draw, ledge_on):
+    bg, _, ledge, _ = TONES[tone]
+    if tone == 'cream':
+        bg, ledge = '#eadfcb', '#d9c8ab'
+    if tone == 'sage':  # the section behind is sage too
+        bg, ledge = '#c4cdb2', '#b1bc9c'
+    floor = f'<rect y="454" width="420" height="86" fill="{ledge}"/><path d="M0 454H420" stroke="#fff" stroke-width="1.6" opacity=".35"/>' if ledge_on else ''
+    return f'<rect width="420" height="540" fill="{bg}"/><rect width="420" height="540" fill="url(#sh-niche)" opacity=".6"/>{floor}{draw()}'
+
+
+def make_ingredients():
+    """A picture file for each ingredient, and an inline copy whose plants can grow."""
+    global ANIMATED
+    note = '{{-- Generated by scripts/generate-artwork.py. Edit the generator, not this file. --}}\n'
+    write(VIEWS / 'defs.blade.php', note + f'<svg class="art-defs" width="0" height="0" aria-hidden="true">{defs()}</svg>')
+    for name, (tone, draw, ledge) in INGREDIENTS.items():
+        write(ROOT / f'ingredients/{name}.svg', svg_open(420, 540) + ingredient_scene(tone, draw, ledge) + '</svg>')
+        ANIMATED = True
+        write(VIEWS / f'ingredients/{name}.blade.php',
+              note + f'<svg viewBox="0 0 420 540" aria-hidden="true">{ingredient_scene(tone, draw, ledge)}</svg>')
+        ANIMATED = False
+
+
 # --- cart and checkout ----------------------------------------------------
 
 def basket(cx, base, half, height):
@@ -603,6 +772,7 @@ if __name__ == '__main__':
     make_reviews()
     make_video_posters()
     make_quiz()
+    make_ingredients()
     make_cart()
     make_catalog()
     make_backgrounds()

@@ -6,4 +6,5 @@ import './storefront/product';
 import './storefront/cart-page';
 import './storefront/checkout';
 import './storefront/quiz';
+import './storefront/ingredients';
 import './storefront/motion';

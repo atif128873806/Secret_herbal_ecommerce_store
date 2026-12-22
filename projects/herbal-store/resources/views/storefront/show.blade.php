@@ -114,6 +114,29 @@
         </div>
     @endif
 
+    @if ($product->ingredients->isNotEmpty())
+        <section class="product-ingredients page-shell" aria-labelledby="product-ingredients-heading">
+            <h2 id="product-ingredients-heading">{{ $product->ingredients->count() === 1 ? 'About '.Str::lcfirst($product->ingredients->first()->name) : 'What is inside' }}</h2>
+            @foreach ($product->ingredients as $ingredient)
+                <div class="product-ingredient" data-reveal>
+                    <img src="{{ $ingredient->illustrationUrl() }}" alt="" width="420" height="540" loading="lazy">
+                    <div>
+                        @if ($product->ingredients->count() > 1)
+                            <h3>{{ $ingredient->name }}</h3>
+                        @endif
+                        <p>{{ $ingredient->description }}</p>
+                        @if ($ingredient->tip)
+                            <p class="ingredient-tip"><strong>Good to know.</strong> {{ $ingredient->tip }}</p>
+                        @endif
+                    </div>
+                </div>
+            @endforeach
+            @if ($product->is_demo)
+                <p class="ingredient-note">Demo preview: taken from the sample product name. This is not the full ingredient list.</p>
+            @endif
+        </section>
+    @endif
+
     @if ($relatedProducts->isNotEmpty())
         <section class="related-section page-shell" aria-labelledby="related-heading">
             <header class="split-heading" data-reveal><h2 id="related-heading">More from the collection</h2><a class="text-link" href="{{ route('products.index') }}">View all products</a></header>

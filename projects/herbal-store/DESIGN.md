@@ -59,7 +59,7 @@ art, stories); headings are plain sentences without small labels above them.
 
 Homepage order: hero (inline animated still life + demo notice), four-step ritual linking to
 categories, best-seller carousel with concern filters, quiz banner showing the first real quiz
-question, sample bundles, new arrivals (never repeats best sellers), sample customer stories,
+question, ingredient cabinet, sample bundles, new arrivals (never repeats best sellers), sample customer stories,
 sample reviews, brand quote, sample press marquee, trust strip, footer. The catalog has a
 collection banner, category pills, a filter/search/sort toolbar and promo cards inside the
 grid. Product detail has gallery thumbnails, a quantity stepper, delivery facts from store
@@ -70,6 +70,11 @@ keyboard never does. The result is a morning panel and an evening panel of real 
 then a checklist that adds the routine to the cart. Its wording orders product types by
 common use and never promises results. Sample stories and reviews stay labeled as samples. The old video section
 was removed because no videos exist; its poster files are still generated but not displayed.
+
+The ingredient cabinet (HERB-DEC-020) is a list where one item is open at a time and its plant
+grows in the arch beside it; with everything closed the arch shows a mortar and pestle. On phones
+the drawing sits inside the open item. Ingredient text says what something is, where the name
+comes from, and how to use it carefully. It never promises a result.
 
 Cart, checkout and confirmation share a three-step header. The cart changes in place, with Undo
 after a removal; the free-delivery vine flowers when the order qualifies and appears only when a

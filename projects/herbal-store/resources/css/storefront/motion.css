@@ -41,6 +41,13 @@
     .quote-vine g path { transform-origin: 50% 66%; transition: transform var(--slow) var(--ease) 700ms; }
     .is-waiting .quote-vine g path { transform: scale(0); }
 
+    /* Ingredients: opening one makes its plant grow; the previous picture fades out behind it */
+    .ingredient[open] .art-stem { stroke-dasharray: 1; animation: art-draw 1.1s var(--ease) both; }
+    .ingredient[open] .art-leaf { animation: art-unfurl 620ms var(--ease) calc(180ms + var(--i) * 60ms) both; }
+    .ingredient-panel > .ingredient-art { transition: opacity 260ms ease; }
+    .ingredient:not([open]) .ingredient-art { opacity: 0; }
+    .ingredients-section.is-waiting .art-stem, .ingredients-section.is-waiting .art-leaf { animation-play-state: paused; }
+
     /* Feedback */
     .cart-count.is-bumped { animation: bump 460ms var(--ease); }
     .toast { animation: rise 380ms var(--ease) both; }
@@ -91,9 +98,9 @@
     .press-marquee:hover, .press-marquee.is-paused { animation-play-state: paused; }
 
     @supports (interpolate-size: allow-keywords) {
-        .faq-item { interpolate-size: allow-keywords; }
-        .faq-item::details-content { height: 0; overflow: clip; transition: height var(--medium) var(--ease), content-visibility var(--medium) allow-discrete; }
-        .faq-item[open]::details-content { height: auto; }
+        .faq-item, .ingredient { interpolate-size: allow-keywords; }
+        .faq-item::details-content, .ingredient::details-content { height: 0; overflow: clip; transition: height var(--medium) var(--ease), content-visibility var(--medium) allow-discrete; }
+        .faq-item[open]::details-content, .ingredient[open]::details-content { height: auto; }
     }
 }
 

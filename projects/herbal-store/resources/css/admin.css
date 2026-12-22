@@ -135,6 +135,8 @@ html.admin-sidebar-collapsed .admin-sidebar-toggle [data-sidebar-icon="expand"] 
 .admin-check { display: flex; align-items: center; gap: 9px; font-size: 14.5px; font-weight: 500; color: var(--ink); cursor: pointer; }
 .admin-check input { width: 18px; height: 18px; accent-color: var(--forest); }
 .admin-checkbox-stack { display: flex; flex-direction: column; justify-content: center; gap: 11px; padding-top: 22px; }
+.admin-check-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px 24px; margin: 0; padding: 0; border: 0; }
+.admin-check-grid legend { padding: 0 0 14px; }
 .admin-filter-card { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; align-items: end; margin-bottom: 22px; padding: 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
 .admin-filter-inline { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
 .admin-field-inline { min-width: 120px; }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\Ingredient;
 use App\Models\Product;
 use App\Models\QuizQuestion;
 use App\Models\Setting;
@@ -19,7 +20,9 @@ class StorefrontController extends Controller
         $newArrivals = Product::query()->active()->with('category')->where('is_featured', false)->orderBy('sort_order')->limit(10)->get();
         $quizQuestion = QuizQuestion::query()->active()->with('options.recommendedCategory')->orderBy('sort_order')->orderBy('id')->first();
 
-        return view('storefront.home', compact('products', 'newArrivals', 'quizQuestion'));
+        $ingredients = Ingredient::forStorefront();
+
+        return view('storefront.home', compact('products', 'newArrivals', 'quizQuestion', 'ingredients'));
     }
 
     public function index(Request $request, ProductSearch $search): View
@@ -67,7 +70,7 @@ class StorefrontController extends Controller
 
     public function show(Product $product): View
     {
-        $product->load('category', 'images');
+        $product->load(['category', 'images', 'ingredients' => fn ($query) => $query->where('ingredients.is_active', true)]);
         abort_unless($product->isVisible(), 404);
 
         $relatedProducts = Product::query()->active()->with('category')

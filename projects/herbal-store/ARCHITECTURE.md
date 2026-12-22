@@ -73,6 +73,11 @@
   `ProductSearch` is the only product search: the catalog page and `/search/suggestions`
   (server-rendered fragment, limiter `search`) both use it. `search.js` must keep sending
   `X-Requested-With`, otherwise Laravel stores the fragment as the page for `back()`.
+- Ingredients: `Ingredient` links to products through `ingredient_product`;
+  `Ingredient::forStorefront()` leaves out any without a visible product. The home section is plain
+  `<details name>` with inline SVG from `partials/art/ingredients/`; to add a drawing, extend
+  `INGREDIENTS` in `scripts/generate-artwork.py` and `Ingredient::ILLUSTRATIONS`. A fresh deploy
+  needs `migrate` and then `db:seed --class=IngredientSeeder`, which does nothing if any exist.
 - Pictures: the preview server lets browsers keep images for 30 days, so link shipped pictures
   with `PublicImage::url()` (adds a version from the file's content), never `asset()`. Pictures
   named in CSS carry a manual `?v=`; raise it when the file changes.

@@ -81,6 +81,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::delete('/products/{product}/images/{image}', [\App\Http\Controllers\Admin\ProductsController::class, 'destroyImage'])->name('products.images.destroy');
 
         Route::resource('/categories', \App\Http\Controllers\Admin\CategoriesController::class)->except(['show']);
+        Route::resource('/ingredients', \App\Http\Controllers\Admin\IngredientsController::class)->except(['show']);
 
         Route::get('/customers', [\App\Http\Controllers\Admin\CustomersController::class, 'index'])->name('customers.index');
         Route::get('/customers/{customer}', [\App\Http\Controllers\Admin\CustomersController::class, 'show'])->name('customers.show');

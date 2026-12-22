@@ -10,6 +10,9 @@ workspace/MEMORY_MODEL.md).
   `HERB-020`) are on `main` (`002843a`), pushed to GitHub and deployed to the preview 2026-12-22.
   Client approval is pending, including the flat version of the logo. Rules in DESIGN.md, code in
   ARCHITECTURE.md.
+- Ingredients section, product note, and admin page (`HERB-021`) are on branch `ingredients`: not
+  merged, pushed, or deployed; awaiting user review. Deploying needs the new migration and
+  `IngredientSeeder` (see ARCHITECTURE.md). The owner must confirm the text against real labels.
 - Storefront: home, catalog, product detail/gallery, cart, COD checkout (guest + customer
   accounts, order history), cosmetic quiz, six policy/contact/FAQ pages, dynamic SEO meta +
   JSON-LD, `noindex` on private pages, self-hosted Montserrat, free-delivery progress/estimate,
@@ -25,9 +28,9 @@ workspace/MEMORY_MODEL.md).
 - Backend hardening (`HERB-015`, `HERB-DEC-014`, `SRC-USER-012`) is on `main`
   (`0bb3c83`), pushed to GitHub and deployed to the preview 2026-12-22. Details: ARCHITECTURE.md.
 - Local state: DB migrated 2026-12-22 (6 orders, 18 products intact); pre-change copies
-  in `storage/backups/` (latest `pre-quiz-pictures-20261222.sqlite`); no order-alert email set; `MAIL_MAILER=log`;
+  in `storage/backups/` (latest `pre-ingredients-20261222.sqlite`); no order-alert email set; `MAIL_MAILER=log`;
   timezone `Asia/Karachi`; server at `http://localhost:8000`.
-- Last verified 2026-12-22: 138 tests pass; `npm run build` passes; headless Chromium pages and
+- Last verified 2026-12-22: 147 tests pass; `npm run build` passes; headless Chromium pages and
   flows clean at 360-1920 (use one database copy per browser process; SQLite locks). Not
   tested: Safari, Firefox, real phones, preview admin sign-in, MySQL, live SMTP.
 - Pint reports style issues in 10 older files the redesign did not touch.
@@ -53,5 +56,5 @@ workspace/MEMORY_MODEL.md).
   provider credentials (`MAIL_MAILER=log` locally); production env/hosting and public
   `APP_URL`. No live payment gateway, courier/SMS/WhatsApp automation, newsletter/social,
   public tracking, or analytics.
-- Next action: client reviews the preview; next design
-  ideas are ingredients and story/FAQ/contact pages; collect the launch inputs above.
+- Next action: user reviews the ingredients section, then merge and deploy;
+  next design idea is the story/FAQ/contact pages; collect the launch inputs above.
