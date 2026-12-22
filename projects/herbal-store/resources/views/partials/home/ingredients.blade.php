@@ -1,5 +1,5 @@
 {{-- An ingredient cabinet built on <details>: it opens, closes and swaps pictures without JavaScript. --}}
-<section class="ingredients-section" aria-labelledby="ingredients-heading" data-grow>
+<section class="ingredients-section" id="ingredients" aria-labelledby="ingredients-heading" data-grow>
     @include('partials.art.defs')
     <div class="ingredients-inner page-shell">
         <div class="ingredient-art ingredient-art-resting" aria-hidden="true">@include('partials.art.ingredients.mortar')</div>

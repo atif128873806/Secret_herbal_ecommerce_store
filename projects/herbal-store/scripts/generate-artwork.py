@@ -668,6 +668,94 @@ def make_cart():
 
 # --- catalog --------------------------------------------------------------
 
+# --- our story ------------------------------------------------------------
+
+def hanging(x, y, length, color, kind, index, spread=9):
+    """A bunch of stems tied to the beam, heads down."""
+    stems = ''.join(plant(0, 34, 180 + a, length / 160, color, .95 if a == 0 else .8, kind) for a in (-spread, spread, 0))
+    sway = f' class="story-bunch" style="--i:{index}"'
+    return (f'<g transform="translate({x} {y})"><g{sway}><path d="M0 0V34" stroke="#8b6a47" stroke-width="3"/>{stems}'
+            f'<path d="M-9 28H9L7 44H-7Z" fill="{ACCENT}"/><path d="M-9 33H9M-8 38H8" stroke="{ACCENT_SOFT}" stroke-width="1.4" opacity=".6"/></g></g>')
+
+
+def moved(x, y, scale, art):
+    return f'<g transform="translate({x} {y}) scale({scale})">{art}</g>'
+
+
+def story_bench():
+    """A workbench under a beam of drying herbs. The middle stays readable when phones crop the sides."""
+    beam = shaded('<rect x="-40" y="0" width="1680" height="26" fill="{fill}"/>', '#a9744c').replace('sh-cyl', 'sh-niche')
+    bunches = ''.join(hanging(x, 22, length, color, kind, i) for i, (x, length, color, kind) in enumerate((
+        (70, 250, '#5f7351', 'leaf'), (196, 190, '#8a7a9b', 'lavender'), (312, 226, SAGE, 'eucalyptus'),
+        (1290, 230, '#5f7351', 'eucalyptus'), (1404, 184, '#8a7a9b', 'lavender'), (1526, 256, '#4d6a49', 'leaf'))))
+    bench = ('<rect x="-40" y="624" width="1680" height="30" fill="#c69a6c"/><rect x="-40" y="624" width="1680" height="5" fill="#fff" opacity=".3"/>'
+             '<rect x="-40" y="654" width="1680" height="70" fill="#a9744c"/><rect x="-40" y="654" width="1680" height="12" fill="#2a1a0e" opacity=".16"/>')
+    return (beam + bunches + bench
+            + moved(692, 252, .8, mortar())
+            + placed('jar', 580, 640, 1.0, body=SURFACE, lines=('Daily', 'Moisturizer'))
+            + placed('dropper', 1044, 638, 1.12, body=AMBER, lines=('Radiance', 'Serum'))
+            + placed('pump', 420, 638, 1.16, body=FOREST, lines=('Botanical', 'Cleanser'))
+            + placed('soap', 1190, 640, .86, body=SAGE)
+            + placed('oil', 1306, 638, 1.0, body='#5f7351', cap=WOOD, lines=('Rosemary', 'Hair Oil'))
+            + placed('scrub', 262, 640, .92, body=SAND, lid=COFFEE, lines=('Coffee Scrub', 'Brightening')))
+
+
+def story_shelves():
+    board = lambda y: f'<rect x="46" y="{y}" width="328" height="13" fill="#b98a5c"/><rect x="46" y="{y}" width="328" height="3" fill="#fff" opacity=".35"/><rect x="46" y="{y + 13}" width="328" height="8" fill="{SHADE}" opacity=".12"/>'
+    tag = lambda x, y, n: f'<circle cx="{x}" cy="{y}" r="13" fill="{SURFACE}"/><text x="{x}" y="{y + 5}" text-anchor="middle" font-family="{SANS}" font-size="14" font-weight="700" fill="{FOREST}">{n}</text>'
+    return (board(268) + board(470)
+            + placed('pump', 134, 268, .84, body=FOREST, lines=('Botanical', 'Cleanser')) + placed('dropper', 280, 268, .84, body=AMBER, lines=('Radiance', 'Serum'))
+            + placed('jar', 134, 470, .86, body=SURFACE, lines=('Daily', 'Moisturizer')) + placed('tube', 290, 470, .62, body=SURFACE, cap=ACCENT, lines=('Daily', 'SPF 60'))
+            + tag(134, 300, 1) + tag(280, 300, 2) + tag(134, 502, 3) + tag(290, 502, 4))
+
+
+def story_label():
+    bough = ((-20, 96), (110, 40), (260, 40), (440, 110))
+    out = [stem(bough, '#7a5b3d', 9)]
+    for i, t in enumerate((.12, .28, .44, .72, .88)):
+        x, y, along = curve_at(bough, t)
+        out += [grown(x, y, along + s, .86, blade(96, 34, c), i) for s, c in ((-52, '#5f7d57'), (48, '#7f9a6b'))]
+    lines = ''.join(f'<rect x="{x}" y="{y}" width="{w}" height="9" rx="4.5" fill="{FOREST}" opacity="{o}"/>'
+                    for x, y, w, o in ((-70, 218, 140, .26), (-70, 240, 112, .26), (-70, 262, 128, .26), (-70, 284, 84, .26)))
+    tag = ('<path d="M-104 74L-58 24H58L104 74V336H-104Z" fill="#2a1a0e" opacity=".14" transform="translate(8 10)"/>'
+           f'<path d="M-104 74L-58 24H58L104 74V336H-104Z" fill="{SURFACE}"/><path d="M-94 78L-54 34H54L94 78V326H-94Z" fill="none" stroke="{ACCENT}" stroke-width="1.6" opacity=".55"/>'
+           f'<circle cy="54" r="11" fill="#d6c4a6"/><circle cy="54" r="6" fill="#7a5b3d"/>{lines}'
+           + moved(0, 196, .5, stem(((0, 0), (-10, -50), (10, -110), (0, -176)), '#5f7351', 6)
+                   + ''.join(grown(*bezier(t, ((0, 0), (-10, -50), (10, -110), (0, -176))), a, 1 - t * .4, blade(84, 32, '#5f7351'), 0) for t in (.12, .36, .6, .82) for a in (-38, -142))))
+    return ''.join(out) + f'<path d="M206 48C200 74 214 96 210 128" fill="none" stroke="#8b6a47" stroke-width="3"/><g transform="translate(210 74) rotate(3)">{tag}</g>'
+
+
+def story_mirror():
+    glass = '<ellipse cx="210" cy="232" rx="112" ry="146" fill="#dfe6d6"/>'
+    return (ground_shadow(210, 492, 84) + plant(70, 470, -8, 1.7, '#5f7351', .9, 'leaf') + plant(356, 470, 8, 1.45, SAGE, .85, 'eucalyptus')
+            + shaded('<path d="M202 370H218L222 470H198Z" fill="{fill}"/>', WOOD) + shaded('<path d="M140 470H280L292 492H128Z" fill="{fill}"/>', WOOD)
+            + f'<ellipse cx="210" cy="232" rx="128" ry="162" fill="{WOOD}"/><ellipse cx="210" cy="232" rx="128" ry="162" fill="url(#sh-cyl)"/>{glass}'
+            + '<clipPath id="sh-glass"><ellipse cx="210" cy="232" rx="112" ry="146"/></clipPath><g clip-path="url(#sh-glass)">'
+            + '<circle cx="250" cy="196" r="66" fill="#f2c28c" opacity=".75"/>' + plant(150, 388, 6, 1.5, '#7f9a6b', .7, 'leaf') + plant(262, 392, -6, 1.1, SAGE, .55, 'eucalyptus')
+            + '<path d="M120 60L60 420H128L212 60Z" fill="#fff" opacity=".28"/><path d="M236 60L160 420H178L254 60Z" fill="#fff" opacity=".2"/></g>')
+
+
+def story_door():
+    panel = arch_path(210, 470, 92, 118)
+    pot = lambda x, s: moved(x, 482, s, shaded('<path d="M-30 -44H30L22 0H-22Z" fill="{fill}"/>', ACCENT) + '<rect x="-34" y="-52" width="68" height="12" rx="4" fill="#c67f54"/>')
+    return (f'<path d="{arch_path(210, 470, 112, 98)}" fill="{SURFACE}"/><path d="{panel}" fill="{FOREST}"/><path d="{panel}" fill="url(#sh-niche)"/>'
+            f'<path d="M210 118V470" stroke="{DEEP}" stroke-width="3"/><g fill="none" stroke="#55714f" stroke-width="3">'
+            '<path d="M138 300H196V446H138ZM224 300H282V446H224Z"/><path d="M138 276V210A72 72 0 0 1 196 146V276ZM224 276V146A72 72 0 0 1 282 210V276Z"/></g>'
+            f'<circle cx="222" cy="288" r="6" fill="{GOLD}"/><rect x="82" y="470" width="256" height="16" fill="#d8c3a2"/><rect x="82" y="470" width="256" height="4" fill="#fff" opacity=".5"/>'
+            + plant(50, 440, -6, 1.25, '#5f7351', 1, 'leaf') + pot(50, 1) + plant(374, 440, 6, 1.05, SAGE, 1, 'eucalyptus') + pot(374, .92)
+            + ground_shadow(214, 516, 66) + parcel(214, 516, 132, 96))
+
+
+def make_story():
+    """Scenes for the story page. The bench is inline so its hanging herbs can sway."""
+    note = '{{-- Generated by scripts/generate-artwork.py. Edit the generator, not this file. --}}\n'
+    write(VIEWS / 'story-bench.blade.php', note + '<svg class="story-bench" viewBox="0 0 1600 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'
+          + defs() + story_bench() + '</svg>')
+    for name, tone, draw, ledge in (('routine', 'clay', story_shelves, False), ('label', 'sage', story_label, False),
+                                    ('mirror', 'cream', story_mirror, True), ('door', 'clay', story_door, True)):
+        write(ROOT / f'story/{name}.svg', svg_open(420, 540) + ingredient_scene(tone, draw, ledge) + '</svg>')
+
+
 def make_catalog():
     bg, inner, ledge, green = TONES['deep']
     out = [svg_open(1340, 420), f'<rect width="1340" height="420" fill="{bg}"/>', niche(1010, 356, 150, 52, inner),
@@ -774,6 +862,7 @@ if __name__ == '__main__':
     make_quiz()
     make_ingredients()
     make_cart()
+    make_story()
     make_catalog()
     make_backgrounds()
     make_trust_icons()

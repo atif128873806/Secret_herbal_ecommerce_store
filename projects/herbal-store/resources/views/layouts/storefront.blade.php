@@ -127,7 +127,7 @@
                         <div class="menu-links">
                             <a href="{{ route('home') }}#best-sellers">Best sellers</a>
                             <a href="{{ route('home') }}#deals">Bundles and sets</a>
-                            <a href="{{ route('home') }}#brand-story">Our story</a>
+                            <a href="{{ route('pages.story') }}">Our story</a>
                             <a href="{{ route('pages.faq') }}">FAQ</a>
                             <a href="{{ route('pages.contact') }}">Contact us</a>
                             <a href="{{ route('cart.index') }}">Cart</a>
@@ -166,7 +166,7 @@
             </div>
             <div class="footer-column">
                 <h2>Explore</h2>
-                <a href="{{ route('home') }}#brand-story">Our story</a>
+                <a href="{{ route('pages.story') }}">Our story</a>
                 <a href="{{ route('home') }}#results">Sample stories</a>
                 <a href="{{ route('home') }}#reviews">Review samples</a>
                 <a href="{{ route('products.index', ['category' => 'Hair Care']) }}">Hair care</a>

@@ -48,6 +48,14 @@
     .ingredient:not([open]) .ingredient-art { opacity: 0; }
     .ingredients-section.is-waiting .art-stem, .ingredients-section.is-waiting .art-leaf { animation-play-state: paused; }
 
+    /* Story: the herbs settle after a draught, then the stem follows the reader down the page */
+    .story-bunch { transform-origin: 0 0; animation: herb-settle 5.5s ease-out calc(var(--i) * 90ms) both; }
+    .story-node svg { transition: transform 700ms cubic-bezier(.3, 1.4, .5, 1); transform-origin: 50% 88%; }
+    .story-path.is-growing .story-node svg { transform: scale(0); }
+    .story-path.is-growing .story-chapter.is-reached .story-node svg { transform: none; }
+    .story-art { transition: clip-path 1.1s var(--ease); clip-path: inset(0 round 50% 50% 22px 22px / 38.9% 38.9% 22px 22px); }
+    .is-waiting .story-art { clip-path: inset(100% 0 0 round 50% 50% 22px 22px / 38.9% 38.9% 22px 22px); }
+
     /* Feedback */
     .cart-count.is-bumped { animation: bump 460ms var(--ease); }
     .toast { animation: rise 380ms var(--ease) both; }
@@ -115,6 +123,7 @@
 @keyframes turn { to { transform: rotate(360deg); } }
 @keyframes drop { from { opacity: 0; transform: translateY(-12px); } }
 @keyframes search-sweep { from { background-position: -70% 0; } to { background-position: 170% 0; } }
+@keyframes herb-settle { 0% { transform: rotate(5deg); } 18% { transform: rotate(-4deg); } 38% { transform: rotate(2.8deg); } 58% { transform: rotate(-1.6deg); } 78% { transform: rotate(.7deg); } 100% { transform: none; } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes fill { from { transform: scaleX(0); } }
 @keyframes bump { 40% { transform: scale(1.45); } }

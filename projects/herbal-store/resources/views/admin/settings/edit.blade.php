@@ -102,6 +102,17 @@
             </div>
         </section>
 
+        <section class="admin-card">
+            <div class="admin-card-head"><h2>Our story page</h2></div>
+            <div class="admin-form">
+                <div class="admin-field">
+                    <label for="story_note">Letter from Shazia Saeed</label>
+                    <textarea id="story_note" name="story_note" rows="8" maxlength="3000" aria-describedby="story-note-hint">{{ old('story_note', $storyNote) }}</textarea>
+                    <p class="admin-hint" id="story-note-hint">Shown as a signed letter on the <a class="admin-link" href="{{ route('pages.story') }}">Our story page</a>. Leave an empty line between paragraphs. If it is blank, the letter is hidden once the sample products are gone.</p>
+                </div>
+            </div>
+        </section>
+
         <div class="admin-form-actions">
             <button class="admin-btn admin-btn-primary" type="submit">Save settings</button>
         </div>

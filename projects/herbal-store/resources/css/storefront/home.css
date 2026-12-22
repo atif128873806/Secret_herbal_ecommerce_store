@@ -129,6 +129,7 @@
 .brand-quote { padding: clamp(72px, 10vw, 140px) var(--gutter); color: #fff; background: var(--forest-deep); text-align: center; }
 .brand-quote blockquote { max-width: 24ch; margin: 0 auto; font-size: clamp(1.7rem, 4.2vw, 3.5rem); font-weight: 600; line-height: 1.16; letter-spacing: -.028em; text-wrap: balance; }
 .brand-quote p { margin: 28px 0 0; color: var(--cream-92); }
+.brand-quote .button { margin-top: 26px; }
 .quote-vine { width: 104px; margin: 0 auto 30px; overflow: visible; fill: #93a383; }
 .quote-vine > path { fill: none; stroke: #93a383; stroke-width: 2; stroke-linecap: round; }
 

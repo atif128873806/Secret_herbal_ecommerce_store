@@ -19,6 +19,7 @@ Route::get('/products/{product:slug}', [StorefrontController::class, 'show'])->n
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
 
+Route::get('/our-story', [PageController::class, 'story'])->name('pages.story');
 Route::get('/contact', [PageController::class, 'contact'])->name('pages.contact');
 Route::get('/faq', [PageController::class, 'faq'])->name('pages.faq');
 Route::get('/shipping-delivery', [PageController::class, 'shipping'])->name('pages.shipping');

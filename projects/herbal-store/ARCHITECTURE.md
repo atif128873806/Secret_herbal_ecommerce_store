@@ -78,6 +78,9 @@
   `<details name>` with inline SVG from `partials/art/ingredients/`; to add a drawing, extend
   `INGREDIENTS` in `scripts/generate-artwork.py` and `Ingredient::ILLUSTRATIONS`. A fresh deploy
   needs `migrate` and then `db:seed --class=IngredientSeeder`, which does nothing if any exist.
+- Our story: `PageController::story`, `pages/story.blade.php`, `css/storefront/story.css`,
+  `js/storefront/story.js` (sets `--grown` on scroll). The letter is the `story_note` setting; no
+  migration is needed. Drawings come from `make_story()` in `scripts/generate-artwork.py`.
 - Pictures: the preview server lets browsers keep images for 30 days, so link shipped pictures
   with `PublicImage::url()` (adds a version from the file's content), never `asset()`. Pictures
   named in CSS carry a manual `?v=`; raise it when the file changes.

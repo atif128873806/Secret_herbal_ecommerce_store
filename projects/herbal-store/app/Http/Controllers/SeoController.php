@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use Illuminate\Http\Response;
-use Illuminate\View\View;
 
 class SeoController extends Controller
 {
@@ -36,6 +35,7 @@ class SeoController extends Controller
             ['route' => route('home'), 'changefreq' => 'weekly', 'priority' => '1.0'],
             ['route' => route('products.index'), 'changefreq' => 'daily', 'priority' => '0.9'],
             ['route' => route('quiz.show'), 'changefreq' => 'monthly', 'priority' => '0.7'],
+            ['route' => route('pages.story'), 'changefreq' => 'monthly', 'priority' => '0.6'],
             ['route' => route('pages.contact'), 'changefreq' => 'monthly', 'priority' => '0.5'],
             ['route' => route('pages.faq'), 'changefreq' => 'monthly', 'priority' => '0.5'],
             ['route' => route('pages.shipping'), 'changefreq' => 'monthly', 'priority' => '0.4'],

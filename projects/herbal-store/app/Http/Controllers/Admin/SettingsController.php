@@ -21,6 +21,7 @@ class SettingsController extends Controller
             'adminNotificationEmail' => Setting::get('admin_notification_email', ''),
             'alertEmailMissing' => Setting::adminNotificationEmail() === null,
             'lowStockThreshold' => Setting::lowStockThreshold(),
+            'storyNote' => Setting::get('story_note', ''),
             'timezone' => config('app.timezone'),
         ]);
     }
@@ -38,6 +39,7 @@ class SettingsController extends Controller
             'store_hours' => ['nullable', 'string', 'max:200'],
             'delivery_areas' => ['nullable', 'string', 'max:500'],
             'admin_notification_email' => ['nullable', 'email', 'max:150'],
+            'story_note' => ['nullable', 'string', 'max:3000'],
         ], [
             'store_whatsapp.regex' => 'Enter a WhatsApp number using digits, spaces, +, -, or parentheses.',
         ]);
@@ -54,6 +56,10 @@ class SettingsController extends Controller
             if (array_key_exists($key, $validated)) {
                 $values[$key] = filled($validated[$key]) ? trim((string) $validated[$key]) : null;
             }
+        }
+
+        if (array_key_exists('story_note', $validated)) {
+            $values['story_note'] = filled($validated['story_note']) ? trim((string) $validated['story_note']) : null;
         }
 
         DB::transaction(function () use ($values): void {

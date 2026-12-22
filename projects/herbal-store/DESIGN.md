@@ -76,6 +76,11 @@ grows in the arch beside it; with everything closed the arch shows a mortar and 
 the drawing sits inside the open item. Ingredient text says what something is, where the name
 comes from, and how to use it carefully. It never promises a result.
 
+The story page (HERB-DEC-021) is one plant: a workbench scene, then a stem that grows down the page
+with the reader and never shrinks back, past four chapters marked seed, sprout, leaves, and flower.
+On phones the stem runs down the left edge. The letter sits on forest green and is signed with the
+SH seal. Do not add founding dates, numbers, or origin claims without the client's own words.
+
 Cart, checkout and confirmation share a three-step header. The cart changes in place, with Undo
 after a removal; the free-delivery vine flowers when the order qualifies and appears only when a
 threshold is set. The empty cart shows a basket illustration and best sellers. Checkout is one

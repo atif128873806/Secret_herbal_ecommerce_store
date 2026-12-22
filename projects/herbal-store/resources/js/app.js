@@ -7,4 +7,5 @@ import './storefront/cart-page';
 import './storefront/checkout';
 import './storefront/quiz';
 import './storefront/ingredients';
+import './storefront/story';
 import './storefront/motion';
