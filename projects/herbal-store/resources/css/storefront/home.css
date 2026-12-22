@@ -36,7 +36,8 @@
 .quiz-starter h3 { margin: 0 0 14px; font-size: 1.25rem; line-height: 1.3; }
 .quiz-starter ul { margin: 0; padding: 0; list-style: none; }
 .quiz-starter li + li { border-top: 1px solid var(--sand); }
-.quiz-starter a { display: flex; min-height: 54px; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 4px; font-weight: 500; transition: color var(--fast) ease, padding var(--medium) var(--ease); }
+.quiz-starter a { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; min-height: 54px; align-items: center; gap: 16px; padding: 8px 4px; font-weight: 500; transition: color var(--fast) ease, padding var(--medium) var(--ease); }
+.quiz-starter a img { width: 42px; height: 52px; border-radius: 21px 21px 6px 6px; object-fit: cover; }
 .quiz-starter a .icon { color: var(--accent); transition: transform var(--medium) var(--ease); }
 .quiz-starter a:hover { padding-left: 12px; color: var(--accent-deep); }
 .quiz-starter a:hover .icon { transform: translateX(4px); }

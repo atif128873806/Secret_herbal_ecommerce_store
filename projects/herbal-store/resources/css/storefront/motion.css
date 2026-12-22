@@ -49,7 +49,25 @@
     .header-search-panel[open] .header-search, .mobile-menu[open] nav { animation: drop 260ms var(--ease) both; }
     .success-mark circle, .success-mark path { stroke-dasharray: 1; animation: art-draw 700ms var(--ease) both; }
     .success-mark path { animation-delay: 420ms; }
-    .quiz-question.is-entering { animation: rise 420ms var(--ease) both; }
+    .quiz-question.is-entering legend, .quiz-question.is-entering .form-hint { animation: from-right 480ms var(--ease) both; }
+    .quiz-question.is-returning { animation: from-left 480ms var(--ease) both; }
+    .quiz-question.is-entering .quiz-option { animation: art-lift 620ms var(--ease) calc(var(--i) * 70ms) both; }
+
+    /* The quiz vine: the stem runs ahead and each leaf opens as it is reached */
+    .quiz-vine-grown { transition: stroke-dashoffset 1s cubic-bezier(.4, 0, .2, 1); }
+    .quiz-vine-leaf { transition: transform 520ms var(--ease) 260ms; }
+    .quiz-vine-flower { transition: transform 700ms cubic-bezier(.3, 1.5, .5, 1) 420ms; }
+    .quiz-option input::after { transition: transform 260ms cubic-bezier(.3, 1.6, .5, 1), opacity 120ms ease; }
+    .quiz-option-art { transition: box-shadow var(--medium) var(--ease); }
+
+    /* Routine: the sun or moon rises, then the stem grows from step to step */
+    .routine-sky { transition: transform 1.4s var(--ease) 200ms; }
+    .is-waiting .routine-sky { transform: translateY(90px); }
+    .routine-morning .routine-sky g { transform-origin: 60px 60px; animation: turn 60s linear infinite; }
+    .routine-panel li { transition: opacity 600ms var(--ease), transform 600ms var(--ease); transition-delay: calc(250ms + var(--i) * 170ms); }
+    .routine-panel li::before { transition: transform 600ms var(--ease) calc(450ms + var(--i) * 170ms); }
+    .routine-panel.is-waiting li { opacity: 0; transform: translateX(18px); }
+    .routine-panel.is-waiting li::before { transform: scaleY(0); }
     .carousel-slide.is-entering { animation: rise 420ms var(--ease) both; }
     .detail-image.is-swapping { animation: fade 300ms ease both; }
     .free-delivery-track span { animation: fill 900ms var(--ease) both; transform-origin: left; }
@@ -69,6 +87,10 @@
 @keyframes art-place { from { opacity: 0; transform: translateY(-46px); } }
 @keyframes art-rise { from { opacity: 0; transform: translateY(90px); } }
 @keyframes rise { from { opacity: 0; transform: translateY(20px); } }
+@keyframes from-right { from { opacity: 0; transform: translateX(44px); } }
+@keyframes from-left { from { opacity: 0; transform: translateX(-44px); } }
+@keyframes art-lift { from { opacity: 0; transform: translateY(34px); } }
+@keyframes turn { to { transform: rotate(360deg); } }
 @keyframes drop { from { opacity: 0; transform: translateY(-12px); } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes fill { from { transform: scaleX(0); } }

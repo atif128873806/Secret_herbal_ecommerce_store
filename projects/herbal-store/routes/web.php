@@ -50,6 +50,7 @@ Route::get('/account/orders', [AccountController::class, 'orders'])->middleware(
 Route::get('/skin-analysis', [QuizController::class, 'show'])->name('quiz.show');
 Route::post('/skin-analysis', [QuizController::class, 'submit'])->middleware('throttle:quiz')->name('quiz.submit');
 Route::get('/skin-analysis/result', [QuizController::class, 'result'])->name('quiz.result');
+Route::post('/skin-analysis/routine', [QuizController::class, 'addRoutine'])->middleware('throttle:cart')->name('quiz.routine');
 
 Route::prefix('admin')->name('admin.')->group(function (): void {
     Route::get('/login', [\App\Http\Controllers\Admin\AuthController::class, 'showLogin'])->name('login');

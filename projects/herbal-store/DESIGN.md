@@ -55,7 +55,11 @@ sample reviews, brand quote, sample press marquee, trust strip, footer. The cata
 collection banner, category pills, a filter/search/sort toolbar and promo cards inside the
 grid. Product detail has gallery thumbnails, a quantity stepper, delivery facts from store
 settings, a filled related row, and a sticky buy bar on small screens. The quiz shows one
-question at a time. Sample stories and reviews stay labeled as samples. The old video section
+question at a time: each answer is an illustrated arch, and progress is a vine that opens
+leaves and one flower per answered question. A tap moves on by itself; choosing with the
+keyboard never does. The result is a morning panel and an evening panel of real products,
+then a checklist that adds the routine to the cart. Its wording orders product types by
+common use and never promises results. Sample stories and reviews stay labeled as samples. The old video section
 was removed because no videos exist; its poster files are still generated but not displayed.
 
 Motion rules: all animation is in `resources/css/storefront/motion.css` under

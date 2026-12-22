@@ -33,3 +33,6 @@
   issues and additions to be completed (2026-12-22); implemented as HERB-015/HERB-DEC-014.
 - `SRC-USER-013`: user asked for an audit and a more visual, animated, professional front-end
   UI/UX and design (2026-12-22); implemented as HERB-016/HERB-DEC-015.
+- `SRC-USER-014`: user approved merging the redesign and starting the proposed skin quiz
+  rework (illustrated answers, growing progress plant, morning/evening routine) (2026-12-22);
+  implemented as HERB-017/HERB-DEC-016.

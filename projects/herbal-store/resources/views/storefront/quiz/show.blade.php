@@ -4,10 +4,10 @@
 
 @section('content')
     <section class="quiz-page page-shell">
-        <div class="page-heading">
+        <header class="quiz-intro">
             <h1>Skin &amp; hair analysis</h1>
-            <p>Answer a few short questions and we will suggest products from the Secret Herbals collection for your concern. This is general product guidance, not a medical diagnosis.</p>
-        </div>
+            <p><span>A few short questions, then a routine from the Secret Herbals collection.</span> General product guidance, not a medical diagnosis.</p>
+        </header>
 
         @if ($questions->isEmpty())
             <div class="empty-state">
@@ -28,11 +28,11 @@
             @endif
 
             <form class="quiz-form" action="{{ route('quiz.submit') }}" method="post" data-quiz>
-                <div class="quiz-progress" data-quiz-progress hidden>
-                    <p aria-live="polite" data-quiz-status></p>
-                    <div class="quiz-progress-track" aria-hidden="true"><span data-quiz-bar></span></div>
-                </div>
                 @csrf
+                <div class="quiz-progress" data-quiz-progress hidden>
+                    @include('partials.quiz.vine', ['steps' => $questions->count()])
+                    <p aria-live="polite" data-quiz-status></p>
+                </div>
                 @foreach ($questions as $question)
                     <fieldset class="quiz-question" data-quiz-step @error('answers.'.$question->id) aria-describedby="question-{{ $question->id }}-error" @enderror>
                         <legend tabindex="-1">{{ $question->question }}</legend>
@@ -41,9 +41,10 @@
                         @endif
                         <div class="quiz-options">
                             @foreach ($question->options as $option)
-                                <label class="quiz-option">
+                                <label class="quiz-option" style="--i: {{ $loop->index }}">
+                                    <span class="quiz-option-art"><img src="{{ $option->illustrationUrl() }}" alt="" width="300" height="400"></span>
                                     <input type="radio" name="answers[{{ $question->id }}]" value="{{ $option->id }}" @checked((string) old('answers.'.$question->id, $preselected) === (string) $option->id) required>
-                                    <span>{{ $option->label }}</span>
+                                    <span class="quiz-option-label">{{ $option->label }}</span>
                                 </label>
                             @endforeach
                         </div>
@@ -51,9 +52,9 @@
                     </fieldset>
                 @endforeach
                 <div class="quiz-actions">
-                    <button class="button button-quiet" type="button" data-quiz-back hidden>Back</button>
+                    <button class="button button-quiet button-large" type="button" data-quiz-back hidden>Back</button>
                     <button class="button button-primary button-large" type="button" data-quiz-next hidden>Next question</button>
-                    <button class="button button-primary button-large" type="submit" data-quiz-submit>Get my recommendations</button>
+                    <button class="button button-primary button-large" type="submit" data-quiz-submit>Show my routine</button>
                 </div>
             </form>
         @endif

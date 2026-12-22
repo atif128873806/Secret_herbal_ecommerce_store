@@ -227,7 +227,7 @@ html.admin-sidebar-collapsed .admin-sidebar-toggle [data-sidebar-icon="expand"] 
 .admin-gallery-list li > img { width: 84px; height: 84px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
 .admin-gallery-edit { display: flex; flex: 1 1 240px; flex-direction: column; gap: 5px; }
 .admin-options-list { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
-.admin-option-row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; gap: 12px; align-items: end; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--white); }
+.admin-option-row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 12px; align-items: end; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--white); }
 .admin-option-remove { margin-bottom: 2px; }
 
 /* Login */

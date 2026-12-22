@@ -12,7 +12,7 @@
                 <h3>{{ $quizQuestion->question }}</h3>
                 <ul>
                     @foreach ($quizQuestion->options as $option)
-                        <li><a href="{{ route('quiz.show', ['answer' => $option->id]) }}"><span>{{ $option->label }}</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></li>
+                        <li><a href="{{ route('quiz.show', ['answer' => $option->id]) }}"><img src="{{ $option->illustrationUrl() }}" alt="" loading="lazy" width="300" height="400"><span>{{ $option->label }}</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></li>
                     @endforeach
                 </ul>
             </div>

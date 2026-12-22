@@ -371,6 +371,92 @@ def make_video_posters():
         write(ROOT / f'home/videos/poster-{i:02d}.svg', scene(292, 519, tone, kind, opts, 1.05))
 
 
+# --- skin analysis --------------------------------------------------------
+
+def big_leaf(cx, base, height, color, rot=0, extra=''):
+    """One large upright leaf with a midrib and veins; `extra` is drawn on the blade."""
+    h = height
+    w = height * .34
+    veins = ''.join(f'<path d="M0 {-h * t:.0f} Q{side * w * .45:.0f} {-h * (t + .06):.0f} {side * w * .72 * (1 - abs(t - .4)):.0f} {-h * (t + .15):.0f}"/>'
+                    for t in (.2, .34, .48, .62) for side in (-1, 1))
+    blade = f'M0 0 C{w * 1.3:.0f} {-h * .2:.0f} {w * 1.15:.0f} {-h * .72:.0f} 0 {-h} C{-w * 1.15:.0f} {-h * .72:.0f} {-w * 1.3:.0f} {-h * .2:.0f} 0 0 Z'
+    return (f'<g transform="translate({cx} {base}) rotate({rot})"><path d="M0 0 V34" stroke="{color}" stroke-width="7" stroke-linecap="round"/>'
+            f'<path d="{blade}" fill="{color}"/><path d="{blade}" fill="url(#sh-cyl)" opacity=".5"/>'
+            f'<g fill="none" stroke="{SURFACE}" stroke-width="2.4" stroke-linecap="round" opacity=".42"><path d="M0 0 V{-h * .9:.0f}"/>{veins}</g>{extra}</g>')
+
+
+def droplet(cx, base, h, color):
+    r = h * .34
+    d = (f'M{cx} {base - h} C{cx + r * .5:.0f} {base - h * .7:.0f} {cx + r:.0f} {base - r * 1.5:.0f} {cx + r:.0f} {base - r:.0f} '
+         f'A{r:.0f} {r:.0f} 0 0 1 {cx - r:.0f} {base - r:.0f} C{cx - r:.0f} {base - r * 1.5:.0f} {cx - r * .5:.0f} {base - h * .7:.0f} {cx} {base - h} Z')
+    return (f'<path d="{d}" fill="{color}"/><path d="{d}" fill="url(#sh-cyl)" opacity=".7"/>'
+            f'<path d="M{cx - r * .55:.0f} {base - r * 1.25:.0f} A{r * .62:.0f} {r * .62:.0f} 0 0 0 {cx - r * .1:.0f} {base - r * .42:.0f}" '
+            'fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/>')
+
+
+def ground_shadow(cx, y, rx):
+    return f'<ellipse cx="{cx}" cy="{y}" rx="{rx}" ry="{max(7, rx * .13):.0f}" fill="url(#sh-drop)"/>'
+
+
+def chamomile(cx, cy, r, foot, color):
+    petals = ''.join(f'<ellipse cx="0" cy="{-r * .68:.1f}" rx="{r * .2:.1f}" ry="{r * .36:.1f}" fill="{SURFACE}" transform="rotate({a})"/>'
+                     for a in range(0, 360, 30))
+    return (f'<path d="M{cx} {cy} Q{cx + 8} {(cy + foot) / 2} {cx} {foot}" fill="none" stroke="{color}" stroke-width="4" stroke-linecap="round"/>'
+            f'<g transform="translate({cx} {cy})">{petals}<circle r="{r * .36:.1f}" fill="#dfa03c"/><circle r="{r * .36:.1f}" fill="url(#sh-cyl)" opacity=".6"/></g>')
+
+
+def specimen(tone, art, plants=True, behind=''):
+    """The picture for one quiz answer; `art` stands on the ledge at y=340."""
+    bg, _, ledge, green = TONES[tone]
+    if tone == 'cream':  # the page itself is cream, so the arch needs a deeper one
+        bg, ledge = '#eadfcb', '#ddceb4'
+    sides = plant(40, 346, -8, 1.0, green, .6, 'leaf') + plant(264, 346, 9, .85, green, .5, 'eucalyptus') if plants else ''
+    return (svg_open(300, 400) + f'<rect width="300" height="400" fill="{bg}"/>{behind}{sides}'
+            f'<rect y="340" width="300" height="60" fill="{ledge}"/><path d="M0 340 H300" stroke="#fff" stroke-width="1.6" opacity=".35"/>{art}</svg>')
+
+
+def make_quiz():
+    """One picture per answer. File names match the keys of QuizOption::ILLUSTRATIONS."""
+    line = f'fill="none" stroke="{SHADE}" stroke-linecap="round" stroke-linejoin="round"'
+    spots = ''.join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{AMBER}"/><circle cx="{x - r * .3:.1f}" cy="{y - r * .3:.1f}" r="{r * .3:.1f}" fill="#fff" opacity=".45"/>'
+                    for x, y, r in ((-26, -70, 9), (22, -92, 12), (-14, -122, 7), (30, -138, 7), (-24, -158, 10), (10, -178, 6), (12, -52, 6)))
+    cracks = (f'<g {line} stroke-width="2.6" opacity=".5"><path d="M-44 -76 L-28 -84 L-32 -98 L-14 -108"/><path d="M46 -112 L30 -120 L34 -136 L16 -146"/>'
+              '<path d="M-30 -160 L-18 -152 L-10 -162"/><path d="M28 -62 L16 -70 L20 -82"/></g>')
+    ground = (f'<g {line} stroke-width="2" opacity=".28"><path d="M20 372 L60 362 L84 378 L120 368"/><path d="M176 380 L210 366 L246 376 L286 362"/>'
+              '<path d="M60 362 L66 346"/><path d="M210 366 L204 348"/></g>')
+    rays = ''.join(f'<path d="M150 104 V{54 if a % 60 else 66}" transform="rotate({a} 150 200)"/>' for a in range(0, 360, 30))
+    browns = ('#a9744c', '#8d5c38', '#b9835a', '#9a6841', '#c4926a', '#8d5c38', '#a9744c', '#b9835a', '#9a6841')
+    strands = ''.join(f'<path d="M{92 + i * 13} 96 C{52 + i * 13} 170 {150 + i * 11} 236 {104 + i * 11} 352" stroke="{c}"/>' for i, c in enumerate(browns))
+    comb = (shaded(rect(74, 70, 152, 40, 14), WOOD)
+            + ''.join(f'<rect x="{x}" y="104" width="7" height="42" rx="3.5" fill="{WOOD}"/>' for x in range(82, 218, 14))
+            + f'<path d="M90 84 H210" stroke="{SHADE}" stroke-width="1.6" opacity=".25"/>')
+    stones = ''.join(f'<ellipse cx="{cx}" cy="{y}" rx="{rx}" ry="{ry}" fill="{c}"/><ellipse cx="{cx}" cy="{y}" rx="{rx}" ry="{ry}" fill="url(#sh-cyl)"/>'
+                     for cx, y, rx, ry, c in ((150, 334, 84, 28, '#a8a08c'), (146, 284, 64, 25, '#c9b79a'), (154, 240, 48, 21, SAGE), (149, 204, 32, 16, '#d9b998')))
+    two_tone = (f'<circle cx="150" cy="198" r="86" fill="#e9b98a"/><path d="M150 112 A86 86 0 0 0 150 284 Z" fill="#a58c73"/>'
+                f'<g fill="{ACCENT}"><path d="M236 84 q3 15 18 18 q-15 3 -18 18 q-3 -15 -18 -18 q15 -3 18 -18 Z"/><path d="M260 140 q2 9 11 11 q-9 2 -11 11 q-2 -9 -11 -11 q9 -2 11 -11 Z"/></g>')
+    stem = TONES['forest'][3]
+    pictures = {
+        'breakouts': specimen('sage', ground_shadow(150, 356, 60) + big_leaf(150, 322, 214, '#5f7351', 0, spots)),
+        'dryness': specimen('clay', ground + ground_shadow(150, 356, 60) + big_leaf(150, 322, 214, '#c08a5a', 7, cracks), plants=False),
+        'dullness': specimen('cream', '', behind=two_tone),
+        'sun': specimen('terracotta', '', behind=f'<g stroke="{ACCENT_SOFT}" stroke-width="9" stroke-linecap="round">{rays}</g><circle cx="150" cy="200" r="74" fill="#f2c28c"/>'),
+        'hair': specimen('forest', f'<g fill="none" stroke-width="12" stroke-linecap="round">{strands}</g>{comb}', plants=False),
+        'oily': specimen('sage', ground_shadow(150, 360, 84) + droplet(92, 356, 104, '#d2a24c') + droplet(214, 358, 84, '#d2a24c') + droplet(152, 364, 186, '#e0b25c')),
+        'sensitive': specimen('forest', chamomile(84, 214, 46, 352, stem) + chamomile(222, 236, 40, 352, stem) + chamomile(154, 140, 62, 352, stem), plants=False),
+        'balanced': specimen('cream', ground_shadow(150, 360, 100) + stones),
+        'leaf': specimen('sage', ground_shadow(150, 356, 60) + big_leaf(112, 326, 150, SAGE, -16) + big_leaf(190, 326, 150, SAGE, 16) + big_leaf(150, 322, 214, '#5f7351')),
+        'cleanser': specimen('forest', placed('pump', 150, 362, 1.12, body=CREAM, cap=WOOD, lines=('Botanical', 'Cleanser'))),
+        'moisturizer': specimen('sage', placed('jar', 150, 364, 1.12, body=SURFACE, lid=FOREST, lines=('Daily', 'Moisturizer'))),
+        'serum': specimen('terracotta', placed('dropper', 150, 362, 1.12, body=FOREST, cap=DEEP, lines=('Radiance', 'Serum'))),
+        'sunblock': specimen('clay', placed('tube', 150, 364, 1.08, body=SURFACE, cap=ACCENT, lines=('Daily', 'SPF 60'))),
+        'hair-oil': specimen('clay', placed('oil', 150, 364, 1.14, body='#5f7351', cap=WOOD, lines=('Rosemary', 'Hair Oil'))),
+        'set': specimen('cream', placed('pump', 90, 354, .84, body=FOREST, lines=('Botanical', 'Cleanser')) + placed('dropper', 212, 354, .84, body=AMBER, lines=('Radiance', 'Serum'))
+                        + placed('jar', 150, 378, .56, body=SURFACE, lines=('Daily', 'Moisturizer'))),
+    }
+    for name, content in pictures.items():
+        write(ROOT / f'quiz/{name}.svg', content)
+
+
 # --- catalog --------------------------------------------------------------
 
 def make_catalog():
@@ -476,6 +562,7 @@ if __name__ == '__main__':
     make_results()
     make_reviews()
     make_video_posters()
+    make_quiz()
     make_catalog()
     make_backgrounds()
     make_trust_icons()

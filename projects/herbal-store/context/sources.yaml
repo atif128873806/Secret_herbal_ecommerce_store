@@ -126,3 +126,12 @@ sources:
     summary: User asked to analyze and audit the project and improve the current front-end UI/UX and design, making it more visual with animations and a professional finish, using any suitable tools.
     received_at: '2026-12-22'
     extracted_items: [HERB-016, HERB-DEC-015]
+  - id: SRC-USER-014
+    type: user-instruction
+    path: CLIENT_BRIEF.md
+    roles: [explicit-requirement]
+    authority: user-approved
+    processing_status: processed
+    summary: User approved merging and pushing the storefront redesign and starting the proposed skin quiz rework with illustrated answers, a growing plant as progress, and a morning and evening routine result.
+    received_at: '2026-12-22'
+    extracted_items: [HERB-017, HERB-DEC-016]

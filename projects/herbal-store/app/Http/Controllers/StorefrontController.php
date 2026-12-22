@@ -16,7 +16,7 @@ class StorefrontController extends Controller
         $products = Product::query()->active()->with('category')->where('is_featured', true)->orderBy('sort_order')->get();
         // Everything that is not already in the best-seller row, so the two never repeat.
         $newArrivals = Product::query()->active()->with('category')->where('is_featured', false)->orderBy('sort_order')->limit(10)->get();
-        $quizQuestion = QuizQuestion::query()->active()->with('options')->orderBy('sort_order')->orderBy('id')->first();
+        $quizQuestion = QuizQuestion::query()->active()->with('options.recommendedCategory')->orderBy('sort_order')->orderBy('id')->first();
 
         return view('storefront.home', compact('products', 'newArrivals', 'quizQuestion'));
     }

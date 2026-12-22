@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\Category;
+use App\Models\QuizOption;
 use App\Models\QuizQuestion;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class QuizQuestionController extends Controller
@@ -58,6 +60,7 @@ class QuizQuestionController extends Controller
             'options' => $quizQuestion->options->map(fn ($option): array => [
                 'id' => $option->id,
                 'label' => $option->label,
+                'illustration' => $option->illustration,
                 'recommended_category_id' => $option->recommended_category_id,
             ]),
             'categories' => Category::query()->orderBy('sort_order')->orderBy('name')->get(),
@@ -104,6 +107,7 @@ class QuizQuestionController extends Controller
             'options' => ['required', 'array', 'min:2', 'max:12'],
             'options.*.id' => ['nullable', 'integer'],
             'options.*.label' => ['required', 'string', 'max:150'],
+            'options.*.illustration' => ['nullable', 'string', Rule::in(array_keys(QuizOption::ILLUSTRATIONS))],
             'options.*.recommended_category_id' => ['nullable', 'integer', 'exists:categories,id'],
         ], [
             'options.min' => 'Add at least two answer options.',
@@ -114,7 +118,7 @@ class QuizQuestionController extends Controller
      * Update options in place so their ids survive, and a customer who already has the quiz
      * open can still submit it. Only options the admin removed are deleted.
      *
-     * @param  array<int, array{id?: int|string|null, label: string, recommended_category_id?: int|null}>  $options
+     * @param  array<int, array{id?: int|string|null, label: string, illustration?: string|null, recommended_category_id?: int|null}>  $options
      */
     private function saveOptions(QuizQuestion $question, array $options): void
     {
@@ -127,6 +131,7 @@ class QuizQuestionController extends Controller
             }
             $data = [
                 'label' => $option['label'],
+                'illustration' => $option['illustration'] ?? null,
                 'recommended_category_id' => $option['recommended_category_id'] ?? null,
                 'sort_order' => ++$position,
             ];

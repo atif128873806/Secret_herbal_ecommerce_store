@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Category;
 use App\Models\Product;
 use App\Models\QuizAnswer;
 use App\Models\QuizQuestion;
 use App\Models\QuizSubmission;
+use App\Services\CartService;
+use App\Services\RoutineBuilder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -84,32 +85,59 @@ class QuizController extends Controller
         return redirect()->route('quiz.result');
     }
 
-    public function result(Request $request): View|RedirectResponse
+    public function result(Request $request, RoutineBuilder $routineBuilder): View|RedirectResponse
     {
-        $submissionId = $request->session()->get('quiz_result_id');
-        $submission = $submissionId ? QuizSubmission::query()->with('answers')->find($submissionId) : null;
+        $submission = $this->latestSubmission($request);
 
         if (! $submission) {
             return redirect()->route('quiz.show')->with('status', 'Complete the quiz to see your product recommendations.');
         }
 
-        // A category hidden since the quiz was taken is no longer suggested.
-        $categoryNames = $submission->answers->pluck('recommended_category')->filter()->unique()
-            ->diff(Category::query()->where('is_active', false)->pluck('name'))->values();
+        $routine = $routineBuilder->build($submission);
+        $popular = $routine['products']->isEmpty() && $routine['extras']->isEmpty()
+            ? Product::query()->active()->orderByDesc('is_featured')->orderBy('sort_order')->limit(4)->get()
+            : collect();
 
-        $products = Product::query()->active()->with('category')
-            ->when($categoryNames->isNotEmpty(), fn ($query) => $query->whereHas('category', fn ($categoryQuery) => $categoryQuery->whereIn('name', $categoryNames)))
-            ->orderByDesc('is_featured')->orderBy('sort_order')
-            ->limit(6)->get();
+        return view('storefront.quiz.result', compact('submission', 'routine', 'popular'));
+    }
 
-        if ($products->isEmpty()) {
-            $products = Product::query()->active()->with('category')->orderByDesc('is_featured')->orderBy('sort_order')->limit(6)->get();
+    /**
+     * Add the chosen routine products to the cart. Products already in the cart are left
+     * alone, so pressing the button twice does not order everything twice.
+     */
+    public function addRoutine(Request $request, RoutineBuilder $routineBuilder, CartService $cartService): RedirectResponse
+    {
+        $submission = $this->latestSubmission($request);
+
+        if (! $submission) {
+            return redirect()->route('quiz.show')->with('status', 'Complete the quiz to see your product recommendations.');
         }
 
-        return view('storefront.quiz.result', [
-            'submission' => $submission,
-            'products' => $products,
-            'categoryNames' => $categoryNames,
-        ]);
+        $validated = $request->validate([
+            'products' => ['required', 'array', 'max:12'],
+            'products.*' => ['integer'],
+        ], ['products.required' => 'Choose at least one product to add to your cart.']);
+
+        $chosen = $routineBuilder->build($submission)['products']->whereIn('id', $validated['products']);
+        $inCart = $request->session()->get('cart', []);
+        $new = $chosen->reject(fn (Product $product): bool => array_key_exists($product->id, $inCart));
+        $results = $new->map(fn (Product $product): array => $cartService->add($request->session(), $product));
+        $added = $results->where('added', true)->count();
+
+        $messages = $results->where('added', false)->pluck('message');
+        if ($added > 0) {
+            $messages->prepend($added === 1 ? '1 product added to your cart.' : "{$added} products added to your cart.");
+        } elseif ($messages->isEmpty()) {
+            $messages->push('These products are already in your cart.');
+        }
+
+        return to_route('cart.index')->with('status', $messages->implode(' '));
+    }
+
+    private function latestSubmission(Request $request): ?QuizSubmission
+    {
+        $id = $request->session()->get('quiz_result_id');
+
+        return $id ? QuizSubmission::query()->with('answers')->find($id) : null;
     }
 }

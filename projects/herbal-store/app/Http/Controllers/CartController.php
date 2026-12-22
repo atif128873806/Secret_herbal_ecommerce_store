@@ -35,26 +35,13 @@ class CartController extends Controller
         ]);
     }
 
-    public function store(Request $request, Product $product): RedirectResponse|JsonResponse
+    public function store(Request $request, Product $product, CartService $cartService): RedirectResponse|JsonResponse
     {
         abort_unless($product->isVisible(), 404);
         $validated = $request->validate(['quantity' => ['nullable', 'integer', 'min:1', 'max:99']]);
-        $cart = $request->session()->get('cart', []);
-        $current = (int) ($cart[$product->id] ?? 0);
-        $wanted = min(99, $current + (int) ($validated['quantity'] ?? 1));
+        $result = $cartService->add($request->session(), $product, (int) ($validated['quantity'] ?? 1));
 
-        if (! $product->hasStockFor()) {
-            return $this->storeResponse($request, 'Sorry, '.$product->name.' is out of stock.', added: false);
-        }
-
-        $capped = ! $product->hasStockFor($wanted);
-        $cart[$product->id] = $capped ? $product->stock_quantity : $wanted;
-        $request->session()->put('cart', $cart);
-        $request->session()->put('cart_names.'.$product->id, $product->name);
-
-        return $this->storeResponse($request, $capped
-            ? "Only {$product->stock_quantity} of {$product->name} available; your cart holds {$product->stock_quantity}."
-            : $product->name.' added to your cart.', added: true);
+        return $this->storeResponse($request, $result['message'], $result['added']);
     }
 
     /**

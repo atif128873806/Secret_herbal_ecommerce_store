@@ -53,6 +53,29 @@ class CartService
         ];
     }
 
+    /**
+     * Put a product in the session cart, capped at what is in stock.
+     *
+     * @return array{added: bool, message: string}
+     */
+    public function add(Session $session, Product $product, int $quantity = 1): array
+    {
+        if (! $product->hasStockFor()) {
+            return ['added' => false, 'message' => 'Sorry, '.$product->name.' is out of stock.'];
+        }
+
+        $cart = $session->get('cart', []);
+        $wanted = min(99, (int) ($cart[$product->id] ?? 0) + $quantity);
+        $capped = ! $product->hasStockFor($wanted);
+        $cart[$product->id] = $capped ? $product->stock_quantity : $wanted;
+        $session->put('cart', $cart);
+        $session->put('cart_names.'.$product->id, $product->name);
+
+        return ['added' => true, 'message' => $capped
+            ? "Only {$product->stock_quantity} of {$product->name} available; your cart holds {$product->stock_quantity}."
+            : $product->name.' added to your cart.'];
+    }
+
     private function stockProblem(Product $product, int $quantity): ?string
     {
         if (! $product->hasStockFor()) {

@@ -54,7 +54,7 @@
                 <h2>Answer options</h2>
                 <button class="admin-btn admin-btn-small admin-btn-secondary" type="button" data-add-option>Add option</button>
             </div>
-            <p class="admin-hint">Add at least two options. Each option can recommend a product category for the result page.</p>
+            <p class="admin-hint">Add at least two options. Each option can recommend a product category for the result page and show a picture in the quiz.</p>
             <div class="admin-options-list" data-options-list>
                 @foreach ($optionRows as $index => $option)
                     <div class="admin-option-row">
@@ -69,6 +69,15 @@
                                 <option value="">No category recommendation</option>
                                 @foreach ($categories as $category)
                                     <option value="{{ $category->id }}" @selected((string) ($option['recommended_category_id'] ?? '') === (string) $category->id)>{{ $category->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="admin-field">
+                            <label for="option-illustration-{{ $index }}">Picture</label>
+                            <select id="option-illustration-{{ $index }}" name="options[{{ $index }}][illustration]">
+                                <option value="">Match the category</option>
+                                @foreach (\App\Models\QuizOption::ILLUSTRATIONS as $key => $name)
+                                    <option value="{{ $key }}" @selected(($option['illustration'] ?? '') === $key)>{{ $name }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -89,6 +98,15 @@
                             <option value="">No category recommendation</option>
                             @foreach ($categories as $category)
                                 <option value="{{ $category->id }}">{{ $category->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="admin-field">
+                        <label for="option-illustration-__INDEX__">Picture</label>
+                        <select id="option-illustration-__INDEX__" name="options[__INDEX__][illustration]">
+                            <option value="">Match the category</option>
+                            @foreach (\App\Models\QuizOption::ILLUSTRATIONS as $key => $name)
+                                <option value="{{ $key }}">{{ $name }}</option>
                             @endforeach
                         </select>
                     </div>

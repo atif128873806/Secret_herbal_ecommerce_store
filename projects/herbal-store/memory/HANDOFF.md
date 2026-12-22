@@ -6,10 +6,12 @@ workspace/MEMORY_MODEL.md).
 - Goal: Laravel 13 Secret Herbals storefront + COD backend/admin panel (`HERB-012`,
   `HERB-DEC-011`), dashboard charts (`HERB-013`, `HERB-DEC-012`), and approved Launch
   Readiness pass (`HERB-014`, `HERB-DEC-013`, `SRC-USER-011`).
-- Storefront redesign (`HERB-016`, `HERB-DEC-015`, `SRC-USER-013`) is approved by the user,
-  committed on branch `storefront-redesign` (`6a75fca`; not merged to `main`, not pushed) and
-  deployed to the preview 2026-12-22. Client approval pending. Rules are in DESIGN.md, file
-  layout in ARCHITECTURE.md. The admin panel was not redesigned.
+- Storefront redesign (`HERB-016`, `HERB-DEC-015`) is merged to local `main` (`1248e52`) and
+  deployed to the preview 2026-12-22; client approval pending. `main` is two commits ahead of
+  GitHub: `git push` fails in the VS Code shell because the GitHub sign-in helper is missing.
+- Skin quiz rework (`HERB-017`, `HERB-DEC-016`) is on branch `skin-quiz`: not merged, not
+  deployed, awaiting user review. Deploying it needs `php artisan migrate --force`
+  (`quiz_options.illustration`). Rules in DESIGN.md, code in ARCHITECTURE.md.
 - Storefront: home, catalog, product detail/gallery, cart, COD checkout (guest + customer
   accounts, order history), cosmetic quiz, six policy/contact/FAQ pages, dynamic SEO meta +
   JSON-LD, `noindex` on private pages, self-hosted Montserrat, free-delivery progress/estimate,
@@ -24,10 +26,10 @@ workspace/MEMORY_MODEL.md).
   hours/address/delivery areas.
 - Backend hardening (`HERB-015`, `HERB-DEC-014`, `SRC-USER-012`) is on `main`
   (`0bb3c83`), pushed to GitHub and deployed to the preview 2026-12-22. Details: ARCHITECTURE.md.
-- Local state: DB migrated 2026-12-22 (6 orders, 18 products intact); pre-change copy at
-  `storage/backups/pre-hardening-20261222.sqlite`; no order-alert email set; `MAIL_MAILER=log`;
+- Local state: DB migrated 2026-12-22 (6 orders, 18 products intact); pre-change copies
+  in `storage/backups/` (latest `pre-quiz-pictures-20261222.sqlite`); no order-alert email set; `MAIL_MAILER=log`;
   timezone `Asia/Karachi`; server at `http://localhost:8000`.
-- Last verified 2026-12-22: 116 tests pass; `npm run build` passes; headless Chromium pages and
+- Last verified 2026-12-22: 123 tests pass; `npm run build` passes; headless Chromium pages and
   flows clean at 390-1920 (use one database copy per browser process; SQLite locks). Not
   tested: Safari, Firefox, real phones, preview admin sign-in, MySQL, live SMTP.
 - Pint reports style issues in 10 older files the redesign did not touch.
@@ -52,5 +54,5 @@ workspace/MEMORY_MODEL.md).
   provider credentials (`MAIL_MAILER=log` locally); production env/hosting and public
   `APP_URL`. No live payment gateway, courier/SMS/WhatsApp automation, newsletter/social,
   public tracking, or analytics.
-- Next action: client reviews the preview; merge and push when the user asks; next design round
-  covers sections that need no real photos; collect the launch inputs above.
+- Next action: push `main`; user reviews the quiz, then merge and deploy; next design ideas are
+  ingredients, cart/checkout, menu/search, and story/FAQ/contact pages; collect the launch inputs above.
