@@ -27,7 +27,7 @@
 .home-product-section { padding-block: var(--section); background: var(--surface); }
 .home-product-section .split-heading h2 { max-width: 18ch; }
 
-.quiz-banner { color: #fff; background: #a65a31 url('/images/home/quiz/background.svg') center / cover no-repeat; }
+.quiz-banner { color: #fff; background: #a65a31 url('/images/home/quiz/background.svg?v=2') center / cover no-repeat; }
 .quiz-banner-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(28px, 6vw, 96px); padding-block: clamp(56px, 7vw, 104px); }
 .quiz-banner h2 { max-width: 12ch; margin: 0; color: #fff; font-size: clamp(2.2rem, 5vw, 4rem); line-height: 1.02; }
 .quiz-banner-copy p { max-width: 44ch; margin: 20px 0 0; }
@@ -57,7 +57,7 @@
 .deal-card-dark .deal-action, .catalog-promo-dark .deal-action { text-decoration-color: #e6a878; }
 @media (hover: hover) { .deal-card:hover img, .catalog-promo:hover img { transform: scale(1.035); } }
 
-.arrivals-section { overflow: hidden; color: var(--cream-92); background: var(--forest) url('/images/home/innovations/background.svg') left bottom / cover no-repeat; }
+.arrivals-section { overflow: hidden; color: var(--cream-92); background: var(--forest) url('/images/home/innovations/background.svg?v=2') left bottom / cover no-repeat; }
 .arrivals-section :focus-visible, .brand-quote :focus-visible { outline-color: var(--accent-soft); }
 .arrivals-inner { display: grid; grid-template-columns: minmax(230px, .8fr) minmax(0, 2.4fr); align-items: center; gap: clamp(28px, 5vw, 80px); padding-block: var(--section); }
 .arrivals-copy h2 { margin: 0; color: #fff; font-size: clamp(2rem, 3.8vw, 3.2rem); }

@@ -5,7 +5,7 @@
 
 @section('content')
     <section class="auth-page page-shell">
-        <img class="auth-art" src="{{ asset('images/account/niche.svg') }}" alt="" width="620" height="900">
+        <img class="auth-art" src="{{ \App\Support\PublicImage::url('images/account/niche.svg') }}" alt="" width="620" height="900">
         <div class="form-card auth-card">
             <h1>Forgot your password?</h1>
             <p class="form-hint">Enter the email address on your account (customer or admin) and we will send you a secure link to choose a new password.</p>

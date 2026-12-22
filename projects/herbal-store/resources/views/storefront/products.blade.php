@@ -14,7 +14,7 @@
 
 @section('content')
     <section class="catalog-hero">
-        <img class="catalog-hero-art" src="{{ asset('images/catalog/collection-banner.svg') }}" alt="" width="1340" height="420" fetchpriority="high">
+        <img class="catalog-hero-art" src="{{ \App\Support\PublicImage::url('images/catalog/collection-banner.svg') }}" alt="" width="1340" height="420" fetchpriority="high">
         <div class="catalog-hero-copy page-shell">
             <h1>{{ filled($searchTerm) ? 'Results for “'.$searchTerm.'”' : ($activeCategory ?: 'All products') }}</h1>
             <p>Botanical-inspired care for everyday skin and hair rituals.</p>
@@ -75,7 +75,7 @@
                                 : ['gift-preview-promo.svg', 'A little extra care', 'A sample gift-wrap idea', 'Kits', ''];
                         @endphp
                         <a class="catalog-promo {{ $promoTone }}" href="{{ route('products.index', ['category' => $promoCategory]) }}" data-reveal>
-                            <img src="{{ asset('images/catalog/'.$promoImage) }}" alt="" width="400" height="640" loading="lazy">
+                            <img src="{{ \App\Support\PublicImage::url('images/catalog/'.$promoImage) }}" alt="" width="400" height="640" loading="lazy">
                             <span class="catalog-promo-copy">
                                 <strong>{{ $promoTitle }}</strong>
                                 <span>{{ $promoLine }}</span>

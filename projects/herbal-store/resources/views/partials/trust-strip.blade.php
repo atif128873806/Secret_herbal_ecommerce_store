@@ -7,7 +7,7 @@
             ['Kind to skin', 'Kinder to earth', 'trust-04.svg'],
         ] as [$lineOne, $lineTwo, $icon])
             <li>
-                <img src="{{ asset('images/home/trust/'.$icon) }}" alt="" width="34" height="34">
+                <img src="{{ \App\Support\PublicImage::url('images/home/trust/'.$icon) }}" alt="" width="34" height="34">
                 <span><strong>{{ $lineOne }}</strong><br>{{ $lineTwo }}</span>
             </li>
         @endforeach

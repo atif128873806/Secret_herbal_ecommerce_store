@@ -18,12 +18,12 @@
         @endphp
         <div class="press-track">
             @foreach ($pressLogos as $logo => $label)
-                <img src="{{ asset('images/home/press/'.$logo) }}" alt="{{ $label }} · sample logo" loading="lazy">
+                <img src="{{ \App\Support\PublicImage::url('images/home/press/'.$logo) }}" alt="{{ $label }} · sample logo" loading="lazy">
             @endforeach
         </div>
         <div class="press-track" aria-hidden="true">
             @foreach ($pressLogos as $logo => $label)
-                <img src="{{ asset('images/home/press/'.$logo) }}" alt="" loading="lazy">
+                <img src="{{ \App\Support\PublicImage::url('images/home/press/'.$logo) }}" alt="" loading="lazy">
             @endforeach
         </div>
     </div>

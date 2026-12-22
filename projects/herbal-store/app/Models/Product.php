@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PublicImage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -81,11 +82,11 @@ class Product extends Model
     public static function imageUrlFor(?string $path): string
     {
         if (! $path) {
-            return asset('images/home/hero-botanical.svg');
+            return PublicImage::url('images/home/hero-botanical.svg');
         }
 
         return str_starts_with($path, 'uploads/')
             ? Storage::disk('public')->url($path)
-            : asset('images/'.$path);
+            : PublicImage::url('images/'.$path);
     }
 }

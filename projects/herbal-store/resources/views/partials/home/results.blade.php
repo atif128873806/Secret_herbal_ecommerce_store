@@ -14,7 +14,7 @@
     <div class="results-grid">
         @foreach ($stories as $story)
             <article class="result-card" data-reveal style="--i: {{ $loop->index }}">
-                <img src="{{ asset('images/home/results/'.$story['image']) }}" alt="Sample product artwork for {{ $story['name'] }} story" loading="lazy" width="522" height="441">
+                <img src="{{ \App\Support\PublicImage::url('images/home/results/'.$story['image']) }}" alt="Sample product artwork for {{ $story['name'] }} story" loading="lazy" width="522" height="441">
                 <div class="result-card-copy">
                     <blockquote>{{ $story['quote'] }}</blockquote>
                     <p class="result-card-meta"><strong>{{ $story['name'] }}</strong><span>After {{ $story['duration'] }}</span></p>

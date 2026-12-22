@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Support\PublicImage;
 use Database\Seeders\ProductSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
@@ -36,6 +37,25 @@ class MenuAndSearchTest extends TestCase
             $this->assertFileExists(public_path($file));
         }
         $this->assertGreaterThan(0, filesize(public_path('favicon.ico')));
+    }
+
+    public function test_picture_links_change_when_the_picture_changes(): void
+    {
+        $file = 'images/version-test.svg';
+
+        try {
+            file_put_contents(public_path($file), 'old');
+            $old = PublicImage::url($file);
+            file_put_contents(public_path($file), 'new');
+
+            $this->assertStringStartsWith(asset($file).'?v=', $old);
+            $this->assertNotSame($old, PublicImage::url($file));
+        } finally {
+            unlink(public_path($file));
+        }
+
+        $this->assertSame(asset('images/missing.svg'), PublicImage::url('images/missing.svg'));
+        $this->get(route('home'))->assertSee('images/brand/secret-herbals-lockup.svg?v='.hash_file('crc32b', public_path('images/brand/secret-herbals-lockup.svg')), false);
     }
 
     public function test_shop_menu_lists_only_types_with_something_to_show(): void

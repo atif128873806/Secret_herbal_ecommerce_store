@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PublicImage;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
@@ -24,6 +25,6 @@ class ProductImage extends Model
     {
         return str_starts_with($this->path, 'uploads/')
             ? Storage::disk('public')->url($this->path)
-            : asset('images/'.$this->path);
+            : PublicImage::url('images/'.$this->path);
     }
 }

@@ -13,7 +13,7 @@
                 @endphp
                 <article class="review-photo-card carousel-slide" data-slide>
                     <div class="review-photo">
-                        <img src="{{ asset('images/home/reviews/'.$photo) }}" alt="Sample review photo {{ $index }}" loading="lazy" width="348" height="348">
+                        <img src="{{ \App\Support\PublicImage::url('images/home/reviews/'.$photo) }}" alt="Sample review photo {{ $index }}" loading="lazy" width="348" height="348">
                         <span class="review-stars" role="img" aria-label="Sample five out of five stars">★★★★★</span>
                     </div>
                     <div class="review-copy">

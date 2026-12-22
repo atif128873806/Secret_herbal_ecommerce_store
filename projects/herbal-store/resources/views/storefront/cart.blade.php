@@ -16,7 +16,7 @@
                         <a class="button button-quiet button-large" href="{{ route('quiz.show') }}">Find your match</a>
                     </div>
                 </div>
-                <img src="{{ asset('images/cart/empty.svg') }}" alt="" width="560" height="420">
+                <img src="{{ \App\Support\PublicImage::url('images/cart/empty.svg') }}" alt="" width="560" height="420">
             </div>
         @else
             @include('partials.checkout-steps', ['current' => 1])

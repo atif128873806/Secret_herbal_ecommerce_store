@@ -11,7 +11,7 @@
 </head>
 <body class="admin-login-body">
     <main class="admin-login-wrap">
-        <img class="admin-login-logo" src="{{ asset('images/brand/secret-herbals-logo.svg') }}" alt="Secret Herbals by Shazia Saeed" width="400" height="344">
+        <img class="admin-login-logo" src="{{ \App\Support\PublicImage::url('images/brand/secret-herbals-logo.svg') }}" alt="Secret Herbals by Shazia Saeed" width="400" height="344">
         <div class="admin-login-card">
             <p class="admin-eyebrow">Store administration</p>
             <h1>Admin sign in</h1>

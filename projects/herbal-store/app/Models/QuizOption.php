@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PublicImage;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -50,7 +51,7 @@ class QuizOption extends Model
             ? $this->illustration
             : (self::CATEGORY_ILLUSTRATIONS[$this->recommendedCategory?->slug] ?? 'leaf');
 
-        return asset("images/quiz/{$key}.svg");
+        return PublicImage::url("images/quiz/{$key}.svg");
     }
 
     public function question(): BelongsTo

@@ -73,6 +73,9 @@
   `ProductSearch` is the only product search: the catalog page and `/search/suggestions`
   (server-rendered fragment, limiter `search`) both use it. `search.js` must keep sending
   `X-Requested-With`, otherwise Laravel stores the fragment as the page for `back()`.
+- Pictures: the preview server lets browsers keep images for 30 days, so link shipped pictures
+  with `PublicImage::url()` (adds a version from the file's content), never `asset()`. Pictures
+  named in CSS carry a manual `?v=`; raise it when the file changes.
 - SEO: `SeoController` serves dynamic `/robots.txt` (`text/plain`; disallows admin, cart,
   checkout, account, auth, and quiz result; includes `Sitemap:` from `APP_URL`) and
   `/sitemap.xml` (`application/xml`; controller prepends the XML declaration, view

@@ -5,7 +5,7 @@
 
 @section('content')
     <section class="auth-page page-shell">
-        <img class="auth-art" src="{{ asset('images/account/niche.svg') }}" alt="" width="620" height="900">
+        <img class="auth-art" src="{{ \App\Support\PublicImage::url('images/account/niche.svg') }}" alt="" width="620" height="900">
         <div class="form-card auth-card">
             <h1>Create an account</h1>
             <p class="form-hint">Keep track of your orders in one place. Guest checkout is also available.</p>

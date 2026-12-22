@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PublicImage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -69,6 +70,6 @@ class Category extends Model
 
         return str_starts_with($path, 'uploads/')
             ? Storage::disk('public')->url($path)
-            : asset('images/'.$path);
+            : PublicImage::url('images/'.$path);
     }
 }

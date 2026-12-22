@@ -7,7 +7,7 @@
         $seoTitle = trim($__env->yieldContent('title', 'Botanical skincare'));
         $seoDescription = trim($__env->yieldContent('meta_description', 'Shop botanical skincare and hair care from Secret Herbals by Shazia Saeed. Cash on Delivery available.'));
         $seoCanonical = trim($__env->yieldContent('canonical')) ?: url()->current();
-        $seoImage = trim($__env->yieldContent('og_image')) ?: asset('images/brand/secret-herbals-og.png');
+        $seoImage = trim($__env->yieldContent('og_image')) ?: \App\Support\PublicImage::url('images/brand/secret-herbals-og.png');
         $seoImage = str_starts_with($seoImage, 'http') ? $seoImage : url($seoImage);
         $seoType = trim($__env->yieldContent('og_type')) ?: 'website';
         $seoRobots = trim($__env->yieldContent('robots')) ?: 'index, follow';
@@ -51,7 +51,7 @@
     <header class="site-header" data-site-header>
         <div class="header-main page-shell">
             <a class="brand-logo-link" href="{{ route('home') }}" aria-label="Secret Herbals home">
-                <img class="brand-logo" src="{{ asset('images/brand/secret-herbals-lockup.svg') }}" alt="Secret Herbals by Shazia Saeed" width="280" height="112">
+                <img class="brand-logo" src="{{ \App\Support\PublicImage::url('images/brand/secret-herbals-lockup.svg') }}" alt="Secret Herbals by Shazia Saeed" width="280" height="112">
             </a>
             <nav class="primary-nav" aria-label="Main navigation">
                 <details class="shop-menu">
@@ -64,7 +64,7 @@
                             <div class="shop-sheet-foot">
                                 <a class="button button-primary" href="{{ route('products.index') }}">See all products</a>
                                 <a class="menu-quiz" href="{{ route('quiz.show') }}">
-                                    <img src="{{ asset('images/quiz/leaf.svg') }}" alt="" width="56" height="56" loading="lazy">
+                                    <img src="{{ \App\Support\PublicImage::url('images/quiz/leaf.svg') }}" alt="" width="56" height="56" loading="lazy">
                                     <span><b>Not sure where to start?</b><small>Answer a few questions and see a routine for your skin</small></span>
                                 </a>
                             </div>
@@ -121,7 +121,7 @@
                             </a>
                         </div>
                         <a class="menu-quiz" href="{{ route('quiz.show') }}">
-                            <img src="{{ asset('images/quiz/leaf.svg') }}" alt="" width="56" height="56" loading="lazy">
+                            <img src="{{ \App\Support\PublicImage::url('images/quiz/leaf.svg') }}" alt="" width="56" height="56" loading="lazy">
                             <span><b>Skin analysis</b><small>Get a routine for your skin</small></span>
                         </a>
                         <div class="menu-links">
@@ -152,7 +152,7 @@
         <div class="footer-main page-shell">
             <div class="footer-brand">
                 <a class="brand-logo-link footer-brand-logo" href="{{ route('home') }}" aria-label="Secret Herbals home">
-                    <img class="brand-logo" src="{{ asset('images/brand/secret-herbals-logo.svg') }}" alt="Secret Herbals by Shazia Saeed" width="400" height="344" loading="lazy">
+                    <img class="brand-logo" src="{{ \App\Support\PublicImage::url('images/brand/secret-herbals-logo.svg') }}" alt="Secret Herbals by Shazia Saeed" width="400" height="344" loading="lazy">
                 </a>
                 <p class="footer-tagline">Thoughtful botanical care for everyday rituals.</p>
                 <p class="footer-copyright">© {{ now()->year }} Secret Herbals. All rights reserved.</p>

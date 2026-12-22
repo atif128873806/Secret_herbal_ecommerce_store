@@ -48,10 +48,10 @@ class SkinQuizTest extends TestCase
     {
         $option = QuizOption::query()->where('label', 'A targeted serum')->firstOrFail();
         $option->update(['illustration' => null]);
-        $this->assertStringEndsWith('/serum.svg', $option->illustrationUrl());
+        $this->assertStringContainsString('/serum.svg?v=', $option->illustrationUrl());
 
         $option->update(['illustration' => 'missing', 'recommended_category_id' => null]);
-        $this->assertStringEndsWith('/leaf.svg', $option->fresh()->illustrationUrl());
+        $this->assertStringContainsString('/leaf.svg?v=', $option->fresh()->illustrationUrl());
     }
 
     public function test_skin_answers_become_a_morning_and_evening_routine(): void

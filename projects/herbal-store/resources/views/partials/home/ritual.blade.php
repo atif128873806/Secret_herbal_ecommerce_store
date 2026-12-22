@@ -20,7 +20,7 @@
                 @foreach ($ritualSteps as [$step, $category, $asset, $line])
                     <li class="ritual-step" style="--i: {{ $loop->index }}">
                         <a href="{{ route('products.index', ['category' => $category]) }}">
-                            <span class="ritual-arch"><img src="{{ asset('images/home/tiles/'.$asset.'.svg') }}" alt="" loading="lazy" width="360" height="480"></span>
+                            <span class="ritual-arch"><img src="{{ \App\Support\PublicImage::url('images/home/tiles/'.$asset.'.svg') }}" alt="" loading="lazy" width="360" height="480"></span>
                             <span class="ritual-number" aria-hidden="true">
                                 <svg class="ritual-leaf" viewBox="0 0 48 22"><path d="M24 20C22 8 13 2 2 3c2 10 10 16 22 17Z"/><path d="M24 20C26 8 35 2 46 3c-2 10-10 16-22 17Z"/></svg>
                                 {{ $loop->iteration }}

@@ -22,8 +22,8 @@
     <div class="admin-shell">
         <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin navigation">
             <a class="admin-brand" href="{{ route('admin.dashboard') }}" aria-label="Secret Herbals admin dashboard">
-                <img class="admin-brand-lockup" src="{{ asset('images/brand/secret-herbals-lockup.svg') }}" alt="Secret Herbals" width="180" height="72">
-                <img class="admin-brand-mark" src="{{ asset('images/brand/secret-herbals-mark.svg') }}" alt="Secret Herbals" width="181" height="248">
+                <img class="admin-brand-lockup" src="{{ \App\Support\PublicImage::url('images/brand/secret-herbals-lockup.svg') }}" alt="Secret Herbals" width="180" height="72">
+                <img class="admin-brand-mark" src="{{ \App\Support\PublicImage::url('images/brand/secret-herbals-mark.svg') }}" alt="Secret Herbals" width="181" height="248">
                 <span>Admin panel</span>
             </a>
             <nav class="admin-nav" aria-label="Admin sections">

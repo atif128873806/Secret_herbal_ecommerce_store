@@ -11,7 +11,7 @@
                 ['deal-3.svg', 'Little luxuries', 'Rich care for every day.', 'Browse moisturizers', 'Moisturizers', ''],
             ] as [$image, $title, $line, $action, $category, $modifier])
                 <a class="deal-card {{ $modifier }}" href="{{ route('products.index', ['category' => $category]) }}" data-reveal style="--i: {{ $loop->index }}">
-                    <img src="{{ asset('images/home/deals/'.$image) }}" alt="" loading="lazy" width="{{ $loop->first ? 900 : 720 }}" height="{{ $loop->first ? 720 : 360 }}">
+                    <img src="{{ \App\Support\PublicImage::url('images/home/deals/'.$image) }}" alt="" loading="lazy" width="{{ $loop->first ? 900 : 720 }}" height="{{ $loop->first ? 720 : 360 }}">
                     <span class="deal-copy">
                         <strong>{{ $title }}</strong>
                         <span>{{ $line }}</span>

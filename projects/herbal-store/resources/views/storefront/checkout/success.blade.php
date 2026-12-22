@@ -19,7 +19,7 @@
                 </ol>
             </div>
             <div class="order-thanks-art">
-                <img src="{{ asset('images/cart/parcel.svg') }}" alt="" width="620" height="760">
+                <img src="{{ \App\Support\PublicImage::url('images/cart/parcel.svg') }}" alt="" width="620" height="760">
                 <div class="petals" aria-hidden="true">
                     @for ($petal = 0; $petal < 14; $petal++)<span style="--x: {{ ($petal * 37) % 96 }}%; --i: {{ $petal }}; --drift: {{ ($petal % 2 ? 1 : -1) * (18 + $petal * 3) }}px"></span>@endfor
                 </div>

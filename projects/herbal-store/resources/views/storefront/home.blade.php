@@ -19,7 +19,7 @@
                 '@type' => 'Organization',
                 'name' => 'Secret Herbals by Shazia Saeed',
                 'url' => route('home'),
-                'logo' => asset('images/brand/secret-herbals-og.png'),
+                'logo' => \App\Support\PublicImage::url('images/brand/secret-herbals-og.png'),
             ],
         ];
     @endphp

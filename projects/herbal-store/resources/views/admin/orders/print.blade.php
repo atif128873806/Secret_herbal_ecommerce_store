@@ -19,7 +19,7 @@
         <header class="packing-slip-head">
             <div>
                 <div class="packing-slip-brand">
-                    <img src="{{ asset('images/brand/secret-herbals-lockup.svg') }}" alt="Secret Herbals" width="190" height="76">
+                    <img src="{{ \App\Support\PublicImage::url('images/brand/secret-herbals-lockup.svg') }}" alt="Secret Herbals" width="190" height="76">
                 </div>
                 <p class="packing-slip-title">Packing slip</p>
             </div>
