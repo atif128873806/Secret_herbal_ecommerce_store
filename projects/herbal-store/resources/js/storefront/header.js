@@ -5,15 +5,19 @@ if (header) {
     update();
 }
 
-// Search and menu are native <details>; close them on outside click, Escape, or when the other opens.
-const panels = [...document.querySelectorAll('.header-search-panel, .mobile-menu')];
+// Search and menus are native <details>; close them on outside click, Escape, or when the other opens.
+const panels = [...document.querySelectorAll('.header-search-panel, .mobile-menu, .shop-menu')];
 panels.forEach((panel) => {
     panel.addEventListener('toggle', () => {
         if (!panel.open) return;
         panels.filter((other) => other !== panel).forEach((other) => { other.open = false; });
         panel.querySelector('input')?.focus();
     });
-    panel.querySelectorAll('nav a').forEach((link) => link.addEventListener('click', () => { panel.open = false; }));
+    // Tabbing past the last link leaves the panel, so it should not stay open over the page.
+    panel.addEventListener('focusout', (event) => {
+        if (event.relatedTarget && !panel.contains(event.relatedTarget)) panel.open = false;
+    });
+    panel.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => { panel.open = false; }));
 });
 document.addEventListener('click', (event) => {
     panels.forEach((panel) => { if (panel.open && !panel.contains(event.target)) panel.open = false; });

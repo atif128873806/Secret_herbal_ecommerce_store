@@ -6,6 +6,7 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#2D442D">
     <title>Packing slip {{ $order->order_number }} — Secret Herbals</title>
+    @include('partials.icons')
     @vite(['resources/css/admin.css'])
 </head>
 <body class="packing-slip-body">

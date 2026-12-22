@@ -144,3 +144,12 @@ sources:
     summary: User approved deploying the skin quiz to the preview and asked to start on the cart and checkout pages.
     received_at: '2026-12-22'
     extracted_items: [HERB-018, HERB-DEC-017]
+  - id: SRC-USER-016
+    type: user-instruction
+    path: brand/secret-herbals-logo-client-2026-12-22.png
+    roles: [explicit-requirement, visual]
+    authority: user-approved
+    processing_status: processed
+    summary: User approved deploying the cart, supplied the client's gold SH crown logo to use wherever the website shows a logo with edits allowed where needed, and asked for the menu and search to be worked on next.
+    received_at: '2026-12-22'
+    extracted_items: [HERB-019, HERB-020, HERB-DEC-018, HERB-DEC-019]

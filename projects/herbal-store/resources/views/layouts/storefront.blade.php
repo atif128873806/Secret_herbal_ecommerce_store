@@ -29,6 +29,7 @@
     <meta name="twitter:description" content="{{ $seoDescription }}">
     <meta name="twitter:image" content="{{ $seoImage }}">
     <title>{{ $fullTitle }}</title>
+    @include('partials.icons')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
 </head>
@@ -37,8 +38,8 @@
     $layoutWhatsappUrl = \App\Models\Setting::whatsappUrl();
     $layoutCartCount = (int) ($cartCount ?? collect(session('cart', []))->sum());
     $layoutCategory = request()->routeIs('products.index') ? request('category') : null;
+    $layoutCategories = \App\Models\Category::forMenu();
     $layoutNav = [
-        ['Shop', route('products.index'), request()->routeIs('products.*') && ! in_array($layoutCategory, ['Bundles', 'Cleansers', 'Hair Care'], true)],
         ['Collections', route('products.index', ['category' => 'Bundles']), $layoutCategory === 'Bundles'],
         ['Skin care', route('products.index', ['category' => 'Cleansers']), $layoutCategory === 'Cleansers'],
         ['Hair care', route('products.index', ['category' => 'Hair Care']), $layoutCategory === 'Hair Care'],
@@ -53,6 +54,23 @@
                 <img class="brand-logo" src="{{ asset('images/brand/secret-herbals-lockup.svg') }}" alt="Secret Herbals by Shazia Saeed" width="280" height="112">
             </a>
             <nav class="primary-nav" aria-label="Main navigation">
+                <details class="shop-menu">
+                    <summary @class(['is-current' => request()->routeIs('products.*') && ! in_array($layoutCategory, ['Bundles', 'Cleansers', 'Hair Care'], true)])>Shop <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></svg></summary>
+                    <div class="shop-sheet">
+                        <div class="page-shell">
+                            <div class="shop-niches">
+                                @include('partials.category-niches')
+                            </div>
+                            <div class="shop-sheet-foot">
+                                <a class="button button-primary" href="{{ route('products.index') }}">See all products</a>
+                                <a class="menu-quiz" href="{{ route('quiz.show') }}">
+                                    <img src="{{ asset('images/quiz/leaf.svg') }}" alt="" width="56" height="56" loading="lazy">
+                                    <span><b>Not sure where to start?</b><small>Answer a few questions and see a routine for your skin</small></span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </details>
                 @foreach ($layoutNav as [$navLabel, $navUrl, $navActive])
                     <a href="{{ $navUrl }}" @if ($navActive) aria-current="page" @endif>{{ $navLabel }}</a>
                 @endforeach
@@ -62,12 +80,26 @@
                     <summary aria-label="Search products">
                         <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
                     </summary>
-                    <form class="header-search" action="{{ route('products.index') }}" method="get" role="search">
-                        <label class="sr-only" for="site-search">Search products</label>
-                        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
-                        <input id="site-search" name="q" value="{{ request('q') }}" placeholder="Search products" autocomplete="off">
-                        <button class="header-search-submit" type="submit">Search</button>
-                    </form>
+                    <div class="search-sheet">
+                        <form class="header-search" action="{{ route('products.index') }}" method="get" role="search" data-suggest-url="{{ route('search.suggestions') }}">
+                            <label class="sr-only" for="site-search">Search products</label>
+                            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
+                            <input id="site-search" type="search" name="q" value="{{ request('q') }}" placeholder="Search products" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+                            <button class="header-search-submit" type="submit">Search</button>
+                        </form>
+                        <div data-suggestions hidden></div>
+                        <p class="sr-only" role="status" data-suggestions-status></p>
+                        @if ($layoutCategories->isNotEmpty())
+                            <nav class="search-types" aria-label="Browse by type">
+                                <p class="search-label">Browse by type</p>
+                                <div class="category-tabs">
+                                    @foreach ($layoutCategories as $category)
+                                        <a class="category-tab" href="{{ route('products.index', ['category' => $category->name]) }}">{{ $category->name }}</a>
+                                    @endforeach
+                                </div>
+                            </nav>
+                        @endif
+                    </div>
                 </details>
                 <a class="account-link" href="{{ auth()->check() ? route('account.orders') : route('login') }}" aria-label="{{ auth()->check() ? 'My account and orders' : 'Sign in to your account' }}">
                     <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"></circle><path d="M5 20c0-3.4 3.1-5.4 7-5.4s7 2 7 5.4"></path></svg>
@@ -81,18 +113,26 @@
                 <details class="mobile-menu">
                     <summary aria-label="Open navigation menu"><span></span><span></span><span></span></summary>
                     <nav aria-label="Mobile navigation">
-                        <a href="{{ route('products.index') }}">Shop all</a>
-                        <a href="{{ route('products.index', ['category' => 'Bundles']) }}">Collections &amp; bundles</a>
-                        <a href="{{ route('products.index', ['category' => 'Cleansers']) }}">Skin care</a>
-                        <a href="{{ route('products.index', ['category' => 'Hair Care']) }}">Hair care</a>
-                        <a href="{{ route('home') }}#brand-story">Our story</a>
-                        <a href="{{ route('home') }}#best-sellers">Best sellers</a>
-                        <a href="{{ route('home') }}#deals">Bundles and sets</a>
-                        <a href="{{ route('quiz.show') }}">Skin analysis</a>
-                        <a href="{{ route('pages.faq') }}">FAQ</a>
-                        <a href="{{ route('pages.contact') }}">Contact us</a>
-                        <a href="{{ auth()->check() ? route('account.orders') : route('login') }}">{{ auth()->check() ? 'My account & orders' : 'Sign in / Register' }}</a>
-                        <a href="{{ route('cart.index') }}">Cart</a>
+                        <div class="shop-niches">
+                            @include('partials.category-niches')
+                            <a class="shop-niche shop-niche-all" style="--i: {{ $layoutCategories->count() }}" href="{{ route('products.index') }}">
+                                <span class="shop-niche-art"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+                                <span class="shop-niche-name">Shop all</span>
+                            </a>
+                        </div>
+                        <a class="menu-quiz" href="{{ route('quiz.show') }}">
+                            <img src="{{ asset('images/quiz/leaf.svg') }}" alt="" width="56" height="56" loading="lazy">
+                            <span><b>Skin analysis</b><small>Get a routine for your skin</small></span>
+                        </a>
+                        <div class="menu-links">
+                            <a href="{{ route('home') }}#best-sellers">Best sellers</a>
+                            <a href="{{ route('home') }}#deals">Bundles and sets</a>
+                            <a href="{{ route('home') }}#brand-story">Our story</a>
+                            <a href="{{ route('pages.faq') }}">FAQ</a>
+                            <a href="{{ route('pages.contact') }}">Contact us</a>
+                            <a href="{{ route('cart.index') }}">Cart</a>
+                            <a href="{{ auth()->check() ? route('account.orders') : route('login') }}">{{ auth()->check() ? 'My account & orders' : 'Sign in / Register' }}</a>
+                        </div>
                     </nav>
                 </details>
             </div>
@@ -112,7 +152,7 @@
         <div class="footer-main page-shell">
             <div class="footer-brand">
                 <a class="brand-logo-link footer-brand-logo" href="{{ route('home') }}" aria-label="Secret Herbals home">
-                    <img class="brand-logo" src="{{ asset('images/brand/secret-herbals-lockup.svg') }}" alt="Secret Herbals by Shazia Saeed" width="280" height="112" loading="lazy">
+                    <img class="brand-logo" src="{{ asset('images/brand/secret-herbals-logo.svg') }}" alt="Secret Herbals by Shazia Saeed" width="400" height="344" loading="lazy">
                 </a>
                 <p class="footer-tagline">Thoughtful botanical care for everyday rituals.</p>
                 <p class="footer-copyright">© {{ now()->year }} Secret Herbals. All rights reserved.</p>

@@ -6,12 +6,13 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#2D442D">
     <title>Admin sign in — Secret Herbals</title>
+    @include('partials.icons')
     @vite(['resources/css/admin.css'])
 </head>
 <body class="admin-login-body">
     <main class="admin-login-wrap">
+        <img class="admin-login-logo" src="{{ asset('images/brand/secret-herbals-logo.svg') }}" alt="Secret Herbals by Shazia Saeed" width="400" height="344">
         <div class="admin-login-card">
-            <img src="{{ asset('images/brand/secret-herbals-lockup.svg') }}" alt="Secret Herbals" width="200" height="80">
             <p class="admin-eyebrow">Store administration</p>
             <h1>Admin sign in</h1>
             <p class="admin-muted">Sign in with the store admin account to manage orders, deliveries, products, and content.</p>

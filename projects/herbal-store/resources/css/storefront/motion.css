@@ -46,7 +46,10 @@
     .toast { animation: rise 380ms var(--ease) both; }
     .toast.is-leaving { opacity: 0; transform: translateY(10px); transition: opacity 180ms ease, transform 180ms ease; }
     .flash-message { animation: drop 420ms var(--ease) both; }
-    .header-search-panel[open] .header-search, .mobile-menu[open] nav { animation: drop 260ms var(--ease) both; }
+    .header-search-panel[open] .search-sheet, .mobile-menu[open] nav, .shop-menu[open] .shop-sheet { animation: drop 260ms var(--ease) both; }
+    [open] > summary::before { animation: fade 260ms ease both; }
+    [open] .shop-niche { animation: rise 460ms var(--ease) calc(60ms + var(--i) * 35ms) both; }
+    .header-search.is-loading::after { animation: search-sweep 900ms ease-in-out infinite; }
     .success-mark circle, .success-mark path { stroke-dasharray: 1; animation: art-draw 700ms var(--ease) both; }
     .success-mark path { animation-delay: 420ms; }
     .quiz-question.is-entering legend, .quiz-question.is-entering .form-hint { animation: from-right 480ms var(--ease) both; }
@@ -104,6 +107,7 @@
 @keyframes art-lift { from { opacity: 0; transform: translateY(34px); } }
 @keyframes turn { to { transform: rotate(360deg); } }
 @keyframes drop { from { opacity: 0; transform: translateY(-12px); } }
+@keyframes search-sweep { from { background-position: -70% 0; } to { background-position: 170% 0; } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes fill { from { transform: scaleX(0); } }
 @keyframes bump { 40% { transform: scale(1.45); } }

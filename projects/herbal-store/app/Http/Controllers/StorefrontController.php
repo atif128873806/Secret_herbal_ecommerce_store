@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\QuizQuestion;
 use App\Models\Setting;
+use App\Services\ProductSearch;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -21,7 +22,7 @@ class StorefrontController extends Controller
         return view('storefront.home', compact('products', 'newArrivals', 'quizQuestion'));
     }
 
-    public function index(Request $request): View
+    public function index(Request $request, ProductSearch $search): View
     {
         $validated = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
@@ -33,12 +34,7 @@ class StorefrontController extends Controller
         $query = Product::query()->active()->with('category');
 
         if (filled($validated['q'] ?? null)) {
-            $search = trim($validated['q']);
-            $query->where(function ($builder) use ($search): void {
-                $builder->where('name', 'like', "%{$search}%")
-                    ->orWhere('concern', 'like', "%{$search}%")
-                    ->orWhereHas('category', fn ($categoryQuery) => $categoryQuery->where('name', 'like', "%{$search}%"));
-            });
+            $search->filter($query, $validated['q']);
         }
 
         if (filled($validated['category'] ?? null)) {

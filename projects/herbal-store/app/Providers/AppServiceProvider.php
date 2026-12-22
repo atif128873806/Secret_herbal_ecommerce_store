@@ -27,6 +27,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $limits = [
             'cart' => 60,
+            'search' => 240, // one request per pause in typing; mobile customers often share an address
             'checkout' => 15,
             'quiz' => 15,
             'login' => 10,

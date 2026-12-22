@@ -12,10 +12,9 @@ warm cream paper `#FAF4EC`, and surface `#FFFBF6`. The global header follows the
 screenshot's single-bar composition (HERB-DEC-010): a forest-green header with the original
 horizontal Secret Herbals lockup (`public/images/brand/secret-herbals-lockup.svg`) on the
 left, sentence-case navigation centered, and search + cart icons with an orange count badge on
-the right, collapsing to a logo, search, cart, and menu on smaller screens. The stacked
-crest `public/images/brand/secret-herbals-logo.svg` remains available for brand use. Above
-the forest footer sits a cream four-item trust strip; the footer itself contains the lockup
-and copyright, Shop/Explore/Help link columns, a "Need a hand?" help column with
+the right, collapsing to a logo, search, cart, and menu on smaller screens. Above
+the forest footer sits a cream four-item trust strip; the footer itself contains the stacked
+logo and copyright, Shop/Explore/Help link columns, a "Need a hand?" help column with
 admin-managed WhatsApp/email/phone links and an "All contact options" link, and a slim legal
 row (demo-preview note + Returns & refunds, Privacy, Terms, Contact). When a WhatsApp number
 is configured in admin settings, a fixed WhatsApp help button appears site-wide and the
@@ -38,7 +37,17 @@ original sample press wordmarks, and 18 product-packaging illustrations. Keep th
 illustrations in the forest/terracotta/cream palette so banners and product cards stay
 cohesive. The artwork is schematic demo imagery, not approved Herbal product photography.
 
-The brand lockup is Secret Herbals by Shazia Saeed. Product names, prices, reviews, results,
+The logo is the client's gold SH monogram with a five-point crown and "Secret Herbals by Shazia
+Saeed" (HERB-DEC-018), drawn flat by `scripts/generate-logo.py`. Use `secret-herbals-lockup.svg`
+in bars, `secret-herbals-logo.svg` (stacked) where there is height, and `secret-herbals-mark.svg`
+below about 60px wide. The gold only reads on forest green or darker, so never place it straight
+on cream or white; put a forest badge behind it. Gold belongs to the logo, not to the interface.
+
+Shop menu and search (HERB-DEC-019): product types stand in the same arched niches as the rest of
+the store, one row on desktop and three across on phones. Opened panels dim the page behind them,
+and a click on the dimmed page closes them. Search opens with best sellers, so it is never empty.
+
+Product names, prices, reviews, results,
 press names, trust claims, and offers remain clearly labeled development demos; a visible
 demo-preview notice separates them from approved Herbal data. Do not present sample stories,
 counts, or reviews as verified Herbal claims. No third-party Jenpharm navigation links are
@@ -102,7 +111,7 @@ content surfaces, with a compact top bar and a slide-in mobile sidebar (Menu but
 `aria-expanded`, focus move into nav, Escape/backdrop close). On desktop the top bar also has
 an icon button (panel-left collapse/expand) that collapses the sidebar to an 84px icon rail
 showing section dividers, one functional icon per link (text visually hidden for assistive
-tech, with `title` tooltips), the crest mark, and an icon sign-out button; the state persists
+tech, with `title` tooltips), the SH crown mark, and an icon sign-out button; the state persists
 in `localStorage` and the button exposes `aria-controls`, `aria-expanded`, and a dynamic
 label/title. Every link also shows its icon when expanded. Tables are horizontally
 scrollable on narrow screens without body overflow; dashboard cards present Today at a

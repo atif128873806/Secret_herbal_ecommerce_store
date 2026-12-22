@@ -37,4 +37,5 @@
   rework (illustrated answers, growing progress plant, morning/evening routine) (2026-12-22);
   implemented as HERB-017/HERB-DEC-016.
 - `SRC-USER-015`: user approved deploying the quiz and starting on the cart and checkout pages
+- `SRC-USER-016`: client's gold SH logo (`brand/secret-herbals-logo-client-2026-12-22.png`); user approved deploying the cart, asked for the logo on the site, then the menu and search
   (2026-12-22); implemented as HERB-018/HERB-DEC-017.

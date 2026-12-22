@@ -68,6 +68,11 @@
   at 02:30 and needs the server's `schedule:run` cron plus the PHP zip extension.
 - `defer()` must be imported as `use function Illuminate\Support\defer;` because PHP builds
   with Swoole define a global function of that name.
+- Menu and search: `Category::forMenu()` feeds the shop menu and search chips (types without
+  visible products are left out; the picture is the category upload, else its leading product).
+  `ProductSearch` is the only product search: the catalog page and `/search/suggestions`
+  (server-rendered fragment, limiter `search`) both use it. `search.js` must keep sending
+  `X-Requested-With`, otherwise Laravel stores the fragment as the page for `back()`.
 - SEO: `SeoController` serves dynamic `/robots.txt` (`text/plain`; disallows admin, cart,
   checkout, account, auth, and quiz result; includes `Sitemap:` from `APP_URL`) and
   `/sitemap.xml` (`application/xml`; controller prepends the XML declaration, view

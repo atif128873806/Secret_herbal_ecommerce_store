@@ -1,4 +1,5 @@
 import './storefront/header';
+import './storefront/search';
 import './storefront/cart';
 import './storefront/carousel';
 import './storefront/product';
