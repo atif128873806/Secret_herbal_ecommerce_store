@@ -30,7 +30,7 @@
             <form class="quiz-form" action="{{ route('quiz.submit') }}" method="post" data-quiz>
                 @csrf
                 <div class="quiz-progress" data-quiz-progress hidden>
-                    @include('partials.quiz.vine', ['steps' => $questions->count()])
+                    @include('partials.vine', ['steps' => $questions->count()])
                     <p aria-live="polite" data-quiz-status></p>
                 </div>
                 @foreach ($questions as $question)

@@ -9,7 +9,7 @@ if (steps.length > 0) {
     const next = form.querySelector('[data-quiz-next]');
     const submit = form.querySelector('[data-quiz-submit]');
     const progress = form.querySelector('[data-quiz-progress]');
-    const vine = form.querySelector('[data-quiz-vine]');
+    const vine = form.querySelector('[data-vine]');
     const answered = (step) => Boolean(step.querySelector('input:checked'));
     let current = 0;
     let advancing;

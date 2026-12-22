@@ -8,6 +8,7 @@ use App\Services\CartService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class CartController extends Controller
@@ -32,7 +33,26 @@ class CartController extends Controller
             'freeDeliveryThreshold' => $freeDeliveryThreshold,
             'amountToFreeDelivery' => $amountToFreeDelivery,
             'deliveryFee' => $deliveryFee,
+            'suggestions' => $this->suggestions($cart['items']),
         ]);
+    }
+
+    /**
+     * Four available products that are not in the cart, starting with kinds the cart lacks.
+     *
+     * @param  Collection<int, array{product: Product, quantity: int, problem: ?string}>  $items
+     * @return Collection<int, Product>
+     */
+    private function suggestions(Collection $items): Collection
+    {
+        $products = $items->pluck('product');
+        $categories = $products->pluck('category_id')->filter()->unique()->values()->all();
+
+        return Product::query()->active()->whereKeyNot($products->pluck('id')->all())
+            ->where(fn ($query) => $query->whereNull('stock_quantity')->orWhere('stock_quantity', '>', 0))
+            ->orderByDesc('is_featured')->orderBy('sort_order')->get()
+            ->sortBy(fn (Product $product): bool => in_array($product->category_id, $categories, true))
+            ->take(4)->values();
     }
 
     public function store(Request $request, Product $product, CartService $cartService): RedirectResponse|JsonResponse

@@ -62,6 +62,14 @@ then a checklist that adds the routine to the cart. Its wording orders product t
 common use and never promises results. Sample stories and reviews stay labeled as samples. The old video section
 was removed because no videos exist; its poster files are still generated but not displayed.
 
+Cart, checkout and confirmation share a three-step header. The cart changes in place, with Undo
+after a removal; the free-delivery vine flowers when the order qualifies and appears only when a
+threshold is set. The empty cart shows a basket illustration and best sellers. Checkout is one
+page with three sections joined by a stem that fills as each is finished; mistakes are named
+when a field is left. On phones the order summary folds to one line and the cart keeps a
+checkout bar in reach. The confirmation has the one celebration in the flow (petals fall once)
+and says what happens next.
+
 Motion rules: all animation is in `resources/css/storefront/motion.css` under
 `prefers-reduced-motion: no-preference`. One large moment (the hero assembling), then quiet
 scroll reveals, the ritual vine drawing itself, the order-confirmed check, and short feedback

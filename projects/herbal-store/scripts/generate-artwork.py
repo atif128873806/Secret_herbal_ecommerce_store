@@ -457,6 +457,46 @@ def make_quiz():
         write(ROOT / f'quiz/{name}.svg', content)
 
 
+# --- cart and checkout ----------------------------------------------------
+
+def basket(cx, base, half, height):
+    """An open woven basket standing on `base`."""
+    top = base - height
+    inset = half * .16
+    body = f'M{cx - half} {top} H{cx + half} L{cx + half - inset:.0f} {base - 10} Q{cx + half - inset - 2:.0f} {base} {cx + half - inset - 14:.0f} {base} H{cx - half + inset + 14:.0f} Q{cx - half + inset + 2:.0f} {base} {cx - half + inset:.0f} {base - 10} Z'
+    rows = ''.join(f'<path d="M{cx - half + inset * (i / 6):.0f} {top + 22 + i * (height - 34) / 5:.0f} H{cx + half - inset * (i / 6):.0f}"/>' for i in range(5))
+    slats = ''.join(f'<path d="M{cx + x} {top + 6} L{cx + x * .86:.0f} {base - 6}"/>' for x in range(-round(half * .8), round(half * .9), round(half * .2)))
+    return (ground_shadow(cx, base, half * 1.1)
+            + f'<path d="M{cx - half * .82:.0f} {top} C{cx - half * .8:.0f} {top - half * 1.35:.0f} {cx + half * .8:.0f} {top - half * 1.35:.0f} {cx + half * .82:.0f} {top}" fill="none" stroke="{COFFEE}" stroke-width="11" stroke-linecap="round"/>'
+            + f'<ellipse cx="{cx}" cy="{top}" rx="{half}" ry="{half * .14:.0f}" fill="#8a5b36"/>'
+            + shaded(f'<path d="{body}" fill="{{fill}}"/>', WOOD)
+            + f'<g fill="none" stroke="{SHADE}" stroke-width="2.4" opacity=".2">{rows}{slats}</g>'
+            + shaded(rect(cx - half - 5, top - 8, half * 2 + 10, 18, 9), COFFEE))
+
+
+def parcel(cx, base, w, h):
+    """A kraft box tied with twine and a sprig."""
+    x, y = cx - w / 2, base - h
+    return (ground_shadow(cx, base, w * .66) + shaded(rect(x, y, w, h, 6), WOOD) + shaded(rect(x - 7, y - 20, w + 14, 42, 6), '#d3a97b')
+            + f'<path d="M{cx} {y - 20} V{base}" stroke="{SURFACE}" stroke-width="6"/><path d="M{x} {y + h * .56} H{x + w}" stroke="{SURFACE}" stroke-width="6"/>'
+            + plant(cx - 4, y - 14, -62, .62, '#5f7351', 1, 'leaf') + plant(cx + 4, y - 14, 58, .56, SAGE, 1, 'eucalyptus')
+            + f'<g fill="none" stroke="{SURFACE}" stroke-width="5" stroke-linecap="round"><path d="M{cx} {y - 18} c-34 -34 -52 -6 0 0 c52 -6 34 -34 0 0"/></g>'
+            + label(cx, base - h * .36, 104, ('With care',)))
+
+
+def make_cart():
+    out = [svg_open(560, 420), niche(280, 356, 132, 40, '#e0d3bc'), plant(96, 362, -8, 1.35, '#5f7351', .85, 'leaf'),
+           plant(466, 362, 9, 1.2, SAGE, .75, 'eucalyptus'), '<rect x="24" y="356" width="512" height="10" rx="5" fill="#d8c8ad"/>',
+           basket(280, 356, 92, 104), '</svg>']
+    write(ROOT / 'cart/empty.svg', ''.join(out))
+
+    bg, inner, ledge, green = TONES['forest']
+    out = [svg_open(620, 760), f'<rect width="620" height="760" fill="{bg}"/>', niche(310, 640, 206, 90, inner),
+           plant(72, 650, -8, 2.3, green, .8, 'leaf'), plant(556, 650, 8, 2.05, green, .7, 'eucalyptus'),
+           f'<rect y="636" width="620" height="124" fill="{ledge}"/>', plinth(310, 588, 158, 676, '#c9a37c'), parcel(310, 592, 212, 176), '</svg>']
+    write(ROOT / 'cart/parcel.svg', ''.join(out))
+
+
 # --- catalog --------------------------------------------------------------
 
 def make_catalog():
@@ -563,6 +603,7 @@ if __name__ == '__main__':
     make_reviews()
     make_video_posters()
     make_quiz()
+    make_cart()
     make_catalog()
     make_backgrounds()
     make_trust_icons()

@@ -36,3 +36,5 @@
 - `SRC-USER-014`: user approved merging the redesign and starting the proposed skin quiz
   rework (illustrated answers, growing progress plant, morning/evening routine) (2026-12-22);
   implemented as HERB-017/HERB-DEC-016.
+- `SRC-USER-015`: user approved deploying the quiz and starting on the cart and checkout pages
+  (2026-12-22); implemented as HERB-018/HERB-DEC-017.

@@ -41,8 +41,9 @@
 .toast { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 10px 16px 10px 10px; border-radius: 18px; color: var(--cream-92); background: var(--forest-deep); box-shadow: var(--shadow-l); font-size: 14.5px; line-height: 1.4; pointer-events: auto; }
 .toast img { width: 52px; height: 58px; border-radius: 10px; object-fit: cover; }
 .toast.is-error { grid-template-columns: 1fr; padding: 16px 18px; background: var(--danger); }
-.toast a { padding: 10px 0; color: #f0c39d; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
-.toast a:focus-visible { outline-color: var(--accent-soft); }
+.toast a, .toast button { padding: 10px 0; color: #f0c39d; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
+.toast button { min-height: 44px; border: 0; background: none; cursor: pointer; }
+.toast a:focus-visible, .toast button:focus-visible { outline-color: var(--accent-soft); }
 .has-whatsapp .toast-region { bottom: 84px; }
 
 /* Trust strip and footer */

@@ -7,16 +7,6 @@
 
 .quiz-progress { text-align: center; }
 .quiz-progress p { margin: 10px 0 0; color: var(--muted); font-size: 15px; font-weight: 600; }
-.quiz-vine { --growth: 1; position: relative; height: 60px; margin-inline: 14px 26px; }
-.quiz-vine-stem { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke-width: 2.6; stroke-linecap: round; }
-.quiz-vine-guide { stroke: var(--border); stroke-width: 1.6; }
-.quiz-vine-grown { stroke: #5f7351; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--growth)); }
-.quiz-vine-leaf, .quiz-vine-flower { position: absolute; top: var(--y); transform: scale(clamp(0, calc((var(--growth) - var(--at)) * 14), 1)); }
-.quiz-vine-leaf { left: calc(var(--at) * 100%); width: 25px; margin-top: -7px; rotate: var(--turn); transform-origin: 0 50%; }
-.quiz-vine-leaf svg { display: block; width: 100%; fill: #7d9068; }
-.quiz-vine-flower { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
-.quiz-vine-flower svg { display: block; width: 100%; fill: #fff; stroke: #cfae91; stroke-width: .7; }
-.quiz-vine-flower circle { fill: #dfa03c; stroke: none; }
 
 .quiz-question { min-width: 0; margin: 0; padding: 0; border: 0; text-align: center; }
 .quiz-question legend { width: 100%; padding: 0; color: var(--forest); font-size: clamp(1.6rem, 3.4vw, 2.6rem); font-weight: 700; line-height: 1.12; letter-spacing: -.025em; text-wrap: balance; }
@@ -106,9 +96,9 @@
     .quiz-form { gap: 14px; }
     .quiz-progress p { margin-top: -4px; }
     .quiz-question .form-hint { margin-top: 6px; font-size: 14px; line-height: 1.45; }
-    .quiz-vine-leaf { width: 19px; }
-    .quiz-vine-leaf:nth-of-type(even) { display: none; }
-    .quiz-vine-flower { width: 36px; height: 36px; margin: -18px 0 0 -18px; }
+    .vine-leaf { width: 19px; }
+    .vine-leaf:nth-of-type(even) { display: none; }
+    .vine-flower { width: 36px; height: 36px; margin: -18px 0 0 -18px; }
     .quiz-options { flex-direction: column; flex-wrap: nowrap; gap: 7px; margin-top: 12px; }
     .quiz-option { width: 100%; flex-direction: row; gap: 16px; padding: 6px 16px 6px 6px; border: 1.5px solid var(--border); border-radius: var(--radius-m); background: var(--surface); text-align: left; }
     .quiz-option:has(:checked) { border-color: var(--forest); background: #f1f1e4; }

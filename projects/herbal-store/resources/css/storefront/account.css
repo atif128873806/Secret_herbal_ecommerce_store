@@ -1,0 +1,30 @@
+/* Sign in and account */
+.account-page { padding-block: clamp(36px, 5vw, 72px) var(--section); }
+/* Sign in, registration and password pages */
+.auth-page { display: grid; max-width: 1080px; grid-template-columns: minmax(0, .85fr) minmax(0, 1fr); align-items: stretch; padding-block: clamp(28px, 5vw, 72px) var(--section); }
+.auth-art { width: 100%; height: 100%; min-height: 560px; border-radius: var(--radius-l) 0 0 var(--radius-l); object-fit: cover; object-position: center 80%; }
+.auth-card { display: flex; justify-content: center; flex-direction: column; border-radius: 0 var(--radius-l) var(--radius-l) 0; }
+
+.account-heading { display: flex; max-width: none; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 18px; }
+.order-history { display: grid; gap: 18px; }
+.order-card { padding: clamp(18px, 2.4vw, 28px); border-radius: var(--radius-l); background: var(--surface); box-shadow: var(--shadow-s); }
+.order-card-head, .order-card-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.order-card-head { padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+.order-card-head h2 { margin: 0 0 4px; font-size: 1.2rem; }
+.order-card-head p { margin: 0; color: var(--muted); font-size: 14.5px; }
+.order-badges { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 8px; }
+.order-line-items { display: grid; gap: 8px; margin: 0; padding: 16px 0; list-style: none; font-size: 15px; }
+.order-line-items li { display: flex; justify-content: space-between; gap: 18px; }
+.order-card-foot { padding-top: 14px; border-top: 1px solid var(--border); font-size: 15px; }
+.status-badge { display: inline-flex; padding: 4px 11px; border: 1px solid transparent; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.status-pending, .delivery-pending { border-color: #ecd6a8; color: #6d4b16; background: #fbf0d7; }
+.status-confirmed, .status-packed, .delivery-out_for_delivery { border-color: #bcdbe6; color: #1d4f63; background: #e3f1f6; }
+.status-dispatched { border-color: #d8c6ec; color: #5b3b84; background: #efe7f8; }
+.status-delivered, .delivery-delivered { border-color: #bcdcc5; color: #1f5a34; background: #e4f2e7; }
+.status-cancelled, .delivery-cancelled, .delivery-failed { border-color: #e8bdb5; color: var(--danger); background: #fbe9e5; }
+
+@media (max-width: 760px) {
+    .auth-page { grid-template-columns: 1fr; }
+    .auth-art { height: 210px; min-height: 0; border-radius: var(--radius-l) var(--radius-l) 0 0; object-position: center 77%; }
+    .auth-card { border-radius: 0 0 var(--radius-l) var(--radius-l); }
+}

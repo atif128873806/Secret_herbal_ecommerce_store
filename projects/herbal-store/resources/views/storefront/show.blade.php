@@ -107,7 +107,7 @@
         </div>
     </section>
     @if ($detailInStock)
-        <div class="buy-bar" data-buy-bar inert>
+        <div class="buy-bar" data-buy-bar="detail-add-form" inert>
             <img src="{{ $product->imageUrl() }}" alt="" width="44" height="48">
             <span class="buy-bar-copy"><strong>{{ $product->name }}</strong><span>Rs. {{ number_format($product->price) }}</span></span>
             <button class="button button-primary" type="submit" form="detail-add-form">Add to cart</button>

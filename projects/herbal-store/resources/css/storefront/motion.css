@@ -53,10 +53,10 @@
     .quiz-question.is-returning { animation: from-left 480ms var(--ease) both; }
     .quiz-question.is-entering .quiz-option { animation: art-lift 620ms var(--ease) calc(var(--i) * 70ms) both; }
 
-    /* The quiz vine: the stem runs ahead and each leaf opens as it is reached */
-    .quiz-vine-grown { transition: stroke-dashoffset 1s cubic-bezier(.4, 0, .2, 1); }
-    .quiz-vine-leaf { transition: transform 520ms var(--ease) 260ms; }
-    .quiz-vine-flower { transition: transform 700ms cubic-bezier(.3, 1.5, .5, 1) 420ms; }
+    /* The progress vine: the stem runs ahead and each leaf opens as it is reached */
+    .vine-grown { transition: stroke-dashoffset 1s cubic-bezier(.4, 0, .2, 1); }
+    .vine-leaf { transition: transform 520ms var(--ease) 260ms; }
+    .vine-flower { transition: transform 700ms cubic-bezier(.3, 1.5, .5, 1) 420ms; }
     .quiz-option input::after { transition: transform 260ms cubic-bezier(.3, 1.6, .5, 1), opacity 120ms ease; }
     .quiz-option-art { transition: box-shadow var(--medium) var(--ease); }
 
@@ -70,7 +70,19 @@
     .routine-panel.is-waiting li::before { transform: scaleY(0); }
     .carousel-slide.is-entering { animation: rise 420ms var(--ease) both; }
     .detail-image.is-swapping { animation: fade 300ms ease both; }
-    .free-delivery-track span { animation: fill 900ms var(--ease) both; transform-origin: left; }
+    .summary-grand-total dd.is-updated { animation: total-change 520ms var(--ease); }
+
+    /* Checkout: finished steps tick, and petals fall once when the order is in */
+    .checkout-steps .is-current .step-mark { animation: mark-pop 520ms var(--ease) both; }
+    .checkout-steps li.is-done:not(:last-child)::after { animation: fill 700ms var(--ease) both; transform-origin: left; }
+    .section-mark { transition: background-color var(--medium) ease, border-color var(--medium) ease; }
+    .section-mark svg { transition: transform 360ms cubic-bezier(.3, 1.6, .5, 1), opacity 140ms ease; }
+    .section-mark b { transition: opacity 140ms ease; }
+    .checkout-section::before { transition: transform 700ms var(--ease); }
+    .order-thanks-art img { animation: art-settle 1.1s var(--ease) both; }
+    .next-steps li { animation: rise 560ms var(--ease) calc(500ms + var(--i) * 160ms) both; }
+    .petals { display: block; }
+    .petals span { animation: petal-fall 3.6s cubic-bezier(.35, .1, .6, 1) calc(var(--i) * 130ms) both; }
 
     .press-marquee { animation: marquee 60s linear infinite; }
     .press-marquee:hover, .press-marquee.is-paused { animation-play-state: paused; }
@@ -95,6 +107,10 @@
 @keyframes fade { from { opacity: 0; } }
 @keyframes fill { from { transform: scaleX(0); } }
 @keyframes bump { 40% { transform: scale(1.45); } }
+@keyframes total-change { 0% { color: var(--accent-deep); transform: translateY(-6px); } }
+@keyframes mark-pop { from { transform: scale(.5); } 60% { transform: scale(1.12); } }
+@keyframes art-settle { from { opacity: 0; transform: scale(1.06); } }
+@keyframes petal-fall { 0% { opacity: 0; transform: translate(0, -40px) rotate(0); } 12% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--drift), 620px) rotate(420deg); } }
 @keyframes marquee { to { transform: translateX(-50%); } }
 
 @media print {

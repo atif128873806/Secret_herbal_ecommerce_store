@@ -136,3 +136,15 @@
     .carousel-slide { flex-basis: min(66vw, 280px); }
     .category-tabs { flex-wrap: nowrap; margin-inline: calc(var(--gutter) * -1); padding: 4px var(--gutter); overflow-x: auto; scrollbar-width: none; }
 }
+
+/* Progress drawn as a growing vine (partials/vine) */
+.vine { --growth: 1; position: relative; height: 60px; margin-inline: 14px 26px; }
+.vine-stem { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke-width: 2.6; stroke-linecap: round; }
+.vine-guide { stroke: var(--border); stroke-width: 1.6; }
+.vine-grown { stroke: #5f7351; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--growth)); }
+.vine-leaf, .vine-flower { position: absolute; top: var(--y); transform: scale(clamp(0, calc((var(--growth) - var(--at)) * 14), 1)); }
+.vine-leaf { left: calc(var(--at) * 100%); width: 25px; margin-top: -7px; rotate: var(--turn); transform-origin: 0 50%; }
+.vine-leaf svg { display: block; width: 100%; fill: #7d9068; }
+.vine-flower { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
+.vine-flower svg { display: block; width: 100%; fill: #fff; stroke: #cfae91; stroke-width: .7; }
+.vine-flower circle { fill: #dfa03c; stroke: none; }

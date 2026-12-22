@@ -14,17 +14,22 @@ if (gallery) {
     }));
 }
 
-// Small screens: keep "Add to cart" in reach once the real button has scrolled away.
-const buyBar = document.querySelector('[data-buy-bar]');
-const buyForm = document.getElementById('detail-add-form');
-if (buyBar && buyForm) {
-    // The huge bottom margin counts "still below" as visible, so jumping straight past the form is noticed too.
+// Small screens: keep the main button in reach while it is off screen.
+export function watchBuyBar(root = document) {
+    const bar = root.querySelector('[data-buy-bar]');
+    const target = bar && document.getElementById(bar.dataset.buyBar);
+    if (!target) return;
+    // On product pages the huge bottom margin counts "still below" as visible, so the bar waits
+    // until the form has been passed. The cart shows it whenever the button cannot be seen.
+    const rootMargin = 'buyBarAlways' in bar.dataset ? '0px' : '0px 0px 100000px 0px';
     new IntersectionObserver(([entry]) => {
         const show = !entry.isIntersecting;
-        buyBar.classList.toggle('is-visible', show);
-        buyBar.inert = !show;
-    }, { rootMargin: '0px 0px 100000px 0px' }).observe(buyForm);
+        bar.classList.toggle('is-visible', show);
+        bar.inert = !show;
+    }, { rootMargin }).observe(target);
 }
+
+watchBuyBar();
 
 // Carry the clicked product picture across to its own page (browsers with view transitions).
 if ('onpageswap' in window) {

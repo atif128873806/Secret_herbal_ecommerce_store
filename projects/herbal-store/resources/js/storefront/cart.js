@@ -8,7 +8,7 @@ function dismiss(toast) {
     setTimeout(() => toast.remove(), 200);
 }
 
-function showToast(message, { image, error = false } = {}) {
+export function showToast(message, { image, error = false, action } = {}) {
     if (!region) return;
     clearTimeout(dismissTimer);
 
@@ -23,7 +23,17 @@ function showToast(message, { image, error = false } = {}) {
     const text = document.createElement('span');
     text.textContent = message;
     toast.append(text);
-    if (!error) {
+    if (action) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = action.label;
+        button.addEventListener('click', () => {
+            clearTimeout(dismissTimer);
+            dismiss(toast);
+            action.run();
+        });
+        toast.append(button);
+    } else if (!error) {
         const link = document.createElement('a');
         link.href = region.dataset.cartUrl;
         link.textContent = 'View cart';
@@ -38,9 +48,10 @@ function showToast(message, { image, error = false } = {}) {
     schedule();
 }
 
-function setCartCount(count) {
+export function setCartCount(count) {
     const badge = document.querySelector('[data-cart-count]');
     if (!badge) return;
+    if (badge.textContent === String(count) && !badge.hidden) return;
     badge.textContent = count;
     badge.hidden = count === 0;
     badge.closest('[data-cart-link]')?.setAttribute('aria-label', `Cart, ${count} ${count === 1 ? 'item' : 'items'}`);
@@ -71,6 +82,7 @@ document.addEventListener('submit', async (event) => {
         if (response.ok) {
             setCartCount(result.count);
             showToast(result.message, { image: form.dataset.image });
+            document.dispatchEvent(new CustomEvent('cart:added'));
             label.textContent = 'Added';
             button.classList.add('is-done');
             setTimeout(() => {
@@ -89,29 +101,23 @@ document.addEventListener('submit', async (event) => {
     }
 });
 
-document.querySelectorAll('[data-stepper]').forEach((stepper) => {
-    const input = stepper.querySelector('input');
-    const buttons = [...stepper.querySelectorAll('[data-step]')];
-    const sync = () => buttons.forEach((button) => {
-        const next = Number(input.value) + Number(button.dataset.step);
-        button.disabled = input.disabled || next < Number(input.min) || next > Number(input.max);
-    });
-    buttons.forEach((button) => button.addEventListener('click', () => {
-        const next = Number(input.value || input.min) + Number(button.dataset.step);
-        input.value = Math.min(Number(input.max), Math.max(Number(input.min), next));
+export function enhanceSteppers(root = document) {
+    root.querySelectorAll('[data-stepper]').forEach((stepper) => {
+        const input = stepper.querySelector('input');
+        const buttons = [...stepper.querySelectorAll('[data-step]')];
+        const sync = () => buttons.forEach((button) => {
+            const next = Number(input.value) + Number(button.dataset.step);
+            button.disabled = input.disabled || next < Number(input.min) || next > Number(input.max);
+        });
+        buttons.forEach((button) => button.addEventListener('click', () => {
+            const next = Number(input.value || input.min) + Number(button.dataset.step);
+            input.value = Math.min(Number(input.max), Math.max(Number(input.min), next));
+            sync();
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+        }));
+        input.addEventListener('input', sync);
         sync();
-        input.dispatchEvent(new Event('change', { bubbles: true }));
-    }));
-    input.addEventListener('input', sync);
-    sync();
-});
-
-// Cart page: save a new quantity shortly after the last change, so "Update" is not needed.
-document.querySelectorAll('[data-quantity-form]').forEach((form) => {
-    let timer;
-    form.classList.add('is-enhanced');
-    form.addEventListener('change', () => {
-        clearTimeout(timer);
-        timer = setTimeout(() => form.requestSubmit(), 500);
     });
-});
+}
+
+enhanceSteppers();

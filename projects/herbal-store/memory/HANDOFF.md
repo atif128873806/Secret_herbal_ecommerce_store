@@ -6,11 +6,11 @@ workspace/MEMORY_MODEL.md).
 - Goal: Laravel 13 Secret Herbals storefront + COD backend/admin panel (`HERB-012`,
   `HERB-DEC-011`), dashboard charts (`HERB-013`, `HERB-DEC-012`), and approved Launch
   Readiness pass (`HERB-014`, `HERB-DEC-013`, `SRC-USER-011`).
-- Storefront redesign (`HERB-016`, `HERB-DEC-015`) is on `main` (`1248e52`), pushed to
-  GitHub and deployed to the preview 2026-12-22; client approval pending.
-- Skin quiz rework (`HERB-017`, `HERB-DEC-016`) is on branch `skin-quiz`: not merged, not
-  deployed, awaiting user review. Deploying it needs `php artisan migrate --force`
-  (`quiz_options.illustration`). Rules in DESIGN.md, code in ARCHITECTURE.md.
+- Storefront redesign (`HERB-016`) and skin quiz (`HERB-017`) are on `main` (`2f3b274`), pushed
+  to GitHub and deployed to the preview 2026-12-22; client approval pending.
+- Cart, checkout and confirmation redesign (`HERB-018`, `HERB-DEC-017`) is on branch
+  `cart-checkout`: not merged, not deployed, awaiting user review. No migration needed. Rules in
+  DESIGN.md, code in ARCHITECTURE.md.
 - Storefront: home, catalog, product detail/gallery, cart, COD checkout (guest + customer
   accounts, order history), cosmetic quiz, six policy/contact/FAQ pages, dynamic SEO meta +
   JSON-LD, `noindex` on private pages, self-hosted Montserrat, free-delivery progress/estimate,
@@ -28,7 +28,7 @@ workspace/MEMORY_MODEL.md).
 - Local state: DB migrated 2026-12-22 (6 orders, 18 products intact); pre-change copies
   in `storage/backups/` (latest `pre-quiz-pictures-20261222.sqlite`); no order-alert email set; `MAIL_MAILER=log`;
   timezone `Asia/Karachi`; server at `http://localhost:8000`.
-- Last verified 2026-12-22: 123 tests pass; `npm run build` passes; headless Chromium pages and
+- Last verified 2026-12-22: 128 tests pass; `npm run build` passes; headless Chromium pages and
   flows clean at 390-1920 (use one database copy per browser process; SQLite locks). Not
   tested: Safari, Firefox, real phones, preview admin sign-in, MySQL, live SMTP.
 - Pint reports style issues in 10 older files the redesign did not touch.
@@ -45,7 +45,7 @@ workspace/MEMORY_MODEL.md).
   `X-Robots-Tag: noindex, nofollow`; preview admin credentials shared only in chat.
   Daily `store:backup` runs from `/etc/cron.d/secret-herbals`; pre-deploy copies and
   deploy scripts with rollback in `/root/secret-herbals-backups/` (latest
-  `deploy-6a75fca.sh`, `20261222-pre-redesign/`).
+  `deploy-2f3b274.sh`, `20261222-pre-quiz/`).
 - Upload limits: `public/.user.ini` sets 5 MB per image and 15 MB per upload for this site only
   (PHP-FPM; `artisan serve` ignores it).
 - Launch blockers: approved Herbal catalog data/photos (`HERB-TASK-004`); owner-confirmed
@@ -53,5 +53,5 @@ workspace/MEMORY_MODEL.md).
   provider credentials (`MAIL_MAILER=log` locally); production env/hosting and public
   `APP_URL`. No live payment gateway, courier/SMS/WhatsApp automation, newsletter/social,
   public tracking, or analytics.
-- Next action: user reviews the quiz, then merge and deploy; next design ideas are
-  ingredients, cart/checkout, menu/search, and story/FAQ/contact pages; collect the launch inputs above.
+- Next action: user reviews cart and checkout, then merge and deploy; next design
+  ideas are ingredients, menu/search, and story/FAQ/contact pages; collect the launch inputs above.
