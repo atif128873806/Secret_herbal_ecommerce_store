@@ -117,3 +117,12 @@ sources:
     summary: User asked for a backend/admin security review, then asked for every reported issue and every listed addition (order editing, CSV export, in-panel new-order alerts, admin activity log, customer data deletion, automatic backups, stock tracking) to be completed using subagents.
     received_at: '2026-12-22'
     extracted_items: [HERB-015, HERB-DEC-014]
+  - id: SRC-USER-013
+    type: user-instruction
+    path: CLIENT_BRIEF.md
+    roles: [explicit-requirement]
+    authority: user-approved
+    processing_status: processed
+    summary: User asked to analyze and audit the project and improve the current front-end UI/UX and design, making it more visual with animations and a professional finish, using any suitable tools.
+    received_at: '2026-12-22'
+    extracted_items: [HERB-016, HERB-DEC-015]

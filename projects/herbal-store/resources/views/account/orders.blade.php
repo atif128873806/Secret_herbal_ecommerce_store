@@ -7,7 +7,6 @@
     <section class="account-page page-shell">
         <div class="page-heading account-heading">
             <div>
-                <p class="eyebrow">Customer account</p>
                 <h1>My orders</h1>
                 <p>Signed in as <strong>{{ $user->name }}</strong> ({{ $user->email }}).</p>
             </div>

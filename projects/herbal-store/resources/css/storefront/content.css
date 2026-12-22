@@ -1,0 +1,34 @@
+/* Policies, contact and FAQ */
+.legal-page { padding-block: clamp(36px, 5vw, 72px) var(--section); }
+.legal-card { max-width: 860px; padding: clamp(22px, 3.6vw, 48px); border-radius: var(--radius-l); background: var(--surface); }
+.legal-card h2 { margin: 36px 0 10px; font-size: 1.4rem; }
+.legal-card h2:first-child { margin-top: 0; }
+.legal-card p, .legal-card li { max-width: 68ch; line-height: 1.7; }
+.legal-card p { margin: 0 0 14px; }
+.legal-card ul:not(.contact-list), .legal-card ol { display: grid; gap: 8px; margin: 0 0 16px; padding-left: 22px; }
+.legal-card a:not(.button), .legal-aside a, .faq-item a, .legal-footer-note a, .page-note a { color: var(--accent-deep); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.contact-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(270px, 1fr); align-items: start; gap: 24px; }
+.contact-list { display: grid; margin: 0 0 24px; padding: 0; list-style: none; }
+.contact-list li { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; padding-block: 14px; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.contact-list span { color: var(--muted); }
+.contact-list p { margin: 0; }
+.legal-aside { padding: clamp(22px, 2.6vw, 32px); border-radius: var(--radius-l); background: var(--sand); }
+.legal-aside h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.legal-links { display: grid; margin: 0 0 18px; padding: 0; list-style: none; }
+.legal-links a { display: block; padding: 8px 0; }
+.page-note { margin: 0; font-size: 15px; }
+.faq-list { max-width: 860px; border-top: 1px solid var(--border); }
+.faq-item { border-bottom: 1px solid var(--border); }
+.faq-item summary { position: relative; padding: 22px 52px 22px 0; color: var(--forest); font-size: 1.1rem; font-weight: 600; line-height: 1.4; list-style: none; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::before, .faq-item summary::after { position: absolute; top: 50%; right: 8px; width: 18px; height: 2px; border-radius: 2px; background: var(--accent); content: ''; transition: transform var(--medium) var(--ease); }
+.faq-item summary::after { transform: rotate(90deg); }
+.faq-item[open] summary::after { transform: none; }
+.faq-item summary:hover { color: var(--accent-deep); }
+.faq-item p { max-width: 68ch; margin: 0; padding: 0 0 24px; line-height: 1.7; }
+.legal-footer-note { margin-top: 26px; }
+
+@media (max-width: 860px) {
+    .contact-layout { grid-template-columns: 1fr; }
+    .contact-list li { grid-template-columns: 1fr; gap: 2px; }
+}

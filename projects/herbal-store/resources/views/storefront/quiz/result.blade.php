@@ -6,7 +6,6 @@
 @section('content')
     <section class="quiz-page page-shell">
         <div class="page-heading">
-            <p class="eyebrow">Your analysis result</p>
             <h1>Recommended for you</h1>
             @if ($categoryNames->isNotEmpty())
                 <p>Based on your answers, we suggested products from: <strong>{{ $categoryNames->implode(', ') }}</strong>.</p>
@@ -19,7 +18,9 @@
         @if ($products->isNotEmpty())
             <div class="product-grid">
                 @foreach ($products as $product)
-                    @include('partials.product-card', ['product' => $product])
+                    <div class="grid-cell" data-reveal style="--i: {{ $loop->index }}">
+                        @include('partials.product-card', ['product' => $product])
+                    </div>
                 @endforeach
             </div>
         @endif

@@ -15,11 +15,14 @@ use Illuminate\View\View;
 
 class QuizController extends Controller
 {
-    public function show(): View
+    public function show(Request $request): View
     {
         $questions = QuizQuestion::query()->active()->with(['options.recommendedCategory'])->orderBy('sort_order')->orderBy('id')->get();
 
-        return view('storefront.quiz.show', compact('questions'));
+        // The home page links here with the visitor's first answer already chosen.
+        $preselected = $request->integer('answer');
+
+        return view('storefront.quiz.show', compact('questions', 'preselected'));
     }
 
     public function submit(Request $request): RedirectResponse

@@ -6,7 +6,6 @@
 @section('content')
     <section class="checkout-page page-shell">
         <div class="page-heading">
-            <p class="eyebrow">Cash on Delivery</p>
             <h1>Checkout</h1>
             <p>Enter your delivery details and place your order. You will pay in cash when your order arrives.</p>
         </div>
@@ -81,7 +80,7 @@
                     @foreach ($items as $item)
                         <li>
                             <img src="{{ $item['product']->imageUrl() }}" alt="" width="56" height="56">
-                            <span>{{ $item['product']->name }} × {{ $item['quantity'] }}</span>
+                            <span>{{ $item['product']->name }} ×&nbsp;{{ $item['quantity'] }}</span>
                             <strong>Rs. {{ number_format($item['product']->price * $item['quantity']) }}</strong>
                         </li>
                     @endforeach

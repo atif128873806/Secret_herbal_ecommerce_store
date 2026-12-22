@@ -6,6 +6,9 @@ workspace/MEMORY_MODEL.md).
 - Goal: Laravel 13 Secret Herbals storefront + COD backend/admin panel (`HERB-012`,
   `HERB-DEC-011`), dashboard charts (`HERB-013`, `HERB-DEC-012`), and approved Launch
   Readiness pass (`HERB-014`, `HERB-DEC-013`, `SRC-USER-011`).
+- Storefront redesign (`HERB-016`, `HERB-DEC-015`, `SRC-USER-013`) is finished in the working
+  tree on `main`: **not committed, not deployed**, awaiting user review. Rules are in
+  DESIGN.md, file layout in ARCHITECTURE.md. The admin panel was not redesigned.
 - Storefront: home, catalog, product detail/gallery, cart, COD checkout (guest + customer
   accounts, order history), cosmetic quiz, six policy/contact/FAQ pages, dynamic SEO meta +
   JSON-LD, `noindex` on private pages, self-hosted Montserrat, free-delivery progress/estimate,
@@ -23,12 +26,15 @@ workspace/MEMORY_MODEL.md).
 - Local state: DB migrated 2026-12-22 (6 orders, 18 products intact); pre-change copy at
   `storage/backups/pre-hardening-20261222.sqlite`; no order-alert email set; `MAIL_MAILER=log`;
   timezone `Asia/Karachi`; server at `http://localhost:8000`.
-- Last verified 2026-12-22: 107 tests pass; `npm run build` passes; `composer audit` clean;
-  headless Chromium flows at 1440/390 clean. Preview pages, cart, and checkout form
-  checked live; preview admin sign-in, MySQL, and live SMTP not tested.
+- Last verified 2026-12-22: 116 tests pass; `npm run build` passes; headless Chromium pages and
+  flows clean at 390-1920 (use one database copy per browser process; SQLite locks). Not
+  tested: Safari, Firefox, real phones, preview admin sign-in, MySQL, live SMTP.
+- Pint reports style issues in 10 older files the redesign did not touch.
+- Four demo products carry the concern text "Demo video favorite" in the database; it shows on
+  cards and in the concern filter. Change it in admin.
 - Toolchain: PHP 8.5.8, Composer 2.11.4, Node 26.15.0; Laravel 13.48.0;
-  `PATH=$HOME/.local/bin:$PATH`; validator `/tmp/opencode/venv/bin/python
-  tools/workspace.py validate` from workspace root.
+  `PATH=$HOME/.local/bin:$PATH`; validator `python3 tools/workspace.py validate`
+  from workspace root (needs `tools/requirements.txt`).
 - Temporary client preview: `https://secretherbal.vowlyn.com` on existing VPS
   `76.13.155.120` (shared with other untouched sites), app root `/var/www/secret-herbals`,
   Nginx site `/etc/nginx/sites-available/secret-herbals`, Let's Encrypt cert
@@ -44,4 +50,5 @@ workspace/MEMORY_MODEL.md).
   provider credentials (`MAIL_MAILER=log` locally); production env/hosting and public
   `APP_URL`. No live payment gateway, courier/SMS/WhatsApp automation, newsletter/social,
   public tracking, or analytics.
-- Next action: user reviews the preview; collect the launch inputs above.
+- Next action: user reviews the redesign at `http://localhost:8000`, then commit and deploy if
+  approved; collect the launch inputs above.

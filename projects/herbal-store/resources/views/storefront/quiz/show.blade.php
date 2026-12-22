@@ -5,7 +5,6 @@
 @section('content')
     <section class="quiz-page page-shell">
         <div class="page-heading">
-            <p class="eyebrow">Guided product recommendation</p>
             <h1>Skin &amp; hair analysis</h1>
             <p>Answer a few short questions and we will suggest products from the Secret Herbals collection for your concern. This is general product guidance, not a medical diagnosis.</p>
         </div>
@@ -28,18 +27,22 @@
                 </div>
             @endif
 
-            <form class="quiz-form" action="{{ route('quiz.submit') }}" method="post">
+            <form class="quiz-form" action="{{ route('quiz.submit') }}" method="post" data-quiz>
+                <div class="quiz-progress" data-quiz-progress hidden>
+                    <p aria-live="polite" data-quiz-status></p>
+                    <div class="quiz-progress-track" aria-hidden="true"><span data-quiz-bar></span></div>
+                </div>
                 @csrf
                 @foreach ($questions as $question)
-                    <fieldset class="quiz-question" @error('answers.'.$question->id) aria-describedby="question-{{ $question->id }}-error" @enderror>
-                        <legend>{{ $loop->iteration }}. {{ $question->question }}</legend>
+                    <fieldset class="quiz-question" data-quiz-step @error('answers.'.$question->id) aria-describedby="question-{{ $question->id }}-error" @enderror>
+                        <legend tabindex="-1">{{ $question->question }}</legend>
                         @if ($question->help_text)
                             <p class="form-hint">{{ $question->help_text }}</p>
                         @endif
                         <div class="quiz-options">
                             @foreach ($question->options as $option)
                                 <label class="quiz-option">
-                                    <input type="radio" name="answers[{{ $question->id }}]" value="{{ $option->id }}" @checked((string) old('answers.'.$question->id) === (string) $option->id) required>
+                                    <input type="radio" name="answers[{{ $question->id }}]" value="{{ $option->id }}" @checked((string) old('answers.'.$question->id, $preselected) === (string) $option->id) required>
                                     <span>{{ $option->label }}</span>
                                 </label>
                             @endforeach
@@ -47,7 +50,11 @@
                         @error('answers.'.$question->id) <p class="field-error" id="question-{{ $question->id }}-error">{{ $message }}</p> @enderror
                     </fieldset>
                 @endforeach
-                <button class="button button-primary" type="submit">Get my recommendations</button>
+                <div class="quiz-actions">
+                    <button class="button button-quiet" type="button" data-quiz-back hidden>Back</button>
+                    <button class="button button-primary button-large" type="button" data-quiz-next hidden>Next question</button>
+                    <button class="button button-primary button-large" type="submit" data-quiz-submit>Get my recommendations</button>
+                </div>
             </form>
         @endif
     </section>

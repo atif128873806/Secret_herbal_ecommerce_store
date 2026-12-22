@@ -5,8 +5,8 @@
 
 @section('content')
     <section class="auth-page page-shell">
+        <img class="auth-art" src="{{ asset('images/account/niche.svg') }}" alt="" width="620" height="900">
         <div class="form-card auth-card">
-            <p class="eyebrow">Account recovery</p>
             <h1>Forgot your password?</h1>
             <p class="form-hint">Enter the email address on your account (customer or admin) and we will send you a secure link to choose a new password.</p>
 

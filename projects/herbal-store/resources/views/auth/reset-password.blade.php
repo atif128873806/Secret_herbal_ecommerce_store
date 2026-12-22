@@ -5,8 +5,8 @@
 
 @section('content')
     <section class="auth-page page-shell">
+        <img class="auth-art" src="{{ asset('images/account/niche.svg') }}" alt="" width="620" height="900">
         <div class="form-card auth-card">
-            <p class="eyebrow">Account recovery</p>
             <h1>Choose a new password</h1>
             <p class="form-hint">Use at least 8 characters. You can sign in with your new password right after saving.</p>
 

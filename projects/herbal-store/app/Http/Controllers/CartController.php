@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Services\CartService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -34,7 +35,7 @@ class CartController extends Controller
         ]);
     }
 
-    public function store(Request $request, Product $product): RedirectResponse
+    public function store(Request $request, Product $product): RedirectResponse|JsonResponse
     {
         abort_unless($product->isVisible(), 404);
         $validated = $request->validate(['quantity' => ['nullable', 'integer', 'min:1', 'max:99']]);
@@ -43,7 +44,7 @@ class CartController extends Controller
         $wanted = min(99, $current + (int) ($validated['quantity'] ?? 1));
 
         if (! $product->hasStockFor()) {
-            return back()->with('status', 'Sorry, '.$product->name.' is out of stock.');
+            return $this->storeResponse($request, 'Sorry, '.$product->name.' is out of stock.', added: false);
         }
 
         $capped = ! $product->hasStockFor($wanted);
@@ -51,9 +52,25 @@ class CartController extends Controller
         $request->session()->put('cart', $cart);
         $request->session()->put('cart_names.'.$product->id, $product->name);
 
-        return back()->with('status', $capped
+        return $this->storeResponse($request, $capped
             ? "Only {$product->stock_quantity} of {$product->name} available; your cart holds {$product->stock_quantity}."
-            : $product->name.' added to your cart.');
+            : $product->name.' added to your cart.', added: true);
+    }
+
+    /**
+     * Product pages add to the cart in place; without JavaScript the same form redirects back.
+     */
+    private function storeResponse(Request $request, string $message, bool $added): RedirectResponse|JsonResponse
+    {
+        if ($request->expectsJson()) {
+            return response()->json([
+                'added' => $added,
+                'message' => $message,
+                'count' => (int) collect($request->session()->get('cart', []))->sum(),
+            ], $added ? 200 : 409);
+        }
+
+        return back()->with('status', $message);
     }
 
     public function update(Request $request, Product $product): RedirectResponse

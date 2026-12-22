@@ -35,20 +35,27 @@
 @php
     $layoutContact = \App\Models\Setting::contact();
     $layoutWhatsappUrl = \App\Models\Setting::whatsappUrl();
+    $layoutCartCount = (int) ($cartCount ?? collect(session('cart', []))->sum());
+    $layoutCategory = request()->routeIs('products.index') ? request('category') : null;
+    $layoutNav = [
+        ['Shop', route('products.index'), request()->routeIs('products.*') && ! in_array($layoutCategory, ['Bundles', 'Cleansers', 'Hair Care'], true)],
+        ['Collections', route('products.index', ['category' => 'Bundles']), $layoutCategory === 'Bundles'],
+        ['Skin care', route('products.index', ['category' => 'Cleansers']), $layoutCategory === 'Cleansers'],
+        ['Hair care', route('products.index', ['category' => 'Hair Care']), $layoutCategory === 'Hair Care'],
+        ['Skin analysis', route('quiz.show'), request()->routeIs('quiz.*')],
+    ];
 @endphp
-<body class="@yield('body-class')">
+<body class="@yield('body-class'){{ $layoutWhatsappUrl ? ' has-whatsapp' : '' }}">
     <a class="skip-link" href="#main-content">Skip to content</a>
-    <header class="site-header">
+    <header class="site-header" data-site-header>
         <div class="header-main page-shell">
             <a class="brand-logo-link" href="{{ route('home') }}" aria-label="Secret Herbals home">
                 <img class="brand-logo" src="{{ asset('images/brand/secret-herbals-lockup.svg') }}" alt="Secret Herbals by Shazia Saeed" width="280" height="112">
             </a>
             <nav class="primary-nav" aria-label="Main navigation">
-                <a href="{{ route('products.index') }}">Shop</a>
-                <a href="{{ route('products.index', ['category' => 'Bundles']) }}">Collections</a>
-                <a href="{{ route('products.index', ['category' => 'Cleansers']) }}">Skin care</a>
-                <a href="{{ route('products.index', ['category' => 'Hair Care']) }}">Hair care</a>
-                <a href="{{ route('home') }}#brand-story">Our story</a>
+                @foreach ($layoutNav as [$navLabel, $navUrl, $navActive])
+                    <a href="{{ $navUrl }}" @if ($navActive) aria-current="page" @endif>{{ $navLabel }}</a>
+                @endforeach
             </nav>
             <div class="header-actions">
                 <details class="header-search-panel">
@@ -66,10 +73,10 @@
                     <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"></circle><path d="M5 20c0-3.4 3.1-5.4 7-5.4s7 2 7 5.4"></path></svg>
                     <span class="sr-only">{{ auth()->check() ? 'My account' : 'Sign in' }}</span>
                 </a>
-                <a class="cart-link" href="{{ route('cart.index') }}" aria-label="Cart, {{ $cartCount ?? collect(session('cart', []))->sum() }} items">
+                <a class="cart-link" href="{{ route('cart.index') }}" aria-label="Cart, {{ $layoutCartCount }} {{ Str::plural('item', $layoutCartCount) }}" data-cart-link>
                     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 8h14l1 12H4L5 8Z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg>
                     <span class="sr-only">Cart</span>
-                    <span class="cart-count" aria-hidden="true">{{ $cartCount ?? collect(session('cart', []))->sum() }}</span>
+                    <span class="cart-count" aria-hidden="true" data-cart-count @if ($layoutCartCount === 0) hidden @endif>{{ $layoutCartCount }}</span>
                 </a>
                 <details class="mobile-menu">
                     <summary aria-label="Open navigation menu"><span></span><span></span><span></span></summary>
@@ -80,8 +87,7 @@
                         <a href="{{ route('products.index', ['category' => 'Hair Care']) }}">Hair care</a>
                         <a href="{{ route('home') }}#brand-story">Our story</a>
                         <a href="{{ route('home') }}#best-sellers">Best sellers</a>
-                        <a href="{{ route('home') }}#deals">Offers preview</a>
-                        <a href="{{ route('home') }}#reviews">Reviews preview</a>
+                        <a href="{{ route('home') }}#deals">Bundles and sets</a>
                         <a href="{{ route('quiz.show') }}">Skin analysis</a>
                         <a href="{{ route('pages.faq') }}">FAQ</a>
                         <a href="{{ route('pages.contact') }}">Contact us</a>
@@ -97,7 +103,7 @@
         <div class="flash-message" role="status">{{ session('status') }}</div>
     @endif
 
-    <main id="main-content">
+    <main id="main-content" tabindex="-1">
         @yield('content')
     </main>
 
@@ -160,6 +166,7 @@
             </nav>
         </div>
     </footer>
+    <div class="toast-region" role="status" aria-live="polite" data-toast-region data-cart-url="{{ route('cart.index') }}"></div>
     @if ($layoutWhatsappUrl)
         <a class="whatsapp-fab" href="{{ $layoutWhatsappUrl }}" target="_blank" rel="noopener" aria-label="Chat with Secret Herbals on WhatsApp">
             <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 20.5l1.7-5.4A8.4 8.4 0 1 1 21 11.5Z"/><path d="M8.8 8.4c.3-.6 1.1-.5 1.4.1l.5 1.2c.1.3 0 .6-.2.8l-.5.5c.6 1.2 1.5 2.1 2.7 2.7l.5-.5c.2-.2.5-.3.8-.2l1.2.5c.6.3.7 1.1.1 1.4-1 .6-2.3.5-3.4-.1-1.6-.9-3-2.3-3.9-3.9-.6-1.1-.7-2.4-.2-3.5Z"/></svg>

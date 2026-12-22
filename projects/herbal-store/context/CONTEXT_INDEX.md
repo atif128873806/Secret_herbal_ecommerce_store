@@ -31,3 +31,5 @@
   (approved catalog/photos, confirmed policy/contact details, SMTP, hosting) remain pending.
 - `SRC-USER-012`: user reviewed the backend/admin security report and asked for all reported
   issues and additions to be completed (2026-12-22); implemented as HERB-015/HERB-DEC-014.
+- `SRC-USER-013`: user asked for an audit and a more visual, animated, professional front-end
+  UI/UX and design (2026-12-22); implemented as HERB-016/HERB-DEC-015.

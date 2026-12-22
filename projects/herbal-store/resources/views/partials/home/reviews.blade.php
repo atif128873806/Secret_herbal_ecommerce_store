@@ -1,21 +1,20 @@
-<section class="review-section page-shell" id="reviews" aria-labelledby="reviews-heading">
+<section class="review-section page-shell" id="reviews" aria-labelledby="reviews-heading" data-carousel>
     @php
         $reviewSamples = require resource_path('data/review-samples.php');
     @endphp
-    <header class="section-heading review-heading">
-        <h2 id="reviews-heading">Customer Review Samples</h2>
+    <header class="section-heading" data-reveal>
+        <h2 id="reviews-heading">What a review will look like</h2>
         <p class="sample-content-label">Review photos and text are sample content for layout preview; they are not verified Herbal reviews.</p>
     </header>
-    <div class="carousel-viewport review-viewport" id="review-carousel">
-        <div class="review-track carousel-track" data-carousel-track tabindex="0" aria-label="Sample review cards">
+        <div class="review-track carousel-track" data-carousel-track tabindex="0" role="group" aria-label="Sample review cards">
             @foreach ($reviewSamples as $index => $review)
                 @php
                     $photo = sprintf('review-%02d.svg', (($index - 1) % 8) + 1);
                 @endphp
-                <article class="review-photo-card carousel-slide">
+                <article class="review-photo-card carousel-slide" data-slide>
                     <div class="review-photo">
                         <img src="{{ asset('images/home/reviews/'.$photo) }}" alt="Sample review photo {{ $index }}" loading="lazy" width="348" height="348">
-                        <span class="review-stars" aria-label="Sample five out of five stars">★★★★★</span>
+                        <span class="review-stars" role="img" aria-label="Sample five out of five stars">★★★★★</span>
                     </div>
                     <div class="review-copy">
                         <span class="review-date">{{ $review['date'] }}</span>
@@ -29,13 +28,5 @@
                 </article>
             @endforeach
         </div>
-    </div>
-    <div class="carousel-controls">
-        <div class="carousel-progress" aria-hidden="true"><span data-carousel-progress></span></div>
-        <div class="carousel-arrows">
-            <button type="button" class="carousel-arrow" data-carousel-prev aria-label="Previous review photos">‹</button>
-            <button type="button" class="carousel-arrow" data-carousel-next aria-label="Next review photos">›</button>
-        </div>
-    </div>
-    <div class="section-action"><a class="button button-primary" href="{{ route('products.index') }}">Shop the collection</a></div>
+    @include('partials.carousel-controls', ['what' => 'reviews'])
 </section>

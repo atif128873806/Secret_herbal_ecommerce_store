@@ -1,0 +1,81 @@
+/*
+ * All movement lives here and only runs when the visitor has not asked for less motion.
+ * Nothing is hidden by CSS alone: JavaScript adds .is-waiting to off-screen elements, so
+ * a page without JavaScript always shows its full content.
+ */
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; }
+    ::view-transition-group(product-image) { animation-duration: 420ms; animation-timing-function: var(--ease); }
+    .site-header { view-transition-name: site-header; }
+
+    /* Scroll reveal: siblings follow each other by --i */
+    [data-reveal] { transition: opacity var(--slow) var(--ease), transform var(--slow) var(--ease); transition-delay: calc(var(--i, 0) * 80ms); }
+    [data-reveal].is-waiting { opacity: 0; transform: translateY(28px); }
+
+    /* Hero still life: the plants grow, then the bottles are set down one by one */
+    .hero-scene .art-stem { stroke-dasharray: 1; animation: art-draw 1.5s var(--ease) .15s both; }
+    .hero-scene .art-leaf { animation: art-unfurl 720ms var(--ease) calc(.4s + var(--i) * 95ms) both; }
+    .hero-scene .art-pack { animation: art-place 900ms var(--ease) calc(.25s + var(--i) * 130ms) both; }
+    .hero-scene .art-sun { animation: art-rise 1.8s var(--ease) both; }
+    .home-hero-copy > * { animation: rise 800ms var(--ease) both; }
+    .home-hero-copy > :nth-child(2) { animation-delay: 70ms; }
+    .home-hero-copy > :nth-child(3) { animation-delay: 140ms; }
+    .home-hero-copy > :nth-child(4) { animation-delay: 210ms; }
+    .home-hero-copy > :nth-child(5) { animation-delay: 280ms; }
+
+    /* The vine that ties the four ritual steps together, and the sprout above the quote */
+    [data-grow] .ritual-vine path, [data-grow] .quote-vine > path { stroke-dasharray: 1; transition: stroke-dashoffset 2.2s cubic-bezier(.45, .05, .25, 1); }
+    [data-grow].is-waiting .ritual-vine path, [data-grow].is-waiting .quote-vine > path { stroke-dashoffset: 1; }
+    .ritual-arch, .ritual-leaf, .ritual-number { transition: transform var(--slow) var(--ease), opacity var(--slow) var(--ease), clip-path 1.1s var(--ease); transition-delay: calc(var(--i, 0) * 260ms); }
+    .ritual-arch { clip-path: inset(0 round 50% 50% 22px 22px / 37.5% 37.5% 22px 22px); }
+    .is-waiting .ritual-arch { clip-path: inset(100% 0 0 round 50% 50% 22px 22px / 37.5% 37.5% 22px 22px); }
+    .is-waiting .ritual-number { opacity: 0; }
+    .ritual-leaf { transform-origin: 50% 100%; transition-delay: calc(400ms + var(--i, 0) * 260ms); }
+    .is-waiting .ritual-leaf { transform: scale(0); }
+    .quote-vine g path { transform-origin: 50% 66%; transition: transform var(--slow) var(--ease) 700ms; }
+    .is-waiting .quote-vine g path { transform: scale(0); }
+
+    /* Feedback */
+    .cart-count.is-bumped { animation: bump 460ms var(--ease); }
+    .toast { animation: rise 380ms var(--ease) both; }
+    .toast.is-leaving { opacity: 0; transform: translateY(10px); transition: opacity 180ms ease, transform 180ms ease; }
+    .flash-message { animation: drop 420ms var(--ease) both; }
+    .header-search-panel[open] .header-search, .mobile-menu[open] nav { animation: drop 260ms var(--ease) both; }
+    .success-mark circle, .success-mark path { stroke-dasharray: 1; animation: art-draw 700ms var(--ease) both; }
+    .success-mark path { animation-delay: 420ms; }
+    .quiz-question.is-entering { animation: rise 420ms var(--ease) both; }
+    .carousel-slide.is-entering { animation: rise 420ms var(--ease) both; }
+    .detail-image.is-swapping { animation: fade 300ms ease both; }
+    .free-delivery-track span { animation: fill 900ms var(--ease) both; transform-origin: left; }
+
+    .press-marquee { animation: marquee 60s linear infinite; }
+    .press-marquee:hover, .press-marquee.is-paused { animation-play-state: paused; }
+
+    @supports (interpolate-size: allow-keywords) {
+        .faq-item { interpolate-size: allow-keywords; }
+        .faq-item::details-content { height: 0; overflow: clip; transition: height var(--medium) var(--ease), content-visibility var(--medium) allow-discrete; }
+        .faq-item[open]::details-content { height: auto; }
+    }
+}
+
+@keyframes art-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes art-unfurl { from { opacity: 0; transform: rotate(38deg) scale(0); } }
+@keyframes art-place { from { opacity: 0; transform: translateY(-46px); } }
+@keyframes art-rise { from { opacity: 0; transform: translateY(90px); } }
+@keyframes rise { from { opacity: 0; transform: translateY(20px); } }
+@keyframes drop { from { opacity: 0; transform: translateY(-12px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes fill { from { transform: scaleX(0); } }
+@keyframes bump { 40% { transform: scale(1.45); } }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+@media print {
+    .is-waiting { opacity: 1 !important; transform: none !important; }
+    .site-header, .site-footer, .buy-bar, .whatsapp-fab, .toast-region { display: none !important; }
+}

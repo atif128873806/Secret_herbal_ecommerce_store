@@ -11,7 +11,7 @@ terracotta `#F4E3D2` for pills and highlights, olive-sage `#7D8A6C` with beige w
 warm cream paper `#FAF4EC`, and surface `#FFFBF6`. The global header follows the reference
 screenshot's single-bar composition (HERB-DEC-010): a forest-green header with the original
 horizontal Secret Herbals lockup (`public/images/brand/secret-herbals-lockup.svg`) on the
-left, uppercase navigation centered, and search + cart icons with an orange count badge on
+left, sentence-case navigation centered, and search + cart icons with an orange count badge on
 the right, collapsing to a logo, search, cart, and menu on smaller screens. The stacked
 crest `public/images/brand/secret-herbals-logo.svg` remains available for brand use. Above
 the forest footer sits a cream four-item trust strip; the footer itself contains the lockup
@@ -44,15 +44,26 @@ demo-preview notice separates them from approved Herbal data. Do not present sam
 counts, or reviews as verified Herbal claims. No third-party Jenpharm navigation links are
 carried into the app.
 
-Homepage order: split hero, demo notice, category tiles, product carousel with filters,
-innovation carousel, results cards, orange skin-analysis banner, review carousel, sample
-bundles and sets, video-poster favorites, brand quote, press-name marquee, and the global
-trust strip + multi-column forest footer (shared by every page). The catalog uses a wide collection banner, toolbar filters/search/sort, a four-column
-product grid with promo cards, and pagination; product detail and cart pages use the same
-illustration cards. Carousel arrows, touch scrolling, filter tabs, search, mobile menu,
-product links, and cart forms stay usable at desktop, tablet, and mobile widths. Review and
-video cards are labeled samples; video play opens a static-preview explanation because no
-video files were supplied.
+Storefront direction, "apothecary niche" (HERB-DEC-015): products stand in arched niches and
+plants grow as the page is read. Arches are the repeated structure (hero, ritual steps, product
+art, stories); headings are plain sentences without small labels above them.
+
+Homepage order: hero (inline animated still life + demo notice), four-step ritual linking to
+categories, best-seller carousel with concern filters, quiz banner showing the first real quiz
+question, sample bundles, new arrivals (never repeats best sellers), sample customer stories,
+sample reviews, brand quote, sample press marquee, trust strip, footer. The catalog has a
+collection banner, category pills, a filter/search/sort toolbar and promo cards inside the
+grid. Product detail has gallery thumbnails, a quantity stepper, delivery facts from store
+settings, a filled related row, and a sticky buy bar on small screens. The quiz shows one
+question at a time. Sample stories and reviews stay labeled as samples. The old video section
+was removed because no videos exist; its poster files are still generated but not displayed.
+
+Motion rules: all animation is in `resources/css/storefront/motion.css` under
+`prefers-reduced-motion: no-preference`. One large moment (the hero assembling), then quiet
+scroll reveals, the ritual vine drawing itself, the order-confirmed check, and short feedback
+on controls. The marquee has a pause button. Content is only hidden for a reveal once
+JavaScript is running, so every page works without it. Add to cart updates the badge and shows
+a message in place, and falls back to a normal form post.
 
 Checkout, customer auth/account, and quiz pages extend the same warm botanical system:
 cream paper background, `#FFFBF6` form cards with border `#DED3C1` and soft radii, forest

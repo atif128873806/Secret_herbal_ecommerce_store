@@ -1,389 +1,426 @@
 #!/usr/bin/env python3
-"""Generate original SVG artwork for the Secret Herbals storefront."""
+"""Generate original SVG artwork for the Secret Herbals storefront.
+
+Every scene is built from the same parts: a stone niche (arch), a ledge, glass and
+ceramic packaging that stands on that ledge, and plants whose leaves follow the stem.
+Run from anywhere: `python3 scripts/generate-artwork.py`.
+"""
 from html import escape
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent / 'public' / 'images'
-FOREST = '#2d442d'; DEEP = '#1e3221'; ACCENT = '#ad5731'; ACCENT_DARK = '#8f4524'
+PROJECT = Path(__file__).resolve().parent.parent
+ROOT = PROJECT / 'public' / 'images'
+VIEWS = PROJECT / 'resources' / 'views' / 'partials' / 'art'
+
+FOREST = '#2d442d'; DEEP = '#1e3221'; ACCENT = '#ad5731'
 ACCENT_SOFT = '#f4e3d2'; GOLD = '#dfa574'; SAGE = '#7d8a6c'; SAGE_SOFT = '#ede5d6'
-WASH = '#f5eee3'; PAPER = '#faf4ec'; SURFACE = '#fffbf6'; CREAM = '#f7ecdc'; INK = '#272b22'
-WOOD = '#c69a6c'; COFFEE = '#a9744c'; SAND = '#d9b998'
+WASH = '#f5eee3'; SURFACE = '#fffbf6'; CREAM = '#f7ecdc'; INK = '#272b22'
+WOOD = '#c69a6c'; COFFEE = '#a9744c'; SAND = '#d9b998'; AMBER = '#b9653c'
+SHADE = '#2a1a0e'
 SERIF = "Georgia, 'Times New Roman', 'DejaVu Serif', serif"
-SANS = "'Trebuchet MS', 'DejaVu Sans', Arial, sans-serif"
+SANS = "'Montserrat', 'Trebuchet MS', 'DejaVu Sans', Arial, sans-serif"
+
+# background, niche, ledge, plant colour
+TONES = {
+    'cream': (WASH, '#e5d9c4', '#ebe0ce', SAGE),
+    'clay': (ACCENT_SOFT, '#e8cbb0', '#ecd5bf', ACCENT),
+    'sage': ('#e4e7d9', '#cbd2ba', '#d6dbc8', '#5f7351'),
+    'forest': (FOREST, '#3d5a3c', '#253a26', '#93a383'),
+    'terracotta': ('#b4683c', '#c67f54', '#9c5530', '#f0c9a6'),
+    'deep': (DEEP, '#2f4a30', '#17271a', '#7d8a6c'),
+}
+
+# Set while drawing the inline hero so its plants and packaging can be animated.
+ANIMATED = False
 
 
 def write(path, content):
-    p = ROOT / path
-    p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(content)
-    return p
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content)
+
+
+def defs():
+    return (
+        '<defs>'
+        f'<linearGradient id="sh-cyl"><stop offset="0" stop-color="{SHADE}" stop-opacity=".3"/>'
+        '<stop offset=".16" stop-color="#fff" stop-opacity=".28"/><stop offset=".3" stop-color="#fff" stop-opacity=".06"/>'
+        f'<stop offset=".62" stop-color="{SHADE}" stop-opacity="0"/><stop offset="1" stop-color="{SHADE}" stop-opacity=".34"/></linearGradient>'
+        f'<linearGradient id="sh-niche" x2="0" y2="1"><stop offset="0" stop-color="{SHADE}" stop-opacity=".2"/>'
+        f'<stop offset=".55" stop-color="{SHADE}" stop-opacity=".03"/><stop offset="1" stop-color="#fff" stop-opacity=".16"/></linearGradient>'
+        f'<radialGradient id="sh-drop"><stop offset="0" stop-color="{SHADE}" stop-opacity=".42"/>'
+        f'<stop offset="1" stop-color="{SHADE}" stop-opacity="0"/></radialGradient></defs>'
+    )
 
 
 def svg_open(w, h, extra=''):
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}"{extra}>')
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}"{extra}>{defs()}'
 
 
-def leaf(x, y, rot, scale=1, fill=SAGE, opacity=1, stroke='none'):
-    return (f'<path d="M0 0 C7 -9 21 -9 30 0 C21 9 7 9 0 0 Z" fill="{fill}" stroke="{stroke}" '
-            f'opacity="{opacity}" transform="translate({x} {y}) rotate({rot}) scale({scale})"/>')
+def anim(cls, index=0):
+    return f' class="{cls}" style="--i:{index}"' if ANIMATED else ''
 
 
-def sprig(x, y, rot=0, scale=1, color=SAGE, opacity=1, stem=True):
-    parts = []
-    if stem:
-        parts.append(f'<path d="M0 0 C-9 -38 9 -88 0 -142" fill="none" stroke="{color}" '
-                     f'stroke-width="3" stroke-linecap="round"/>')
-    leaves = [(0, 22, -152, .95), (2, 46, -28, .9), (0, 70, -158, .85), (2, 94, -24, .8),
-              (0, 116, -150, .72), (0, 136, -90, .62)]
-    for lx, ly, lr, ls in leaves:
-        parts.append(leaf(lx, ly, lr, ls, color))
-    return (f'<g transform="translate({x} {y}) rotate({rot}) scale({scale})" opacity="{opacity}">'
-            + ''.join(parts) + '</g>')
+# --- plants ---------------------------------------------------------------
+
+def bezier(t, pts=((0, 0), (-16, -52), (14, -104), (0, -160))):
+    u = 1 - t
+    k = (u ** 3, 3 * u * u * t, 3 * u * t * t, t ** 3)
+    return tuple(sum(c * p[a] for c, p in zip(k, pts)) for a in (0, 1))
 
 
-def label_block(cx, top, w, lines, bg=SURFACE, fg=INK, brand=ACCENT, line_h=12, brand_size=6.4):
-    """Product label with brand kicker and wrapped product name."""
-    n = len(lines)
-    h = 18 + n * line_h + 4
-    out = [f'<rect x="{cx - w / 2}" y="{top}" width="{w}" height="{h}" rx="5" fill="{bg}"/>']
-    out.append(f'<text x="{cx}" y="{top + 11}" text-anchor="middle" fill="{brand}" '
-               f'font-family="{SANS}" font-size="{brand_size}" font-weight="700" letter-spacing="1.1">SECRET HERBALS</text>')
-    out.append(f'<line x1="{cx - 12}" y1="{top + 14.5}" x2="{cx + 12}" y2="{top + 14.5}" stroke="{brand}" stroke-width=".8" opacity=".6"/>')
-    y = top + 26
-    for i, ln in enumerate(lines):
-        out.append(f'<text x="{cx}" y="{y}" text-anchor="middle" fill="{fg}" font-family="{SERIF}" '
-                   f'font-size="10.5" font-weight="600">{escape(ln)}</text>')
-        y += line_h
+def plant(x, y, rot=0, scale=1, color=SAGE, opacity=1, kind='leaf'):
+    """A stem rooted at x, y. Leaves are placed on the stem curve itself."""
+    out = [f'<path d="M0 0 C-16 -52 14 -104 0 -160" fill="none" stroke="{color}" stroke-width="2.6" '
+           f'stroke-linecap="round" pathLength="1"{anim("art-stem")}/>']
+    count = {'leaf': 8, 'eucalyptus': 9, 'lavender': 11}[kind]
+    for i in range(count):
+        t = .16 + .8 * i / (count - 1)
+        px, py = bezier(t)
+        side = -1 if i % 2 else 1
+        size = 1.15 - .55 * t
+        if kind == 'leaf':
+            shape = (f'<path d="M0 0 C8 -12 25 -12 38 0 C25 10 8 10 0 0 Z" fill="{color}"/>'
+                     f'<path d="M4 0 H31" stroke="{SURFACE}" stroke-width=".9" opacity=".35"/>')
+            angle = -34 if side > 0 else -146
+        elif kind == 'eucalyptus':
+            shape = f'<ellipse cx="14" cy="0" rx="14" ry="10.5" fill="{color}" opacity="{.78 + .22 * (i % 2)}"/>'
+            angle = -24 if side > 0 else -156
+        else:
+            if t < .42:
+                shape = f'<path d="M0 0 C8 -4 24 -4 34 0 C24 3 8 3 0 0 Z" fill="{color}"/>'
+            else:
+                shape = f'<ellipse cx="7" cy="0" rx="8" ry="5" fill="{color}"/>'
+                size = 1.1
+            angle = -42 if side > 0 else -138
+        out.append(f'<g transform="translate({px:.1f} {py:.1f}) rotate({angle}) scale({size:.2f})"><g{anim("art-leaf", i)}>{shape}</g></g>')
+    tip = '<path d="M0 0 C6 -8 18 -8 26 0 C18 7 6 7 0 0 Z" fill="%s"/>' % color
+    out.append(f'<g transform="translate(0 -158) rotate(-90) scale(.8)"><g{anim("art-leaf", count)}>{tip}</g></g>')
+    return f'<g transform="translate({x} {y}) rotate({rot}) scale({scale})" opacity="{opacity}">{"".join(out)}</g>'
+
+
+# --- packaging ------------------------------------------------------------
+
+def shaded(shape, fill):
+    """Draw a shape in its colour, then again with cylindrical light and shade."""
+    return shape.format(fill=fill) + shape.format(fill='url(#sh-cyl)')
+
+
+def rect(x, y, w, h, r):
+    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{{fill}}"/>'
+
+
+def fitted(text, x, y, size, width, family, fill, weight, spacing=0):
+    """Text that can never spill over its label, whichever fallback font renders it."""
+    estimate = len(text) * (size * .6 + spacing)
+    fit = f' textLength="{width}" lengthAdjust="spacingAndGlyphs"' if estimate > width else ''
+    gap = f' letter-spacing="{spacing}"' if spacing else ''
+    return (f'<text x="{x}" y="{y}" text-anchor="middle" fill="{fill}" font-family="{family}" '
+            f'font-size="{size}" font-weight="{weight}"{gap}{fit}>{escape(text)}</text>')
+
+
+def label(cx, top, w, lines, bg=SURFACE, fg=INK, brand=ACCENT):
+    h = 22 + len(lines) * 12.5
+    out = [f'<rect x="{cx - w / 2}" y="{top}" width="{w}" height="{h}" rx="3" fill="{bg}"/>',
+           f'<rect x="{cx - w / 2 + 2.5}" y="{top + 2.5}" width="{w - 5}" height="{h - 5}" rx="1.5" fill="none" stroke="{brand}" stroke-width=".6" opacity=".55"/>',
+           fitted('SECRET HERBALS', cx, top + 12, 5, w - 16, SANS, brand, 700, .6),
+           f'<path d="M{cx - 9} {top + 16} H{cx + 9}" stroke="{brand}" stroke-width=".7" opacity=".7"/>']
+    for i, line in enumerate(lines):
+        out.append(fitted(line, cx, top + 27.5 + i * 12.5, 10, w - 12, SERIF, fg, 600))
     return ''.join(out)
 
 
-def product_group(kind, glass=FOREST, cap=DEEP, lines=('Secret', 'Herbals'), label_bg=SURFACE,
-                  label_fg=INK, brand=ACCENT, lid=WOOD, body=None, ink=INK, line_h=12, label_w=74):
-    """Draw a product around local center x=200 with base at y=378."""
-    g = []
-    body = body or glass
-    # glass highlight helper
-    hl = lambda x, y, w, h: f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{w / 2}" fill="{SURFACE}" opacity=".22"/>'
+# y coordinate of the underside of each kind, so everything can stand on a surface
+BASE = {'dropper': 330, 'oil': 332, 'pump': 330, 'jar': 336, 'scrub': 336, 'tube': 378,
+        'soap': 342, 'mist': 342, 'box': 358, 'kit': 340, 'duo': 330}
+HALF = {'dropper': 48, 'oil': 38, 'pump': 50, 'jar': 72, 'scrub': 72, 'tube': 30,
+        'soap': 88, 'mist': 36, 'box': 72, 'kit': 92, 'duo': 96}
 
+
+def pack(kind, body=FOREST, cap=DEEP, lines=('Secret', 'Herbals'), lid=WOOD, label_bg=SURFACE,
+         label_fg=INK, brand=ACCENT, label_w=None):
+    """Packaging drawn around x=200 with its underside at BASE[kind]."""
+    lab = lambda top, w: label(200, top, label_w or w, lines, label_bg, label_fg, brand)
     if kind == 'dropper':
-        g.append(f'<rect x="152" y="178" width="96" height="152" rx="18" fill="{glass}"/>')
-        g.append(hl(163, 192, 9, 118))
-        g.append(f'<rect x="178" y="150" width="44" height="34" rx="8" fill="{cap}"/>')
-        g.append(f'<rect x="172" y="122" width="56" height="32" rx="7" fill="{cap}"/>')
-        g.append(f'<rect x="184" y="86" width="32" height="42" rx="16" fill="{ink}"/>')
-        g.append(label_block(200, 206, label_w, lines, label_bg, label_fg, brand, line_h))
-    elif kind == 'oil':
-        g.append(f'<rect x="162" y="182" width="76" height="150" rx="14" fill="{glass}"/>')
-        g.append(hl(171, 196, 8, 118))
-        g.append(f'<rect x="180" y="152" width="40" height="34" rx="8" fill="{cap}"/>')
-        g.append(f'<rect x="174" y="126" width="52" height="30" rx="7" fill="{cap}"/>')
-        g.append(f'<rect x="186" y="92" width="28" height="38" rx="14" fill="{ink}"/>')
-        g.append(label_block(200, 214, 62, lines, label_bg, label_fg, brand, line_h, brand_size=6))
-    elif kind == 'pump':
-        g.append(f'<rect x="150" y="176" width="100" height="154" rx="16" fill="{body}"/>')
-        g.append(hl(162, 192, 10, 118))
-        g.append(f'<rect x="180" y="146" width="40" height="34" rx="8" fill="{cap}"/>')
-        g.append(f'<rect x="193" y="104" width="14" height="46" rx="4" fill="{cap}"/>')
-        g.append(f'<path d="M193 104 H248 Q258 104 258 114 V116 H206 Q193 116 193 104 Z" fill="{cap}"/>')
-        g.append(label_block(200, 208, 78, lines, label_bg, label_fg, brand, line_h))
-    elif kind == 'jar':
-        g.append(f'<rect x="128" y="224" width="144" height="112" rx="22" fill="{body}"/>')
-        g.append(f'<rect x="122" y="188" width="156" height="44" rx="12" fill="{lid}"/>')
-        g.append(f'<rect x="136" y="198" width="128" height="5" rx="2.5" fill="{SURFACE}" opacity=".25"/>')
-        g.append(label_block(200, 248, 104, lines, label_bg, label_fg, brand, line_h))
-    elif kind == 'scrub':
-        g.append(f'<rect x="128" y="226" width="144" height="110" rx="24" fill="{body}"/>')
-        for i in range(14):
-            dx = 146 + (i * 37) % 112
-            dy = 252 + (i * 23) % 68
-            g.append(f'<circle cx="{dx}" cy="{dy}" r="2.2" fill="{COFFEE}" opacity=".35"/>')
-        g.append(f'<rect x="122" y="190" width="156" height="42" rx="12" fill="{lid}"/>')
-        g.append(label_block(200, 248, 104, lines, label_bg, label_fg, brand, line_h))
-    elif kind == 'tube':
-        g.append(f'<rect x="174" y="330" width="52" height="48" rx="9" fill="{cap}"/>')
-        g.append(f'<path d="M148 332 L162 178 Q200 162 238 178 L252 332 Z" fill="{body}"/>')
-        g.append(f'<rect x="162" y="164" width="76" height="16" rx="5" fill="{cap}" opacity=".85"/>')
-        g.append(f'<path d="M162 180 L175 180 L166 330 L152 332 Z" fill="{SURFACE}" opacity=".28"/>')
-        g.append(label_block(200, 204, 66, lines, label_bg, label_fg, brand, line_h, brand_size=6))
-    elif kind == 'soap':
-        g.append(f'<rect x="112" y="246" width="176" height="96" rx="30" fill="{body}"/>')
-        g.append(f'<rect x="126" y="259" width="148" height="70" rx="23" fill="none" stroke="{SURFACE}" stroke-width="2" opacity=".45"/>')
-        g.append(f'<g opacity=".85">{sprig(200, 316, 0, .28, SURFACE, 1)}</g>')
-        g.append(f'<rect x="140" y="320" width="120" height="18" rx="9" fill="{label_bg}" opacity=".95"/>')
-        g.append(f'<text x="200" y="332.5" text-anchor="middle" fill="{label_fg}" font-family="{SANS}" '
-                 f'font-size="6.6" font-weight="700" letter-spacing="1.4">SECRET HERBALS</text>')
-    elif kind == 'mist':
-        g.append(f'<rect x="164" y="192" width="72" height="150" rx="16" fill="{body}"/>')
-        g.append(hl(173, 206, 8, 116))
-        g.append(f'<rect x="180" y="162" width="40" height="32" rx="7" fill="{cap}"/>')
-        g.append(f'<rect x="189" y="140" width="22" height="24" rx="5" fill="{cap}"/>')
-        g.append(f'<rect x="170" y="122" width="60" height="46" rx="9" fill="none" stroke="{cap}" stroke-width="4" opacity=".7"/>')
-        g.append(label_block(200, 214, 60, lines, label_bg, label_fg, brand, line_h, brand_size=6))
-    elif kind == 'box':
-        g.append(f'<rect x="128" y="182" width="144" height="176" rx="12" fill="{body}"/>')
-        g.append(f'<rect x="188" y="182" width="24" height="176" fill="{cap}"/>')
-        g.append(f'<rect x="128" y="182" width="144" height="176" rx="12" fill="none" stroke="{cap}" stroke-width="2" opacity=".35"/>')
-        g.append(label_block(200, 232, 100, lines, label_bg, label_fg, brand, line_h))
-    elif kind == 'kit':
-        g.append(f'<rect x="112" y="188" width="176" height="152" rx="14" fill="{body}"/>')
-        g.append(f'<rect x="188" y="188" width="24" height="152" fill="{cap}"/>')
-        g.append(label_block(200, 206, 112, lines, label_bg, label_fg, brand, line_h))
-        g.append(f'<g transform="translate(-96 96) scale(.72)">{product_group("jar", glass=ACCENT, cap=DEEP, lid=WOOD, lines=("Travel", "Jar"), line_h=11)}</g>')
-        g.append(f'<g transform="translate(44 58) scale(.62)">{product_group("dropper", glass=FOREST, cap=DEEP, lines=("Mini", "Serum"), line_h=11)}</g>')
-    elif kind == 'duo':
-        g.append(f'<g transform="translate(-92 32) scale(.72)">{product_group("pump", body=ACCENT, cap=DEEP, lines=("Brighten", "Wash"), line_h=11)}</g>')
-        g.append(f'<g transform="translate(46 18) scale(.7)">{product_group("dropper", glass=FOREST, cap=DEEP, lines=("Glow", "Serum"), line_h=11)}</g>')
-    return ''.join(g)
+        return (shaded(rect(184, 86, 32, 46, 15), '#34302a') + shaded(rect(173, 124, 54, 30, 5), cap)
+                + ''.join(f'<path d="M{x} 127 V151" stroke="{SURFACE}" stroke-width="1" opacity=".16"/>' for x in range(180, 224, 6))
+                + shaded(rect(182, 152, 36, 24, 4), body)
+                + shaded('<path d="M152 200 Q152 172 182 170 H218 Q248 172 248 200 V314 Q248 330 232 330 H168 Q152 330 152 314 Z" fill="{fill}"/>', body)
+                + lab(212, 76))
+    if kind == 'oil':
+        return (shaded(rect(180, 98, 40, 34, 5), cap) + shaded(rect(187, 130, 26, 34, 4), body)
+                + shaded('<path d="M162 216 Q162 184 187 160 H213 Q238 184 238 216 V318 Q238 332 224 332 H176 Q162 332 162 318 Z" fill="{fill}"/>', body)
+                + lab(226, 64))
+    if kind == 'pump':
+        return (shaded(rect(194, 108, 12, 44, 3), cap)
+                + f'<path d="M184 100 Q184 94 190 94 H238 Q256 95 258 114 L249 116 Q246 108 236 108 H190 Q184 108 184 102 Z" fill="{cap}"/>'
+                + shaded(rect(178, 148, 44, 32, 6), cap)
+                + shaded('<path d="M150 200 Q150 178 172 176 H228 Q250 178 250 200 V314 Q250 330 234 330 H166 Q150 330 150 314 Z" fill="{fill}"/>', body)
+                + lab(214, 78))
+    if kind in ('jar', 'scrub'):
+        return (shaded('<path d="M128 228 H272 V312 Q272 336 248 336 H152 Q128 336 128 312 Z" fill="{fill}"/>', body)
+                + shaded(rect(121, 188, 158, 44, 9), lid)
+                + f'<path d="M123 224 H277" stroke="{SHADE}" stroke-width="1.4" opacity=".22"/>'
+                + lab(247, 104))
+    if kind == 'tube':
+        return (shaded(rect(172, 334, 56, 44, 7), cap)
+                + shaded('<path d="M170 338 L156 176 H244 L230 338 Z" fill="{fill}"/>', body)
+                + shaded(rect(152, 160, 96, 18, 3), body)
+                + f'<path d="M154 169 H246" stroke="{SHADE}" stroke-width="1" stroke-dasharray="2 3" opacity=".3"/>'
+                + lab(200, 66))
+    if kind == 'soap':
+        return (shaded(rect(112, 250, 176, 92, 26), body)
+                + f'<rect x="125" y="262" width="150" height="62" rx="18" fill="none" stroke="{SURFACE}" stroke-width="1.6" opacity=".5"/>'
+                + plant(200, 318, 0, .3, SURFACE, .8)
+                + f'<rect x="152" y="320" width="96" height="15" rx="3" fill="{label_bg}"/>'
+                + fitted('SECRET HERBALS', 200, 330.4, 6.4, 80, SANS, brand, 700, 1))
+    if kind == 'mist':
+        return (shaded(rect(176, 118, 48, 58, 9), cap) + shaded(rect(182, 172, 36, 22, 4), body)
+                + shaded('<path d="M164 216 Q164 192 184 190 H216 Q236 192 236 216 V328 Q236 342 222 342 H178 Q164 342 164 328 Z" fill="{fill}"/>', body)
+                + lab(226, 62))
+    if kind == 'box':
+        return (shaded(rect(128, 182, 144, 176, 5), body)
+                + f'<rect x="190" y="182" width="20" height="176" fill="{cap}"/>'
+                + f'<path d="M128 206 H272" stroke="{SHADE}" stroke-width="1.2" opacity=".25"/>' + lab(240, 104))
+    if kind == 'kit':
+        return (stand('dropper', 158, 258, .8, body=FOREST, lines=('Mini', 'Serum'))
+                + stand('tube', 246, 300, .78, body=SURFACE, cap=ACCENT, lines=('Travel', 'SPF'), label_bg=ACCENT_SOFT)
+                + shaded(rect(108, 236, 184, 104, 6), body)
+                + f'<rect x="108" y="236" width="184" height="20" rx="6" fill="{SHADE}" opacity=".1"/>'
+                + f'<rect x="190" y="236" width="20" height="104" fill="{cap}"/>' + lab(266, 112))
+    if kind == 'duo':
+        return (stand('pump', 148, 330, .96, body=ACCENT, lines=('Brighten', 'Wash'))
+                + stand('dropper', 256, 330, .92, body=FOREST, lines=('Glow', 'Serum')))
+    raise ValueError(kind)
 
 
-def arch_backdrop(color=SAGE_SOFT, opacity=1):
-    return (f'<path d="M92 402 V236 A108 108 0 0 1 308 236 V402 Z" fill="{color}" opacity="{opacity}"/>'
-            f'<ellipse cx="200" cy="380" rx="108" ry="13" fill="{DEEP}" opacity=".12"/>')
+def stand(kind, x, y, scale, **opts):
+    return (f'<g transform="translate({x - 200 * scale:.1f} {y - BASE[kind] * scale:.1f}) scale({scale})">'
+            f'{pack(kind, **opts)}</g>')
 
+
+def placed(kind, x, y, scale, index=0, **opts):
+    """Packaging on a surface, with its contact shadow."""
+    rx = HALF[kind] * scale * 1.35
+    shadow = f'<ellipse cx="{x + rx * .08:.1f}" cy="{y}" rx="{rx:.1f}" ry="{max(7, rx * .13):.1f}" fill="url(#sh-drop)"/>'
+    return f'<g{anim("art-pack", index)}>{shadow}{stand(kind, x, y, scale, **opts)}</g>'
+
+
+# --- architecture ---------------------------------------------------------
+
+def arch_path(cx, base, half, top):
+    return f'M{cx - half} {base} V{top + half} A{half} {half} 0 0 1 {cx + half} {top + half} V{base} Z'
+
+
+def niche(cx, base, half, top, color):
+    d = arch_path(cx, base, half, top)
+    trim = arch_path(cx, base, half + 11, top - 11)
+    return (f'<path d="{trim}" fill="none" stroke="{color}" stroke-width="1.6"/>'
+            f'<path d="{d}" fill="{color}"/><path d="{d}" fill="url(#sh-niche)"/>')
+
+
+def plinth(cx, top, half, base, color):
+    ry = max(5, half * .1)
+    return (shaded(f'<path d="M{cx - half} {top} V{base} H{cx + half} V{top} Z" fill="{{fill}}"/>', color)
+            + f'<ellipse cx="{cx}" cy="{top}" rx="{half}" ry="{ry}" fill="{color}"/>'
+            + f'<ellipse cx="{cx}" cy="{top}" rx="{half}" ry="{ry}" fill="#fff" opacity=".28"/>')
+
+
+def scene(w, h, tone, kind, opts, scale, plants=('leaf', 'eucalyptus'), cx=None, arch=True):
+    """One product standing on the ledge of a niche, plants rooted either side."""
+    bg, inner, ledge, green = TONES[tone]
+    cx = cx or w / 2
+    floor = round(h * .85)
+    half = round(min(w, h) * .3)
+    size = h / 440
+    out = [svg_open(w, h), f'<rect width="{w}" height="{h}" fill="{bg}"/>']
+    if arch:
+        out.append(niche(cx, floor, half, round(h * .13), inner))
+    out.append(plant(cx - half * 1.22, floor + 6, -9, 1.12 * size, green, .85, plants[0]))
+    out.append(plant(cx + half * 1.24, floor + 6, 10, .92 * size, green, .72, plants[1]))
+    out.append(f'<rect y="{floor}" width="{w}" height="{h - floor}" fill="{ledge}"/>')
+    out.append(f'<path d="M0 {floor} H{w}" stroke="#fff" stroke-width="1.6" opacity=".35"/>')
+    out.append(placed(kind, cx, floor + round(h * .055), scale, **opts))
+    out.append('</svg>')
+    return ''.join(out)
+
+
+SCALE = {'dropper': 1.2, 'oil': 1.22, 'pump': 1.2, 'jar': 1.3, 'scrub': 1.3, 'tube': 1.2,
+         'soap': 1.18, 'mist': 1.26, 'box': 1.22, 'kit': 1.04, 'duo': 1.12}
 
 PRODUCTS = {
-    'eternyx-advanced-retinol-serum': ('dropper', dict(glass='#b9653c', cap=DEEP, lines=('Eternyx', 'Retinol Serum'))),
-    'meloryn-brightening-cream-capsules': ('jar', dict(body=ACCENT_SOFT, lid=WOOD, lines=('Meloryn', 'Cream Capsules'), label_w=98)),
-    'spectra-block-aqua-fluid-spf-60': ('tube', dict(body=SURFACE, cap=ACCENT, label_bg=ACCENT_SOFT, lines=('Spectra Block', 'Aqua Fluid', 'SPF 60'))),
-    'clarevo-anti-acne-soap': ('soap', dict(body=SAGE, label_bg=SURFACE, label_fg=DEEP)),
-    'hajj-umrah-essentials-kit': ('kit', dict(body=SAGE_SOFT, cap=FOREST, label_bg=SURFACE, lines=('Hajj & Umrah', 'Essentials Kit'))),
-    'dermive-oil-free-fragrance-free': ('pump', dict(body=FOREST, cap=DEEP, label_bg=SURFACE, lines=('Dermive', 'Oil-Free'))),
-    'instant-glow-duo': ('duo', dict()),
-    'maxdif-brightening-moisturizer': ('jar', dict(body=SURFACE, lid=FOREST, lines=('Maxdif', 'Brightening'), label_w=98)),
-    'dermive-urea-economy-pack': ('box', dict(body=WOOD, cap=FOREST, label_bg=SURFACE, lines=('Dermive Urea', 'Economy Pack'), label_w=100)),
-    'clarevo-salicylic-acid-facewash': ('pump', dict(body=ACCENT_SOFT, cap=FOREST, label_bg=SURFACE, lines=('Clarevo', 'Salicylic Wash'))),
-    'brightening-coffee-soap': ('soap', dict(body=COFFEE, label_bg=SURFACE, label_fg=DEEP)),
-    'anagrow-anti-frizz-hair-serum': ('dropper', dict(glass='#b08a4f', cap=DEEP, lines=('Anagrow', 'Anti-Frizz'), label_w=68)),
-    'anagrow-rosemary-hair-oil': ('oil', dict(glass='#5f7351', cap=DEEP, lines=('Rosemary', 'Hair Oil'), label_w=58)),
-    'brightening-coffee-scrub': ('scrub', dict(body=SAND, lid=COFFEE, lines=('Coffee Scrub', 'Brightening'), label_w=98)),
-    'niaronic-serum-pore-minimizing': ('dropper', dict(glass='#c47b4a', cap=DEEP, lines=('NiaRonic', 'Pore Serum'))),
-    'dermive-oil-free-moisturizer': ('pump', dict(body='#3f5f3f', cap=DEEP, label_bg=SURFACE, lines=('Dermive', 'Oil-Free Lotion'))),
-    'mandelac-serum': ('dropper', dict(glass=ACCENT, cap=DEEP, lines=('MandelAC', 'Serum'))),
-    'skin-rescue-mist': ('mist', dict(body=SAGE, cap=DEEP, label_bg=SURFACE, lines=('Skin Rescue', 'Mist'), label_w=60)),
+    'eternyx-advanced-retinol-serum': ('clay', 'dropper', dict(body=AMBER, lines=('Eternyx', 'Retinol Serum')), ('leaf', 'lavender')),
+    'meloryn-brightening-cream-capsules': ('forest', 'jar', dict(body=ACCENT_SOFT, lines=('Meloryn', 'Cream Capsules')), ('eucalyptus', 'leaf')),
+    'spectra-block-aqua-fluid-spf-60': ('sage', 'tube', dict(body=SURFACE, cap=ACCENT, label_bg=ACCENT_SOFT, lines=('Spectra Block', 'Aqua Fluid', 'SPF 60')), ('leaf', 'eucalyptus')),
+    'clarevo-anti-acne-soap': ('cream', 'soap', dict(body=SAGE), ('lavender', 'leaf')),
+    'hajj-umrah-essentials-kit': ('sage', 'kit', dict(body=SAND, cap=FOREST, lines=('Hajj & Umrah', 'Essentials Kit')), ('leaf', 'eucalyptus')),
+    'dermive-oil-free-fragrance-free': ('cream', 'pump', dict(body=FOREST, lines=('Dermive', 'Oil-Free')), ('eucalyptus', 'leaf')),
+    'instant-glow-duo': ('clay', 'duo', dict(), ('leaf', 'lavender')),
+    'maxdif-brightening-moisturizer': ('terracotta', 'jar', dict(body=SURFACE, lid=FOREST, lines=('Maxdif', 'Brightening')), ('leaf', 'eucalyptus')),
+    'dermive-urea-economy-pack': ('cream', 'box', dict(body=WOOD, cap=FOREST, lines=('Dermive Urea', 'Economy Pack')), ('eucalyptus', 'lavender')),
+    'clarevo-salicylic-acid-facewash': ('forest', 'pump', dict(body=ACCENT_SOFT, cap=WOOD, lines=('Clarevo', 'Salicylic Wash')), ('leaf', 'eucalyptus')),
+    'brightening-coffee-soap': ('clay', 'soap', dict(body=COFFEE), ('eucalyptus', 'leaf')),
+    'anagrow-anti-frizz-hair-serum': ('sage', 'dropper', dict(body='#b08a4f', lines=('Anagrow', 'Anti-Frizz')), ('lavender', 'leaf')),
+    'anagrow-rosemary-hair-oil': ('cream', 'oil', dict(body='#5f7351', cap=WOOD, lines=('Rosemary', 'Hair Oil')), ('lavender', 'lavender')),
+    'brightening-coffee-scrub': ('sage', 'scrub', dict(body=SAND, lid=COFFEE, lines=('Coffee Scrub', 'Brightening')), ('leaf', 'eucalyptus')),
+    'niaronic-serum-pore-minimizing': ('terracotta', 'dropper', dict(body=FOREST, cap=WOOD, lines=('NiaRonic', 'Pore Serum')), ('eucalyptus', 'leaf')),
+    'dermive-oil-free-moisturizer': ('clay', 'pump', dict(body='#3f5f3f', lines=('Dermive', 'Oil-Free Lotion')), ('leaf', 'eucalyptus')),
+    'mandelac-serum': ('cream', 'dropper', dict(body=ACCENT, lines=('MandelAC', 'Serum')), ('leaf', 'lavender')),
+    'skin-rescue-mist': ('terracotta', 'mist', dict(body='#dfe4d2', cap=FOREST, lines=('Skin Rescue', 'Mist')), ('eucalyptus', 'leaf')),
 }
 
 
 def make_products():
-    for slug, (kind, opts) in PRODUCTS.items():
-        body = product_group(kind, **opts)
-        svg = (svg_open(400, 440) + arch_backdrop()
-               + sprig(74, 392, -14, .85, SAGE, .85)
-               + sprig(330, 392, 16, .85, SAGE, .85)
-               + f'<g>{body}</g></svg>')
-        write(f'products/{slug}.svg', svg)
+    for slug, (tone, kind, opts, plants) in PRODUCTS.items():
+        write(ROOT / f'products/{slug}.svg', scene(400, 440, tone, kind, opts, SCALE[kind], plants))
+
+
+# --- home page ------------------------------------------------------------
+
+def hero_scene():
+    _, inner, _, _ = TONES['cream']
+    out = [f'<g{anim("art-sun")}><circle cx="676" cy="196" r="128" fill="#eec7a2" opacity=".6"/></g>',
+           niche(440, 640, 268, 62, inner),
+           plant(150, 652, -9, 2.55, '#5f7351', .95, 'leaf'),
+           plant(236, 652, 5, 1.7, SAGE, .6, 'eucalyptus'),
+           plant(756, 652, 9, 2.3, FOREST, .92, 'eucalyptus'),
+           plant(660, 652, -3, 1.75, SAGE, .55, 'leaf'),
+           # The ledge runs past the canvas so the page can carry it behind the hero copy.
+           '<rect x="-2400" y="640" width="5700" height="80" fill="#dccbb2"/><path d="M-2400 640 H3300" stroke="#fff" stroke-width="2" opacity=".5"/>',
+           plinth(440, 556, 118, 662, '#e9dcc8'), plinth(286, 604, 92, 670, '#d9b998'), plinth(596, 592, 104, 668, '#cf9a72'),
+           placed('dropper', 440, 558, 1.5, 1, body=AMBER, lines=('Radiance', 'Serum')),
+           placed('pump', 286, 606, 1.3, 0, body=FOREST, lines=('Botanical', 'Cleanser')),
+           placed('jar', 598, 594, 1.12, 2, body=SURFACE, lines=('Daily', 'Moisturizer')),
+           placed('soap', 408, 694, .74, 3, body=SAGE),
+           placed('oil', 742, 688, .86, 4, body='#5f7351', cap=WOOD, lines=('Rosemary', 'Hair Oil'))]
+    return ''.join(out)
 
 
 def make_hero():
-    body = []
-    body.append('<rect width="720" height="590" fill="%s"/>' % WASH)
-    body.append(f'<path d="M96 590 V318 A264 264 0 0 1 624 318 V590 Z" fill="{SAGE_SOFT}"/>')
-    body.append(f'<circle cx="576" cy="150" r="92" fill="{ACCENT_SOFT}"/>')
-    body.append(f'<circle cx="126" cy="128" r="56" fill="{SURFACE}" opacity=".7"/>')
-    body.append(sprig(92, 566, -18, 1.55, SAGE, .9))
-    body.append(sprig(636, 556, 20, 1.45, FOREST, .75))
-    body.append(f'<rect x="150" y="512" width="430" height="32" rx="16" fill="{SURFACE}" opacity=".95"/>')
-    body.append(f'<rect x="196" y="486" width="320" height="34" rx="17" fill="{SAND}" opacity=".85"/>')
-    body.append(f'<path d="M430 486 V590 H560 V470 Q500 442 430 486 Z" fill="{ACCENT}" opacity=".2"/>')
-    # products in the still life
-    body.append(f'<g transform="translate(-58 86) scale(.92)">{product_group("pump", body=FOREST, cap=DEEP, label_bg=SURFACE, lines=("Botanical", "Cleanser"))}</g>')
-    body.append(f'<g transform="translate(176 76) scale(1.02)">{product_group("dropper", glass="#b9653c", cap=DEEP, lines=("Radiance", "Serum"))}</g>')
-    body.append(f'<g transform="translate(-128 146) scale(.9)">{product_group("jar", body=ACCENT_SOFT, lid=WOOD, lines=("Daily", "Moisturizer"), label_w=96)}</g>')
-    body.append(f'<g transform="translate(-246 266) scale(.56)">{product_group("soap", body=SAGE, label_bg=SURFACE, label_fg=DEEP)}</g>')
-    body.append(f'<g opacity=".85">{leaf(360, 150, -40, 1.3, ACCENT)}</g>')
-    body.append(f'<g opacity=".7">{leaf(330, 120, -90, 1.1, SAGE)}</g>')
-    svg = svg_open(720, 590) + ''.join(body) + '</svg>'
-    write('home/hero-botanical.svg', svg)
+    global ANIMATED
+    write(ROOT / 'home/hero-botanical.svg',
+          svg_open(900, 720) + f'<rect width="900" height="720" fill="{SAGE_SOFT}"/>' + hero_scene() + '</svg>')
+    ANIMATED = True
+    write(VIEWS / 'hero-scene.blade.php',
+          '{{-- Generated by scripts/generate-artwork.py. Edit the generator, not this file. --}}\n'
+          '<svg class="hero-scene" viewBox="0 0 900 720" role="img" aria-label="Illustration of Secret Herbals bottles and a jar standing in a stone niche between growing plants">'
+          + defs() + hero_scene() + '</svg>')
+    ANIMATED = False
 
 
-TILES = {
-    'cleansers': (FOREST, 'pump', dict(body=CREAM, cap=SURFACE, label_bg=SURFACE, label_fg=DEEP, lines=('Botanical', 'Cleanser'))),
-    'serums': (ACCENT, 'dropper', dict(glass=CREAM, cap=ACCENT_SOFT, label_bg=SURFACE, label_fg=INK, brand=ACCENT, lines=('Radiance', 'Serum'))),
-    'sunblocks': (SAGE, 'tube', dict(body=CREAM, cap=SURFACE, label_bg=SURFACE, label_fg=INK, lines=('Daily', 'SPF 60'), line_h=11)),
-    'moisturizers': (DEEP, 'jar', dict(body=CREAM, lid=GOLD, lines=('Daily', 'Moisturizer'), label_bg=SURFACE, label_fg=DEEP, label_w=98)),
-}
-
-
-def make_tiles():
-    for name, (bg, kind, opts) in TILES.items():
-        out = [svg_open(700, 246)]
-        out.append(f'<rect width="700" height="246" fill="{bg}"/>')
-        out.append(f'<circle cx="580" cy="60" r="150" fill="{SURFACE}" opacity=".08"/>')
-        out.append(f'<circle cx="640" cy="210" r="90" fill="{SURFACE}" opacity=".07"/>')
-        out.append(sprig(86, 250, -16, .9, CREAM, .28))
-        out.append(sprig(650, 246, 16, .85, CREAM, .24))
-        out.append(f'<g transform="translate(300 -118) scale(.82)">{product_group(kind, **opts)}</g>')
-        out.append('</svg>')
-        write(f'home/tiles/{name}.svg', ''.join(out))
+def make_ritual_tiles():
+    tiles = {
+        'cleansers': ('forest', 'pump', dict(body=CREAM, cap=WOOD, lines=('Botanical', 'Cleanser')), 1.2, ('leaf', 'eucalyptus')),
+        'serums': ('terracotta', 'dropper', dict(body=FOREST, cap=DEEP, lines=('Radiance', 'Serum')), 1.2, ('eucalyptus', 'leaf')),
+        'moisturizers': ('sage', 'jar', dict(body=SURFACE, lid=FOREST, lines=('Daily', 'Moisturizer')), 1.2, ('leaf', 'lavender')),
+        'sunblocks': ('clay', 'tube', dict(body=SURFACE, cap=ACCENT, lines=('Daily', 'SPF 60')), 1.16, ('lavender', 'eucalyptus')),
+    }
+    for name, (tone, kind, opts, scale, plants) in tiles.items():
+        write(ROOT / f'home/tiles/{name}.svg', scene(360, 480, tone, kind, opts, scale, plants, arch=False))
 
 
 def make_deals():
-    deals = [
-        ('deal-1.svg', FOREST, CREAM, GOLD, 'Bundle & Save', 'Curated sets for a complete ritual', 'pump',
-         dict(body=ACCENT_SOFT, cap=CREAM, label_bg=SURFACE, label_fg=INK, lines=('The Daily', 'Ritual Set'), label_w=78)),
-        ('deal-2.svg', ACCENT_SOFT, DEEP, ACCENT, 'The Glow Ritual', 'Serum, cream and a little patience', 'dropper',
-         dict(glass=ACCENT, cap=DEEP, lines=('Radiance', 'Serum'), label_bg=SURFACE, label_fg=INK)),
-        ('deal-3.svg', SAGE, SURFACE, CREAM, 'Little Luxuries', 'Botanical care for every day', 'jar',
-         dict(body=CREAM, lid=FOREST, lines=('Daily', 'Moisturizer'), label_bg=SURFACE, label_fg=DEEP, label_w=98)),
-    ]
-    for fname, bg, fg, accent, title, sub, kind, opts in deals:
-        out = [svg_open(640, 360)]
-        out.append(f'<rect width="640" height="360" fill="{bg}"/>')
-        out.append(f'<circle cx="540" cy="180" r="150" fill="{fg}" opacity=".08"/>')
-        out.append(f'<path d="M412 360 V156 A118 118 0 0 1 648 156 V360 Z" fill="{fg}" opacity=".1"/>')
-        out.append(sprig(72, 356, -14, 1.0, fg, .28))
-        out.append(sprig(598, 352, 18, .95, fg, .28))
-        out.append(f'<text x="48" y="128" fill="{accent}" font-family="{SANS}" font-size="13" font-weight="700" letter-spacing="3.5">DEMO OFFER PREVIEW</text>')
-        out.append(f'<text x="48" y="182" fill="{fg}" font-family="{SERIF}" font-size="42" font-weight="600">{escape(title)}</text>')
-        out.append(f'<text x="48" y="214" fill="{fg}" font-family="{SANS}" font-size="15" opacity=".88">{escape(sub)}</text>')
-        out.append(f'<rect x="48" y="246" width="196" height="40" rx="10" fill="{accent}"/>')
-        out.append(f'<text x="146" y="271" text-anchor="middle" fill="{bg if bg != SAGE else SURFACE}" font-family="{SANS}" font-size="12" font-weight="700">Browse demo collection</text>')
-        out.append(f'<g transform="translate(282 34) scale(.76)">{product_group(kind, **opts)}</g>')
-        out.append('</svg>')
-        write(f'home/deals/{fname}', ''.join(out))
+    # Copy sits in HTML on top of these, so each keeps one side or the top clear.
+    bg, inner, ledge, green = TONES['forest']
+    out = [svg_open(900, 720), f'<rect width="900" height="720" fill="{bg}"/>', niche(610, 620, 236, 150, inner),
+           plant(330, 630, -10, 1.9, green, .8, 'leaf'), plant(846, 630, 9, 2.2, green, .7, 'eucalyptus'),
+           f'<rect y="616" width="900" height="104" fill="{ledge}"/>',
+           placed('pump', 494, 652, 1.36, body=ACCENT_SOFT, cap=WOOD, lines=('Botanical', 'Cleanser')),
+           placed('dropper', 632, 646, 1.5, body=AMBER, lines=('Radiance', 'Serum')),
+           placed('jar', 770, 668, 1.02, body=SURFACE, lines=('Daily', 'Moisturizer')), '</svg>']
+    write(ROOT / 'home/deals/deal-1.svg', ''.join(out))
+    for name, tone, kind, opts, scale, plants in (
+        ('deal-2', 'clay', 'dropper', dict(body=ACCENT, lines=('Radiance', 'Serum')), .98, ('leaf', 'lavender')),
+        ('deal-3', 'sage', 'jar', dict(body=SURFACE, lid=FOREST, lines=('Daily', 'Moisturizer')), 1.05, ('eucalyptus', 'leaf')),
+    ):
+        write(ROOT / f'home/deals/{name}.svg', scene(720, 360, tone, kind, opts, scale, plants, cx=540))
 
 
 def make_results():
-    stories = [
-        ('story-1.svg', SAGE_SOFT, FOREST, 'jar', dict(body=SURFACE, lid=WOOD, lines=('Gentle', 'Moisturizer'), label_w=98)),
-        ('story-2.svg', ACCENT_SOFT, ACCENT, 'dropper', dict(glass='#b9653c', cap=DEEP, lines=('Calming', 'Serum'))),
-        ('story-3.svg', WASH, DEEP, 'pump', dict(body=FOREST, cap=DEEP, lines=('Botanical', 'Cleanser'))),
-        ('story-4.svg', SAGE_SOFT, SAGE, 'soap', dict(body=COFFEE, label_bg=SURFACE, label_fg=DEEP)),
-    ]
-    for fname, bg, leaf_c, kind, opts in stories:
-        out = [svg_open(435, 441)]
-        out.append(f'<rect width="435" height="441" fill="{bg}"/>')
-        out.append(f'<path d="M68 441 V254 A150 150 0 0 1 368 254 V441 Z" fill="{SURFACE}" opacity=".55"/>')
-        out.append(f'<circle cx="352" cy="84" r="58" fill="{leaf_c}" opacity=".14"/>')
-        out.append(sprig(52, 432, -14, .95, leaf_c, .5))
-        out.append(sprig(388, 428, 16, .9, leaf_c, .42))
-        out.append(f'<g transform="translate(18 40) scale(.98)">{product_group(kind, **opts)}</g>')
-        out.append('</svg>')
-        write(f'home/results/{fname}', ''.join(out))
+    for i, (tone, kind, opts, plants) in enumerate((
+        ('sage', 'dropper', dict(body=ACCENT, lines=('MandelAC', 'Serum')), ('leaf', 'eucalyptus')),
+        ('clay', 'jar', dict(body=SURFACE, lid=FOREST, lines=('Maxdif', 'Brightening')), ('lavender', 'leaf')),
+        ('cream', 'oil', dict(body='#5f7351', cap=WOOD, lines=('Rosemary', 'Hair Oil')), ('lavender', 'lavender')),
+        ('forest', 'jar', dict(body=ACCENT_SOFT, lines=('Maxdif', 'Cream')), ('eucalyptus', 'leaf')),
+    ), 1):
+        write(ROOT / f'home/results/story-{i}.svg', scene(522, 441, tone, kind, opts, SCALE[kind], plants))
 
 
 def make_reviews():
-    data = [
-        ('review-01.svg', WASH, SAGE, 'jar', dict(body=ACCENT_SOFT, lid=WOOD, lines=('Daily', 'Moisturizer'), label_w=98)),
-        ('review-02.svg', SAGE_SOFT, FOREST, 'dropper', dict(glass='#b9653c', cap=DEEP, lines=('Radiance', 'Serum'))),
-        ('review-03.svg', ACCENT_SOFT, ACCENT, 'mist', dict(body=FOREST, cap=DEEP, lines=('Skin Rescue', 'Mist'), label_w=58)),
-        ('review-04.svg', SAGE, SURFACE, 'pump', dict(body=ACCENT_SOFT, cap=FOREST, lines=('Botanical', 'Cleanser'))),
-    ]
-    for fname, bg, leaf_c, kind, opts in data:
-        out = [svg_open(350, 350)]
-        out.append(f'<rect width="350" height="350" fill="{bg}"/>')
-        out.append(f'<path d="M56 350 V196 A119 119 0 0 1 294 196 V350 Z" fill="{SURFACE}" opacity=".5"/>')
-        out.append(f'<circle cx="288" cy="64" r="44" fill="{leaf_c}" opacity=".16"/>')
-        out.append(sprig(40, 344, -16, .78, leaf_c, .55))
-        out.append(sprig(312, 340, 18, .74, leaf_c, .45))
-        out.append(f'<g transform="translate(-25 18) scale(.86)">{product_group(kind, **opts)}</g>')
-        out.append('</svg>')
-        write(f'home/reviews/{fname}', ''.join(out))
+    data = (
+        ('cream', 'jar', dict(body=ACCENT_SOFT, lines=('Daily', 'Moisturizer'))),
+        ('clay', 'dropper', dict(body=AMBER, lines=('Radiance', 'Serum'))),
+        ('sage', 'mist', dict(body=FOREST, lines=('Skin Rescue', 'Mist'))),
+        ('forest', 'pump', dict(body=ACCENT_SOFT, cap=WOOD, lines=('Botanical', 'Cleanser'))),
+        ('terracotta', 'soap', dict(body='#a5b08f')),
+        ('cream', 'oil', dict(body='#5f7351', cap=WOOD, lines=('Rosemary', 'Hair Oil'))),
+        ('sage', 'tube', dict(body=SURFACE, cap=ACCENT, label_bg=ACCENT_SOFT, lines=('Daily', 'SPF 60'))),
+        ('clay', 'scrub', dict(body=SAND, lid=COFFEE, lines=('Coffee', 'Scrub'))),
+    )
+    for i, (tone, kind, opts) in enumerate(data, 1):
+        write(ROOT / f'home/reviews/review-{i:02d}.svg', scene(350, 350, tone, kind, opts, SCALE[kind] * .8))
 
 
 def make_video_posters():
-    posters = [
-        ('poster-01.svg', DEEP, CREAM, GOLD, ACCENT_SOFT, 'pump', dict(body=ACCENT_SOFT, cap=CREAM, label_bg=SURFACE, label_fg=INK, lines=('Botanical', 'Cleanser'))),
-        ('poster-02.svg', ACCENT, CREAM, ACCENT_SOFT, SURFACE, 'dropper', dict(glass=FOREST, cap=DEEP, lines=('Radiance', 'Serum'), label_bg=SURFACE, label_fg=INK)),
-        ('poster-03.svg', SAGE_SOFT, DEEP, ACCENT, FOREST, 'mist', dict(body=FOREST, cap=DEEP, lines=('Skin Rescue', 'Mist'), label_w=58)),
-        ('poster-04.svg', SAGE, CREAM, GOLD, SURFACE, 'jar', dict(body=SURFACE, lid=WOOD, lines=('Daily', 'Moisturizer'), label_w=98)),
-    ]
-    for fname, bg, fg, accent, arch, kind, opts in posters:
-        out = [svg_open(292, 519)]
-        out.append(f'<rect width="292" height="519" fill="{bg}"/>')
-        out.append(f'<path d="M46 519 V256 A100 100 0 0 1 246 256 V519 Z" fill="{arch}" opacity=".55"/>')
-        out.append(f'<circle cx="236" cy="90" r="64" fill="{fg}" opacity=".12"/>')
-        out.append(sprig(36, 512, -15, 1.05, fg, .35))
-        out.append(sprig(258, 508, 18, .95, fg, .28))
-        out.append(f'<circle cx="146" cy="64" r="25" fill="none" stroke="{accent}" stroke-width="2"/>')
-        out.append(f'<path d="M36 64 H121 M171 64 H256" stroke="{accent}" stroke-width="1.2" opacity=".6"/>')
-        out.append(f'<text x="146" y="69" text-anchor="middle" fill="{accent}" font-family="{SERIF}" font-size="15" font-weight="600">SH</text>')
-        out.append(f'<g transform="translate(-28 96) scale(.8)">{product_group(kind, **opts)}</g>')
-        out.append(f'<text x="146" y="494" text-anchor="middle" fill="{fg}" font-family="{SANS}" font-size="9" font-weight="700" letter-spacing="2.6" opacity=".85">SECRET HERBALS · DEMO POSTER</text>')
-        out.append('</svg>')
-        write(f'home/videos/{fname}', ''.join(out))
+    """Kept for when real videos are supplied; the storefront does not show them yet."""
+    for i, (tone, kind, opts) in enumerate((
+        ('deep', 'pump', dict(body=ACCENT_SOFT, cap=WOOD, lines=('Botanical', 'Cleanser'))),
+        ('terracotta', 'dropper', dict(body=FOREST, lines=('Radiance', 'Serum'))),
+        ('cream', 'mist', dict(body=FOREST, lines=('Skin Rescue', 'Mist'))),
+        ('sage', 'jar', dict(body=SURFACE, lines=('Daily', 'Moisturizer'))),
+    ), 1):
+        write(ROOT / f'home/videos/poster-{i:02d}.svg', scene(292, 519, tone, kind, opts, 1.05))
 
+
+# --- catalog --------------------------------------------------------------
 
 def make_catalog():
-    # Wide collection banner
-    out = [svg_open(1340, 300)]
-    out.append(f'<rect width="1340" height="300" fill="{DEEP}"/>')
-    out.append(f'<circle cx="1120" cy="150" r="250" fill="{SURFACE}" opacity=".06"/>')
-    out.append(f'<path d="M900 300 V128 A132 132 0 0 1 1164 128 V300 Z" fill="{SURFACE}" opacity=".08"/>')
-    out.append(sprig(96, 292, -14, 1.02, CREAM, .22))
-    out.append(sprig(1254, 286, 18, 1.0, CREAM, .2))
-    out.append(f'<text x="150" y="102" fill="{GOLD}" font-family="{SANS}" font-size="15" font-weight="700" letter-spacing="4">DEMO CATALOG PREVIEW</text>')
-    out.append(f'<text x="150" y="166" fill="{CREAM}" font-family="{SERIF}" font-size="56" font-weight="600">The Secret Herbals Collection</text>')
-    out.append(f'<text x="150" y="206" fill="{CREAM}" font-family="{SANS}" font-size="19" opacity=".86">Botanical-inspired care for everyday skin and hair rituals.</text>')
-    out.append(f'<rect x="150" y="228" width="214" height="42" rx="11" fill="{ACCENT}"/>')
-    out.append(f'<text x="257" y="254" text-anchor="middle" fill="{SURFACE}" font-family="{SANS}" font-size="13.5" font-weight="700">Explore the collection</text>')
-    out.append(f'<g transform="translate(900 18) scale(.7)">{product_group("dropper", glass="#b9653c", cap=DEEP, lines=("Radiance", "Serum"), label_bg=SURFACE, label_fg=INK)}</g>')
-    out.append(f'<g transform="translate(1010 60) scale(.62)">{product_group("jar", body=ACCENT_SOFT, lid=WOOD, lines=("Daily", "Moisturizer"), label_w=98)}</g>')
-    out.append('</svg>')
-    write('catalog/collection-banner.svg', ''.join(out))
+    bg, inner, ledge, green = TONES['deep']
+    out = [svg_open(1340, 420), f'<rect width="1340" height="420" fill="{bg}"/>', niche(1010, 356, 150, 52, inner),
+           plant(800, 362, -9, 1.5, green, .8, 'leaf'), plant(1212, 362, 9, 1.65, green, .75, 'eucalyptus'),
+           plant(1290, 362, 6, 1.1, green, .5, 'leaf'),
+           f'<rect y="354" width="1340" height="66" fill="{ledge}"/>',
+           placed('pump', 916, 380, .92, body=ACCENT_SOFT, cap=WOOD, lines=('Botanical', 'Cleanser')),
+           placed('dropper', 1012, 376, 1.02, body=AMBER, lines=('Radiance', 'Serum')),
+           placed('jar', 1116, 384, .8, body=SURFACE, lines=('Daily', 'Moisturizer')), '</svg>']
+    write(ROOT / 'catalog/collection-banner.svg', ''.join(out))
 
-    # Promo card 1: ritual set
-    out = [svg_open(330, 623)]
-    out.append(f'<rect width="330" height="623" fill="{FOREST}"/>')
-    out.append(f'<circle cx="165" cy="450" r="150" fill="{CREAM}" opacity=".08"/>')
-    out.append(sprig(44, 590, -14, .95, CREAM, .22))
-    out.append(sprig(290, 588, 18, .9, CREAM, .2))
-    out.append(f'<text x="165" y="64" text-anchor="middle" fill="{GOLD}" font-family="{SANS}" font-size="11" font-weight="700" letter-spacing="3">DEMO BUNDLE PREVIEW</text>')
-    out.append(f'<text x="165" y="112" text-anchor="middle" fill="{CREAM}" font-family="{SERIF}" font-size="34" font-weight="600">The Daily</text>')
-    out.append(f'<text x="165" y="150" text-anchor="middle" fill="{CREAM}" font-family="{SERIF}" font-size="34" font-weight="600">Ritual Set</text>')
-    out.append(f'<text x="165" y="184" text-anchor="middle" fill="{CREAM}" font-family="{SANS}" font-size="12.5" opacity=".85">Cleanse · Treat · Moisturize</text>')
-    out.append(f'<g transform="translate(-25 196) scale(.60)">{product_group("pump", body=ACCENT_SOFT, cap=CREAM, label_bg=SURFACE, label_fg=INK, lines=("Botanical", "Cleanser"))}</g>')
-    out.append(f'<g transform="translate(96 170) scale(.55)">{product_group("dropper", glass="#b9653c", cap=DEEP, lines=("Radiance", "Serum"), label_bg=SURFACE, label_fg=INK)}</g>')
-    out.append(f'<g transform="translate(42 302) scale(.60)">{product_group("jar", body=ACCENT_SOFT, lid=WOOD, lines=("Daily", "Moisturizer"), label_w=98)}</g>')
-    out.append(f'<text x="165" y="590" text-anchor="middle" fill="{CREAM}" font-family="{SANS}" font-size="10.5" letter-spacing=".6" opacity=".75">Sample artwork · no promotion is active</text>')
-    out.append('</svg>')
-    write('catalog/ritual-set-promo.svg', ''.join(out))
+    bg, inner, ledge, green = TONES['forest']
+    out = [svg_open(400, 640), f'<rect width="400" height="640" fill="{bg}"/>', niche(200, 560, 146, 250, inner),
+           plant(38, 566, -6, 1.5, green, .8, 'eucalyptus'), plant(364, 566, 7, 1.35, green, .7, 'leaf'),
+           f'<rect y="556" width="400" height="84" fill="{ledge}"/>',
+           placed('pump', 124, 586, .86, body=ACCENT_SOFT, cap=WOOD, lines=('Botanical', 'Cleanser')),
+           placed('dropper', 208, 580, .96, body=AMBER, lines=('Radiance', 'Serum')),
+           placed('jar', 298, 592, .72, body=SURFACE, lines=('Daily', 'Moisturizer')), '</svg>']
+    write(ROOT / 'catalog/ritual-set-promo.svg', ''.join(out))
 
-    # Promo card 2: gift preview
-    out = [svg_open(330, 623)]
-    out.append(f'<rect width="330" height="623" fill="{ACCENT_SOFT}"/>')
-    out.append(f'<circle cx="165" cy="440" r="150" fill="{SURFACE}" opacity=".55"/>')
-    out.append(sprig(44, 588, -14, .95, ACCENT, .4))
-    out.append(sprig(290, 584, 18, .9, FOREST, .35))
-    out.append(f'<text x="165" y="64" text-anchor="middle" fill="{ACCENT}" font-family="{SANS}" font-size="11" font-weight="700" letter-spacing="3">DEMO GIFT PREVIEW</text>')
-    out.append(f'<text x="165" y="112" text-anchor="middle" fill="{DEEP}" font-family="{SERIF}" font-size="34" font-weight="600">A Little</text>')
-    out.append(f'<text x="165" y="150" text-anchor="middle" fill="{DEEP}" font-family="{SERIF}" font-size="34" font-weight="600">Extra Care</text>')
-    out.append(f'<text x="165" y="184" text-anchor="middle" fill="{INK}" font-family="{SANS}" font-size="12.5" opacity=".8">A sample gift-wrap concept</text>')
-    out.append(f'<g transform="translate(-48 214) scale(.70)">{product_group("jar", body=SURFACE, lid=WOOD, lines=("Daily", "Moisturizer"), label_w=98)}</g>')
-    out.append(f'<g transform="translate(148 214) scale(.48)">{product_group("oil", glass=FOREST, cap=DEEP, lines=("Rosemary", "Hair Oil"), label_w=58)}</g>')
-    out.append(f'<g transform="translate(98 342) scale(.46)">{product_group("soap", body=COFFEE, label_bg=SURFACE, label_fg=DEEP)}</g>')
-    out.append(f'<text x="165" y="590" text-anchor="middle" fill="{INK}" font-family="{SANS}" font-size="10.5" letter-spacing=".6" opacity=".7">Sample artwork · no promotion is active</text>')
-    out.append('</svg>')
-    write('catalog/gift-preview-promo.svg', ''.join(out))
+    bg, inner, ledge, green = TONES['clay']
+    out = [svg_open(400, 640), f'<rect width="400" height="640" fill="{bg}"/>', niche(200, 560, 146, 250, inner),
+           plant(40, 566, -7, 1.35, ACCENT, .6, 'leaf'), plant(362, 566, 7, 1.5, FOREST, .65, 'lavender'),
+           f'<rect y="556" width="400" height="84" fill="{ledge}"/>',
+           placed('box', 158, 584, 1.0, body=SAND, cap=ACCENT, lines=('A Little', 'Extra Care')),
+           placed('oil', 272, 584, .84, body=FOREST, cap=WOOD, lines=('Rosemary', 'Hair Oil')),
+           placed('soap', 232, 616, .5, body=COFFEE), '</svg>']
+    write(ROOT / 'catalog/gift-preview-promo.svg', ''.join(out))
 
 
 def make_backgrounds():
-    # Innovation background: deep forest with subtle botanical line work
-    out = [svg_open(1440, 750)]
-    out.append('<defs><radialGradient id="g1" cx="78%" cy="24%" r="72%"><stop offset="0" stop-color="#3d5c3c"/><stop offset="1" stop-color="#1e3221"/></radialGradient></defs>')
-    out.append('<rect width="1440" height="750" fill="url(#g1)"/>')
-    out.append(f'<circle cx="1240" cy="140" r="240" fill="{ACCENT}" opacity=".16"/>')
-    out.append(f'<circle cx="1220" cy="120" r="170" fill="none" stroke="{CREAM}" stroke-width="1.4" opacity=".18"/>')
-    out.append(sprig(180, 760, -16, 2.6, CREAM, .12, stem=True))
-    out.append(sprig(1330, 770, 18, 2.4, CREAM, .12, stem=True))
-    out.append(sprig(760, 760, -4, 1.8, CREAM, .09, stem=True))
-    out.append(f'<g fill="none" stroke="{CREAM}" stroke-width="1.2" opacity=".1">'
-               f'<path d="M0 640 C260 560 460 680 720 600 C960 528 1180 610 1440 520"/>'
-               f'<path d="M0 690 C280 620 500 730 760 650 C1000 580 1220 660 1440 580"/></g>')
-    out.append('</svg>')
-    write('home/innovations/background.svg', ''.join(out))
+    out = [svg_open(1440, 750), f'<rect width="1440" height="750" fill="{FOREST}"/>',
+           f'<path d="{arch_path(250, 750, 300, 90)}" fill="{SURFACE}" opacity=".045"/>',
+           f'<path d="{arch_path(250, 750, 268, 122)}" fill="none" stroke="{CREAM}" stroke-width="1.4" opacity=".16"/>',
+           plant(70, 770, -8, 2.9, '#93a383', .28, 'leaf'), plant(420, 770, 8, 2.3, '#93a383', .22, 'eucalyptus'), '</svg>']
+    write(ROOT / 'home/innovations/background.svg', ''.join(out))
 
-    # Quiz background: deep forest with large arch and botanical leaves
-    out = [svg_open(1600, 562)]
-    out.append('<defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e3221"/><stop offset="1" stop-color="#2d442d"/></linearGradient></defs>')
-    out.append('<rect width="1600" height="562" fill="url(#g2)"/>')
-    out.append(f'<circle cx="1330" cy="140" r="210" fill="{ACCENT}" opacity=".22"/>')
-    out.append(f'<path d="M1040 562 V250 A230 230 0 0 1 1500 250 V562 Z" fill="{CREAM}" opacity=".07"/>')
-    out.append(f'<path d="M1080 562 V262 A190 190 0 0 1 1460 262 V562 Z" fill="none" stroke="{CREAM}" stroke-width="1.4" opacity=".18"/>')
-    out.append(sprig(1560, 560, 18, 2.2, CREAM, .16))
-    out.append(sprig(1000, 576, -18, 1.7, GOLD, .28))
-    out.append(f'<circle cx="120" cy="440" r="170" fill="{ACCENT}" opacity=".1"/>')
-    out.append('</svg>')
-    write('home/quiz/background.svg', ''.join(out))
+    out = [svg_open(1600, 562), '<rect width="1600" height="562" fill="#a65a31"/>',
+           f'<path d="{arch_path(1190, 562, 330, 60)}" fill="{SURFACE}" opacity=".07"/>',
+           plant(800, 580, -9, 2.3, '#f0c9a6', .22, 'leaf'), plant(1560, 580, 8, 2.7, '#f0c9a6', .26, 'eucalyptus'), '</svg>']
+    write(ROOT / 'home/quiz/background.svg', ''.join(out))
+
+    out = [svg_open(620, 900), f'<rect width="620" height="900" fill="{FOREST}"/>', niche(310, 770, 214, 170, TONES['forest'][1]),
+           plant(76, 780, -7, 2.6, '#93a383', .8, 'leaf'), plant(550, 780, 8, 2.3, '#93a383', .7, 'eucalyptus'),
+           f'<rect y="766" width="620" height="134" fill="{TONES["forest"][2]}"/>', plinth(310, 716, 128, 800, '#c9a37c'),
+           placed('dropper', 262, 718, 1.2, body=AMBER, lines=('Radiance', 'Serum')),
+           placed('jar', 366, 722, .74, body=SURFACE, lines=('Daily', 'Moisturizer')), '</svg>']
+    write(ROOT / 'account/niche.svg', ''.join(out))
 
 
 def make_trust_icons():
@@ -403,7 +440,7 @@ def make_trust_icons():
   <path d="M15 12.5 V17"/></svg>''',
     }
     for name, content in icons.items():
-        write(f'home/trust/{name}', content)
+        write(ROOT / f'home/trust/{name}', content)
 
 
 def make_press_logos():
@@ -428,100 +465,13 @@ def make_press_logos():
             out.append(f'<text x="130" y="50" text-anchor="middle" fill="{color}" font-family="{SERIF if kind == "serif" else SANS}" font-size="{26 if kind == "serif" else 22}" font-weight="700" letter-spacing="{0.4 if kind == "serif" else 2}">{escape(main)}</text>')
             out.append(f'<circle cx="130" cy="66" r="3" fill="{GOLD}"/>')
         out.append('</svg>')
-        write(f'home/press/{fname}', ''.join(out))
-
-
-def make_sticker():
-    import math
-    pts = []
-    n = 28
-    for i in range(n * 2):
-        r = 148 if i % 2 == 0 else 132
-        a = math.pi * i / n - math.pi / 2
-        pts.append(f'{160 + r * math.cos(a):.1f},{160 + r * math.sin(a):.1f}')
-    content = (svg_open(320, 320)
-               + f'<polygon points="{" ".join(pts)}" fill="{ACCENT_SOFT}" stroke="{ACCENT}" stroke-width="4"/>'
-               + f'<circle cx="160" cy="160" r="112" fill="none" stroke="{ACCENT}" stroke-width="1.5" opacity=".45"/>'
-               + '</svg>')
-    write('home/products/sale-sticker.svg', content)
-
-
-
-def make_hero():
-    """Wide 900x540 split-hero illustration: botanical still life on stone and linen."""
-    out = [svg_open(900, 540)]
-    out.append(f'<rect width="900" height="540" fill="{WASH}"/>')
-    out.append(f'<circle cx="760" cy="108" r="136" fill="{ACCENT_SOFT}"/>')
-    out.append(f'<circle cx="128" cy="96" r="74" fill="{SURFACE}" opacity=".75"/>')
-    out.append(f'<path d="M210 540 V286 A240 240 0 0 1 690 286 V540 Z" fill="{SAGE_SOFT}"/>')
-    out.append(f'<path d="M252 540 V296 A198 198 0 0 1 648 296 V540 Z" fill="none" stroke="{SAGE}" stroke-width="1.4" opacity=".45"/>')
-    out.append(sprig(84, 528, -16, 1.55, SAGE, .9))
-    out.append(sprig(824, 526, 18, 1.5, FOREST, .78))
-    out.append(sprig(690, 520, -5, 1.05, SAGE, .55))
-    out.append(f'<rect x="152" y="466" width="596" height="34" rx="17" fill="{SURFACE}" opacity=".96"/>')
-    out.append(f'<rect x="206" y="444" width="488" height="34" rx="17" fill="{SAND}" opacity=".82"/>')
-    out.append(f'<path d="M520 460 C600 430 700 448 760 492 L760 540 H480 Z" fill="{ACCENT}" opacity=".16"/>')
-    out.append(f'<g transform="translate(152 62) scale(.98)">{product_group("pump", body=FOREST, cap=DEEP, label_bg=SURFACE, lines=("Botanical", "Cleanser"))}</g>')
-    out.append(f'<g transform="translate(276 24) scale(1.08)">{product_group("dropper", glass="#b9653c", cap=DEEP, lines=("Radiance", "Serum"))}</g>')
-    out.append(f'<g transform="translate(430 98) scale(.96)">{product_group("jar", body=ACCENT_SOFT, lid=WOOD, lines=("Daily", "Moisturizer"), label_w=96)}</g>')
-    out.append(f'<g transform="translate(54 244) scale(.62)">{product_group("soap", body=SAGE, label_bg=SURFACE, label_fg=DEEP)}</g>')
-    out.append(f'<g opacity=".88">{leaf(358, 152, -38, 1.2, ACCENT)}</g>')
-    out.append(f'<g opacity=".72">{leaf(318, 118, -92, 1.05, SAGE)}</g>')
-    out.append(f'<g opacity=".5">{leaf(752, 192, 26, 1.0, SAGE)}</g>')
-    out.append('</svg>')
-    write('home/hero-botanical.svg', ''.join(out))
-
-
-def make_results():
-    """Wide 522x441 story cards (matches 1.2 / 1 card crop)."""
-    stories = [
-        ('story-1.svg', SAGE_SOFT, FOREST, 'jar', dict(body=SURFACE, lid=WOOD, lines=('Gentle', 'Moisturizer'), label_w=98)),
-        ('story-2.svg', ACCENT_SOFT, ACCENT, 'dropper', dict(glass='#b9653c', cap=DEEP, lines=('Calming', 'Serum'))),
-        ('story-3.svg', WASH, DEEP, 'pump', dict(body=FOREST, cap=DEEP, lines=('Botanical', 'Cleanser'))),
-        ('story-4.svg', SAGE_SOFT, SAGE, 'soap', dict(body=COFFEE, label_bg=SURFACE, label_fg=DEEP)),
-    ]
-    for fname, bg, leaf_c, kind, opts in stories:
-        out = [svg_open(522, 441)]
-        out.append(f'<rect width="522" height="441" fill="{bg}"/>')
-        out.append(f'<path d="M132 441 V250 A150 150 0 0 1 432 250 V441 Z" fill="{SURFACE}" opacity=".55"/>')
-        out.append(f'<path d="M162 441 V266 A120 120 0 0 1 402 266 V441 Z" fill="none" stroke="{leaf_c}" stroke-width="1.3" opacity=".3"/>')
-        out.append(f'<circle cx="430" cy="88" r="66" fill="{leaf_c}" opacity=".14"/>')
-        out.append(f'<circle cx="90" cy="76" r="36" fill="{SURFACE}" opacity=".5"/>')
-        out.append(sprig(56, 432, -14, 1.0, leaf_c, .48))
-        out.append(sprig(474, 428, 16, .95, leaf_c, .4))
-        out.append(f'<g transform="translate(64 34) scale(1.0)">{product_group(kind, **opts)}</g>')
-        out.append('</svg>')
-        write(f'home/results/{fname}', ''.join(out))
-
-
-def make_reviews():
-    """Eight square sample review tiles, rotated across the review carousel."""
-    data = [
-        ('review-01.svg', WASH, SAGE, 'jar', dict(body=ACCENT_SOFT, lid=WOOD, lines=('Daily', 'Moisturizer'), label_w=98)),
-        ('review-02.svg', SAGE_SOFT, FOREST, 'dropper', dict(glass='#b9653c', cap=DEEP, lines=('Radiance', 'Serum'))),
-        ('review-03.svg', ACCENT_SOFT, ACCENT, 'mist', dict(body=FOREST, cap=DEEP, lines=('Skin Rescue', 'Mist'), label_w=58)),
-        ('review-04.svg', SAGE, SURFACE, 'pump', dict(body=ACCENT_SOFT, cap=FOREST, lines=('Botanical', 'Cleanser'))),
-        ('review-05.svg', SAGE_SOFT, ACCENT, 'soap', dict(body=SAGE, label_bg=SURFACE, label_fg=DEEP)),
-        ('review-06.svg', WASH, FOREST, 'oil', dict(glass='#5f7351', cap=DEEP, lines=('Rosemary', 'Hair Oil'), label_w=58)),
-        ('review-07.svg', ACCENT_SOFT, DEEP, 'tube', dict(body=SURFACE, cap=ACCENT, label_bg=ACCENT_SOFT, lines=('Daily', 'SPF 60'), line_h=11)),
-        ('review-08.svg', SAGE_SOFT, DEEP, 'scrub', dict(body=SAND, lid=COFFEE, lines=('Coffee', 'Scrub'), label_w=98)),
-    ]
-    for fname, bg, leaf_c, kind, opts in data:
-        out = [svg_open(350, 350)]
-        out.append(f'<rect width="350" height="350" fill="{bg}"/>')
-        out.append(f'<path d="M56 350 V196 A119 119 0 0 1 294 196 V350 Z" fill="{SURFACE}" opacity=".5"/>')
-        out.append(f'<circle cx="288" cy="64" r="44" fill="{leaf_c}" opacity=".16"/>')
-        out.append(sprig(40, 344, -16, .78, leaf_c, .55))
-        out.append(sprig(312, 340, 18, .74, leaf_c, .45))
-        out.append(f'<g transform="translate(-25 12) scale(.86)">{product_group(kind, **opts)}</g>')
-        out.append('</svg>')
-        write(f'home/reviews/{fname}', ''.join(out))
+        write(ROOT / f'home/press/{fname}', ''.join(out))
 
 
 if __name__ == '__main__':
     make_products()
     make_hero()
-    make_tiles()
+    make_ritual_tiles()
     make_deals()
     make_results()
     make_reviews()
@@ -530,5 +480,4 @@ if __name__ == '__main__':
     make_backgrounds()
     make_trust_icons()
     make_press_logos()
-    make_sticker()
-    print('generated assets under', ROOT)
+    print('generated artwork under', ROOT)

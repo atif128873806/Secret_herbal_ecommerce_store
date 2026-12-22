@@ -6,7 +6,6 @@
 @section('content')
     <section class="legal-page page-shell">
         <div class="page-heading">
-            <p class="eyebrow">Policies</p>
             <h1>Terms of service</h1>
             <p>Please read these terms before using the store or placing an order.</p>
         </div>

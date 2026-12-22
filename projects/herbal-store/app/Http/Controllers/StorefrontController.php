@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\QuizQuestion;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -12,26 +14,11 @@ class StorefrontController extends Controller
     public function home(): View
     {
         $products = Product::query()->active()->with('category')->where('is_featured', true)->orderBy('sort_order')->get();
-        $innovationSlugs = [
-            'eternyx-advanced-retinol-serum', 'meloryn-brightening-cream-capsules',
-            'spectra-block-aqua-fluid-spf-60', 'clarevo-anti-acne-soap',
-            'hajj-umrah-essentials-kit', 'dermive-oil-free-fragrance-free',
-            'maxdif-brightening-moisturizer', 'dermive-urea-economy-pack',
-            'clarevo-salicylic-acid-facewash', 'anagrow-anti-frizz-hair-serum',
-            'anagrow-rosemary-hair-oil', 'brightening-coffee-scrub',
-        ];
-        $videoSlugs = [
-            'niaronic-serum-pore-minimizing', 'dermive-oil-free-moisturizer',
-            'mandelac-serum', 'skin-rescue-mist',
-        ];
-        $innovations = Product::query()->active()->with('category')->whereIn('slug', $innovationSlugs)->get()
-            ->sortBy(fn (Product $product): int => array_search($product->slug, $innovationSlugs, true))
-            ->values();
-        $videoProducts = Product::query()->active()->with('category')->whereIn('slug', $videoSlugs)->get()
-            ->sortBy(fn (Product $product): int => array_search($product->slug, $videoSlugs, true))
-            ->values();
+        // Everything that is not already in the best-seller row, so the two never repeat.
+        $newArrivals = Product::query()->active()->with('category')->where('is_featured', false)->orderBy('sort_order')->limit(10)->get();
+        $quizQuestion = QuizQuestion::query()->active()->with('options')->orderBy('sort_order')->orderBy('id')->first();
 
-        return view('storefront.home', compact('products', 'innovations', 'videoProducts'));
+        return view('storefront.home', compact('products', 'newArrivals', 'quizQuestion'));
     }
 
     public function index(Request $request): View
@@ -91,9 +78,20 @@ class StorefrontController extends Controller
             ->when($product->category_id, fn ($query) => $query->where('category_id', $product->category_id), fn ($query) => $query->whereKeyNot($product->id))
             ->whereKeyNot($product->id)->orderBy('sort_order')->limit(4)->get();
 
+        // Small categories would leave the row half empty; fill it from the rest of the shop.
+        if ($relatedProducts->count() < 4) {
+            $relatedProducts = $relatedProducts->concat(
+                Product::query()->active()->with('category')
+                    ->whereKeyNot([$product->id, ...$relatedProducts->modelKeys()])
+                    ->orderByDesc('is_featured')->orderBy('sort_order')->limit(4 - $relatedProducts->count())->get()
+            );
+        }
+
         return view('storefront.show', [
             'product' => $product,
             'relatedProducts' => $relatedProducts,
+            'deliveryFee' => Setting::deliveryFee(),
+            'freeDeliveryThreshold' => Setting::freeDeliveryThreshold(),
             'cartCount' => collect(session('cart', []))->sum(),
         ]);
     }

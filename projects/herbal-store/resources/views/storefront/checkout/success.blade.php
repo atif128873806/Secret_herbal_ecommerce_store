@@ -6,7 +6,7 @@
 @section('content')
     <section class="checkout-page page-shell">
         <div class="form-card order-success">
-            <p class="eyebrow">Order received</p>
+            <svg class="success-mark" aria-hidden="true" viewBox="0 0 72 72"><circle pathLength="1" cx="36" cy="36" r="33"/><path pathLength="1" d="m22 37 10 10 19-21"/></svg>
             <h1>Thank you, {{ $order->customer_name }}!</h1>
             <p>Your order <strong>{{ $order->order_number }}</strong> has been placed. We will contact you on <strong>{{ $order->customer_phone }}</strong> to confirm delivery.</p>
 

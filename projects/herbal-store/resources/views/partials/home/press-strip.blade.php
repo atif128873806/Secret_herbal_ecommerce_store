@@ -1,5 +1,8 @@
 <section class="press-strip" aria-label="Sample press logos">
-    <p>Sample press names shown for layout preview</p>
+    <div class="press-heading page-shell">
+        <p>Sample press names shown for layout preview</p>
+        <button type="button" class="marquee-toggle" data-marquee-toggle aria-pressed="false" hidden>Pause</button>
+    </div>
     <div class="press-marquee" data-marquee>
         @php
             $pressLogos = [

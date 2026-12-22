@@ -7,21 +7,19 @@
     ];
 @endphp
 <section class="results-section page-shell" id="results" aria-labelledby="results-heading">
-    <header class="section-heading">
-        <h2 id="results-heading">Results You Can Trust</h2>
-        <p>Story-led preview of our botanical care range.</p>
+    <header class="section-heading" data-reveal>
+        <h2 id="results-heading">Customer stories</h2>
         <p class="sample-content-label">Sample stories and images for preview · not verified customer results</p>
     </header>
     <div class="results-grid">
         @foreach ($stories as $story)
-            <article class="result-card">
+            <article class="result-card" data-reveal style="--i: {{ $loop->index }}">
                 <img src="{{ asset('images/home/results/'.$story['image']) }}" alt="Sample product artwork for {{ $story['name'] }} story" loading="lazy" width="522" height="441">
                 <div class="result-card-copy">
-                    <div class="result-card-meta"><strong>{{ $story['name'] }}</strong><span>{{ $story['duration'] }}</span></div>
-                    <p>{{ $story['quote'] }}</p>
+                    <blockquote>{{ $story['quote'] }}</blockquote>
+                    <p class="result-card-meta"><strong>{{ $story['name'] }}</strong><span>After {{ $story['duration'] }}</span></p>
                 </div>
             </article>
         @endforeach
     </div>
-    <div class="section-action"><a class="button button-primary" href="#reviews">Read All Reviews</a></div>
 </section>

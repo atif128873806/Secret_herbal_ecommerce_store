@@ -1,17 +1,24 @@
 <section class="deals-section" id="deals" aria-labelledby="deals-heading">
-    <div class="page-shell deals-inner">
-        <header class="deals-heading">
-            <p class="eyebrow">Bundle &amp; save</p>
-            <h2 id="deals-heading">Explore Sample Bundles &amp; Sets</h2>
-            <p>Offer artwork is included as preview content. No promotion is active.</p>
+    <div class="page-shell">
+        <header class="section-heading" data-reveal>
+            <h2 id="deals-heading">Bundles and sets</h2>
+            <p>Sample offers for layout preview. No promotion is active.</p>
         </header>
         <div class="deal-grid">
-            @foreach ([['deal-1.svg', 'Bundle offer', 'Sample Daily Ritual Set bundle artwork'], ['deal-2.svg', 'Gift offer', 'Sample Radiance Serum offer artwork'], ['deal-3.svg', 'Gift offer', 'Sample Daily Moisturizer offer artwork']] as [$image, $label, $alt])
-                <a class="deal-card" href="{{ route('products.index') }}" aria-label="{{ $label }} · browse demo products">
-                    <img src="{{ asset('images/home/deals/'.$image) }}" alt="{{ $alt }}" loading="lazy" width="640" height="360">
+            @foreach ([
+                ['deal-1.svg', 'The daily ritual set', 'Cleanse, treat and moisturize, packed together.', 'Browse bundles', 'Bundles', 'deal-card-dark deal-card-tall'],
+                ['deal-2.svg', 'The glow ritual', 'One serum, a little patience.', 'Browse serums', 'Serums', ''],
+                ['deal-3.svg', 'Little luxuries', 'Rich care for every day.', 'Browse moisturizers', 'Moisturizers', ''],
+            ] as [$image, $title, $line, $action, $category, $modifier])
+                <a class="deal-card {{ $modifier }}" href="{{ route('products.index', ['category' => $category]) }}" data-reveal style="--i: {{ $loop->index }}">
+                    <img src="{{ asset('images/home/deals/'.$image) }}" alt="" loading="lazy" width="{{ $loop->first ? 900 : 720 }}" height="{{ $loop->first ? 720 : 360 }}">
+                    <span class="deal-copy">
+                        <strong>{{ $title }}</strong>
+                        <span>{{ $line }}</span>
+                        <span class="deal-action">{{ $action }}</span>
+                    </span>
                 </a>
             @endforeach
         </div>
-        <div class="section-action"><a class="button button-primary" href="{{ route('products.index') }}">Explore Products</a></div>
     </div>
 </section>

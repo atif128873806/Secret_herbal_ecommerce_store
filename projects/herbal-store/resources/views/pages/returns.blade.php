@@ -6,7 +6,6 @@
 @section('content')
     <section class="legal-page page-shell">
         <div class="page-heading">
-            <p class="eyebrow">Policies</p>
             <h1>Returns &amp; refunds</h1>
             <p>What to do if something isn't right with your order.</p>
         </div>
